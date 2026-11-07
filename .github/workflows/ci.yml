@@ -1,0 +1,75 @@
+# CI for a Node.js / TypeScript project.
+# scripts/new-project.ps1 copies this to .github/workflows/ci.yml and fills in the branch name.
+# Expects package.json scripts: lint, test:coverage (writing coverage/coverage-summary.json),
+# and optionally typecheck and build. package-lock.json must be committed.
+name: CI
+
+on:
+  push:
+    branches: ["p16-nodejs-event-processing-api"]
+  pull_request:
+    branches: ["p16-nodejs-event-processing-api"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Node ${{ matrix.node-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24, 26]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+      - name: Install dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type check
+        run: npm run typecheck --if-present
+      - name: Test with coverage
+        run: npm run test:coverage
+      - name: Build
+        run: npm run build --if-present
+      - name: Coverage summary
+        if: always()
+        run: |
+          if [ -f coverage/coverage-summary.json ]; then
+            node -e 'const t=require("./coverage/coverage-summary.json").total;
+              console.log("### Coverage (Node " + process.argv[1] + ")\n\n| Metric | % |\n|---|---|");
+              for (const k of ["lines","statements","functions","branches"]) console.log("| " + k + " | " + t[k].pct + " |");' "${{ matrix.node-version }}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage-node${{ matrix.node-version }}
+          path: coverage/
+          if-no-files-found: ignore
+
+  security:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+      - name: npm audit (production dependencies)
+        run: npm audit --omit=dev --audit-level=high
