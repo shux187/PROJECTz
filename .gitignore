@@ -21,3 +21,9 @@ out/
 .turbo/
 *.tsbuildinfo
 npm-debug.log*
+
+# --- eventflow ---
+*.db
+*.db-wal
+*.db-shm
+.env

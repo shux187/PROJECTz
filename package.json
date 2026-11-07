@@ -1,0 +1,45 @@
+{
+  "name": "eventflow",
+  "version": "1.0.0",
+  "description": "An event processing API on Node's standard library: durable CloudEvents ingest, streaming batches, threshold rules on a worker thread and a live event stream.",
+  "license": "MIT",
+  "author": "shux187",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shux187/projects.git"
+  },
+  "bin": {
+    "eventflow": "bin/eventflow.js"
+  },
+  "files": [
+    "bin",
+    "src"
+  ],
+  "scripts": {
+    "start": "node --disable-warning=ExperimentalWarning bin/eventflow.js",
+    "demo": "node --disable-warning=ExperimentalWarning examples/demo.mjs",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && prettier --check .",
+    "format": "prettier --write .",
+    "test": "vitest run",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.20.5",
+    "@vitest/coverage-v8": "^5.1.0",
+    "eslint": "^10.14.0",
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.1",
+    "vitest": "^5.1.0"
+  },
+  "overrides": {
+    "minimatch": "11.0.5"
+  }
+}
