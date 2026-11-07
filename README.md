@@ -264,6 +264,7 @@ There are 377 tests. Locally on Windows 375 pass and 2 are skipped, as file perm
 - **The log only grows.** Nothing removes old events, so disk use is unbounded. Rule windows are removed once processing is 8 days past them.
 - **One process.** It doesn't scale out. A second process on the same file wouldn't corrupt anything, but its streams would only notice the other's events at each keepalive.
 - **Writes block the main thread briefly.** With `EVENTFLOW_SYNC=full`, each commit waits for the disk, and if the worker holds the write lock a request can wait for it, for at most 2 seconds, after which it gets a 503. `eventflow_event_loop_delay_p99_seconds` shows how much this matters for you.
+- **Reading the largest events blocks briefly too.** A page stops at about 4 MiB, but reading and sending one still holds up other requests. The re-check measured a health check waiting up to 928 ms while 1,000 events of 250 KB were paged through. With events of normal size, this is small.
 - **Windows are fixed periods, based on arrival time.** Five events split across a boundary don't count together, and a client's own `time` attribute is ignored.
 - **A rule only sees events after it was created,** and a deleted rule can't be brought back.
 - **A failed request isn't always a failed write.** If the connection drops, the event may have been stored, so send it again with the same ID. A batch that fails part way keeps what it had committed, and is safe to send again.
