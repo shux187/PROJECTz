@@ -1,0 +1,3 @@
+$ govulncheck ./...
+No vulnerabilities found.
+exit status: 0

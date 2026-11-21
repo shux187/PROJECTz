@@ -1,0 +1,23 @@
+# golangci-lint's settings: the standard linters, staticcheck among them, plus gosec for security,
+# and linters for error handling, spelling and needless code. Run with `golangci-lint run`.
+version: "2"
+
+linters:
+  default: standard
+  enable:
+    - gosec
+    - errorlint
+    - gocritic
+    - misspell
+    - nolintlint
+    - unconvert
+  exclusions:
+    rules:
+      # The tests use math/rand on purpose, for reproducible random transactions.
+      - path: _test\.go
+        linters: [gosec]
+        text: "G404"
+
+formatters:
+  enable:
+    - gofmt

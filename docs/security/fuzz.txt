@@ -1,0 +1,16 @@
+Go go1.27.4 native fuzzing, two minutes per target, on 2026-11-14.
+
+$ go test -run=^$ -fuzz=^FuzzParse$ -fuzztime=2m .
+fuzz: elapsed: 2m0s, execs: 1312618 (0/sec), new interesting: 48 (total: 59)
+PASS
+ok  	github.com/shux187/btctx	121.102s
+
+$ go test -run=^$ -fuzz=^FuzzScript$ -fuzztime=2m .
+fuzz: elapsed: 2m0s, execs: 1080485 (4283/sec), new interesting: 74 (total: 79)
+PASS
+ok  	github.com/shux187/btctx	121.184s
+
+$ go test -run=^$ -fuzz=^FuzzCompactSize$ -fuzztime=2m .
+fuzz: elapsed: 2m0s, execs: 2086827 (0/sec), new interesting: 1 (total: 5)
+PASS
+ok  	github.com/shux187/btctx	120.143s
