@@ -1,0 +1,39 @@
+[package]
+name = "merkle_lab"
+version = "1.0.0"
+edition = "2024"
+rust-version = "1.100"
+description = "Bitcoin, Certificate Transparency and OpenZeppelin Merkle trees, with their proofs, side by side"
+license = "MIT"
+repository = "https://github.com/shux187/projects"
+publish = false
+
+[[bin]]
+name = "merkle-lab"
+path = "src/main.rs"
+
+[dependencies]
+clap = { version = "4.6.9", features = ["derive"] }
+hex = "0.4.3"
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+sha2 = "0.11.1"
+sha3 = "0.12.0"
+
+[dev-dependencies]
+proptest = "1.12.0"
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ["cfg(kani)"] }
+
+[lints.clippy]
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+
+# The tests hash a few million times, so the hash crates are optimized even in test builds.
+[profile.dev.package."*"]
+opt-level = 3

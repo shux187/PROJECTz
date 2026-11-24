@@ -1,0 +1,4 @@
+$ cargo clippy --all-targets --locked -- -D warnings
+    Checking merkle_lab v1.0.0 (.)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.39s
+exit status: 0

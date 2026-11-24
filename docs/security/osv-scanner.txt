@@ -1,0 +1,11 @@
+$ osv-scanner scan source --recursive /tmp/tmp.gjdMn78NGG
+Scanning dir /tmp/tmp.gjdMn78NGG
+Starting filesystem walk for root: /
+Scanned /tmp/tmp.gjdMn78NGG/Cargo.lock file and found 80 packages
+Scanned /tmp/tmp.gjdMn78NGG/scripts/oz-vectors/package-lock.json file and found 30 packages
+Scanned /tmp/tmp.gjdMn78NGG/scripts/ct-vectors/go.mod file and found 2 packages
+Scanned /tmp/tmp.gjdMn78NGG/fuzz/Cargo.lock file and found 52 packages
+End status: 5 dirs visited, 11 inodes visited, 4 Extract calls, 33.335265ms elapsed, 33.335567ms wall time
+
+No issues found
+exit status: 0

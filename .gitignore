@@ -16,3 +16,6 @@ coverage/
 /target/
 *.profraw
 lcov.info
+
+# --- test-data generators ---
+node_modules/

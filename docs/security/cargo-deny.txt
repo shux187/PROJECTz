@@ -1,0 +1,3 @@
+$ cargo deny --all-features check
+advisories ok, bans ok, licenses ok, sources ok
+exit status: 0

@@ -1,0 +1,23 @@
+# cargo-deny: what the dependency tree may contain. `cargo deny check` runs all four checks.
+
+[graph]
+all-features = true
+
+[advisories]
+# Any RustSec advisory fails the check: vulnerabilities, and unmaintained, unsound or yanked crates.
+unmaintained = "all"
+yanked = "deny"
+
+[licenses]
+# Permissive licenses only, so the project can stay MIT.
+allow = ["MIT", "Apache-2.0", "Unicode-3.0"]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

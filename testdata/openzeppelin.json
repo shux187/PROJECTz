@@ -1,0 +1,438 @@
+{
+ "source": "@openzeppelin/merkle-tree 1.0.8",
+ "cases": [
+  {
+   "name": "airdrop",
+   "types": [
+    "address",
+    "uint256"
+   ],
+   "root": "0xada7f5c477874417e411b179d1c69540c50a39eaa26d794d509dc6ffa5d85b55",
+   "leaves": [
+    {
+     "value": [
+      "0x5aAeb6053F3E94C9b9A09f33669435E7Ef1BeAed",
+      "5000000000000000000"
+     ],
+     "hash": "0x22fdb4cf651c8253e3b9ea699b3e03620384a138aee6e4f6adf861b6365f9804",
+     "tree_index": 11,
+     "proof": [
+      "0x038637e8a0f418d4415404d100e746362bff09198cf345795cce423ccd6d4c1f",
+      "0xf9b8f6263af1d33ba671bc872a287dbb01c97f4dfff9aa69b5da626d7b0ec28c",
+      "0x288a0e777941420b611cd4612f8c137274c4a80c65a25593cf0af3cab2467833"
+     ]
+    },
+    {
+     "value": [
+      "0xfB6916095ca1df60bB79Ce92cE3Ea74c37c5d359",
+      "2500000000000000000"
+     ],
+     "hash": "0xb3b2be37622dbbd5c872f6b1a35c7a5b6ee5e09892b108bbcccbee91ac65ae2f",
+     "tree_index": 8,
+     "proof": [
+      "0xe15f5f5cc1fc8a3f80a47678e0afd0e32e6bbeb24bc70f0e0a4e17e1f85fe9fe",
+      "0xdc064acda0f5f55a639bdb96a0ad6c6b7c71b2ec6395f6f0830032a6804288f8",
+      "0xba67d701118268aba4c9d76ad8cf7e5804b271ed0921763866f751a83c4a1714"
+     ]
+    },
+    {
+     "value": [
+      "0xdbF03B407c01E7cD3CBea99509d93f8DDDC8C6FB",
+      "0"
+     ],
+     "hash": "0xe15f5f5cc1fc8a3f80a47678e0afd0e32e6bbeb24bc70f0e0a4e17e1f85fe9fe",
+     "tree_index": 7,
+     "proof": [
+      "0xb3b2be37622dbbd5c872f6b1a35c7a5b6ee5e09892b108bbcccbee91ac65ae2f",
+      "0xdc064acda0f5f55a639bdb96a0ad6c6b7c71b2ec6395f6f0830032a6804288f8",
+      "0xba67d701118268aba4c9d76ad8cf7e5804b271ed0921763866f751a83c4a1714"
+     ]
+    },
+    {
+     "value": [
+      "0xD1220A0cf47c7B9Be7A2E6BA89F429762e7b9aDb",
+      "1"
+     ],
+     "hash": "0x977fee5bde49b6b2c6a8a9fa4795d3205708da9c40e456798b10c23e2f6162bc",
+     "tree_index": 9,
+     "proof": [
+      "0x7e8f580e63b0dc996453bbb2073178033c437d1cd92ceec9c6e97e35cd723547",
+      "0x76d381495e2af825558946bfd852bd810e1dc56d742d79b8c1751c24d687ddb2",
+      "0xba67d701118268aba4c9d76ad8cf7e5804b271ed0921763866f751a83c4a1714"
+     ]
+    },
+    {
+     "value": [
+      "0x1111111111111111111111111111111111111111",
+      "123456789"
+     ],
+     "hash": "0xf9b8f6263af1d33ba671bc872a287dbb01c97f4dfff9aa69b5da626d7b0ec28c",
+     "tree_index": 6,
+     "proof": [
+      "0xa3bfe591de85a4eeabb9c9f79acdfa7612dd39ac4912612e927bbfb1a02de1f3",
+      "0x288a0e777941420b611cd4612f8c137274c4a80c65a25593cf0af3cab2467833"
+     ]
+    },
+    {
+     "value": [
+      "0x2222222222222222222222222222222222222222",
+      "115792089237316195423570985008687907853269984665640564039457584007913129639935"
+     ],
+     "hash": "0x038637e8a0f418d4415404d100e746362bff09198cf345795cce423ccd6d4c1f",
+     "tree_index": 12,
+     "proof": [
+      "0x22fdb4cf651c8253e3b9ea699b3e03620384a138aee6e4f6adf861b6365f9804",
+      "0xf9b8f6263af1d33ba671bc872a287dbb01c97f4dfff9aa69b5da626d7b0ec28c",
+      "0x288a0e777941420b611cd4612f8c137274c4a80c65a25593cf0af3cab2467833"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000000000",
+      "42"
+     ],
+     "hash": "0x7e8f580e63b0dc996453bbb2073178033c437d1cd92ceec9c6e97e35cd723547",
+     "tree_index": 10,
+     "proof": [
+      "0x977fee5bde49b6b2c6a8a9fa4795d3205708da9c40e456798b10c23e2f6162bc",
+      "0x76d381495e2af825558946bfd852bd810e1dc56d742d79b8c1751c24d687ddb2",
+      "0xba67d701118268aba4c9d76ad8cf7e5804b271ed0921763866f751a83c4a1714"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "flags",
+   "types": [
+    "bool",
+    "bytes32"
+   ],
+   "root": "0x91d3c1ac078bb20c280b53374179148e782df561c4f4ac1d5289d6b393b1959f",
+   "leaves": [
+    {
+     "value": [
+      "true",
+      "0x0000000000000000000000000000000000000000000000000000000000000001"
+     ],
+     "hash": "0x66b32740ad8041bcc3b909c72d7e1afe60094ec55e3cde329b4b3a28501d826c",
+     "tree_index": 6,
+     "proof": [
+      "0x7d2944a272ac5bae96b5bd2f67b6c13276d541dc09eb1cf414d96b19a09e1c2f",
+      "0xddee649192cf3bdde925e5cbe3bf05f7d7f7b2da983d8f4c96383c0fb44d4006"
+     ]
+    },
+    {
+     "value": [
+      "false",
+      "0x0000000000000000000000000000000000000000000000000000000000000002"
+     ],
+     "hash": "0x7d2944a272ac5bae96b5bd2f67b6c13276d541dc09eb1cf414d96b19a09e1c2f",
+     "tree_index": 5,
+     "proof": [
+      "0x66b32740ad8041bcc3b909c72d7e1afe60094ec55e3cde329b4b3a28501d826c",
+      "0xddee649192cf3bdde925e5cbe3bf05f7d7f7b2da983d8f4c96383c0fb44d4006"
+     ]
+    },
+    {
+     "value": [
+      "true",
+      "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff"
+     ],
+     "hash": "0x7e78bc4d9861542429ffa823f24a9dc2510ced2b2d42a9dc2571323f7fc97b53",
+     "tree_index": 4,
+     "proof": [
+      "0xf0df3dcda05b4fbd9c655cde3d5ceb211e019e72ec816e127a59e7195f2cd7f5",
+      "0x955970564488f2e662037d0424272515c08d9906fa372245f4789b7df2787c9d"
+     ]
+    },
+    {
+     "value": [
+      "false",
+      "0x0000000000000000000000000000000000000000000000000000000000000000"
+     ],
+     "hash": "0xf0df3dcda05b4fbd9c655cde3d5ceb211e019e72ec816e127a59e7195f2cd7f5",
+     "tree_index": 3,
+     "proof": [
+      "0x7e78bc4d9861542429ffa823f24a9dc2510ced2b2d42a9dc2571323f7fc97b53",
+      "0x955970564488f2e662037d0424272515c08d9906fa372245f4789b7df2787c9d"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "single",
+   "types": [
+    "uint256"
+   ],
+   "root": "0x607bca8f7c1c56da874da29cd62c3769b9880d38a258a91fc6dd1cfb6b4d1a8e",
+   "leaves": [
+    {
+     "value": [
+      "7"
+     ],
+     "hash": "0x607bca8f7c1c56da874da29cd62c3769b9880d38a258a91fc6dd1cfb6b4d1a8e",
+     "tree_index": 0,
+     "proof": []
+    }
+   ]
+  },
+  {
+   "name": "duplicates",
+   "types": [
+    "address"
+   ],
+   "root": "0x6db63b7b4ec0987ea6b2baedf22fae6108d7a7cc784b6b4e97ec8a34bada12bf",
+   "leaves": [
+    {
+     "value": [
+      "0x0000000000000000000000000000000000003333"
+     ],
+     "hash": "0x5e48112ba34a26bf9a5f8b484761c1938cc894e5aeb4e32fcb167b24cebaac7c",
+     "tree_index": 4,
+     "proof": [
+      "0x5e48112ba34a26bf9a5f8b484761c1938cc894e5aeb4e32fcb167b24cebaac7c",
+      "0x935714f32f61b3970128ecf19a84345e842aa8b54c52a197d11fab8d1ccc7b84"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000001111"
+     ],
+     "hash": "0x935714f32f61b3970128ecf19a84345e842aa8b54c52a197d11fab8d1ccc7b84",
+     "tree_index": 2,
+     "proof": [
+      "0x661d8a9153959e59387717e972911d899ff6b6ef8e2c2e49b10a998e8ddf69b4"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000003333"
+     ],
+     "hash": "0x5e48112ba34a26bf9a5f8b484761c1938cc894e5aeb4e32fcb167b24cebaac7c",
+     "tree_index": 3,
+     "proof": [
+      "0x5e48112ba34a26bf9a5f8b484761c1938cc894e5aeb4e32fcb167b24cebaac7c",
+      "0x935714f32f61b3970128ecf19a84345e842aa8b54c52a197d11fab8d1ccc7b84"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "mixed",
+   "types": [
+    "address",
+    "uint256",
+    "bytes32",
+    "bool"
+   ],
+   "root": "0x899109e5c1c692b7a4c7e47c32c7e2bbb2091a72625dc30173950087125cdf1e",
+   "leaves": [
+    {
+     "value": [
+      "0x0000000000000000000000000000000000001111",
+      "0",
+      "0x0000000000000000000000000000000000000000000000000000000000000000",
+      "true"
+     ],
+     "hash": "0xa5e69d57c45aa2f316e7d509c32447ecbd911359897507ea3fe1d1b9bdcf2e05",
+     "tree_index": 17,
+     "proof": [
+      "0x91cc34eebe1310094d2d6347e881b40404d24453d2eacae9d6b028b90fa3358f",
+      "0xc785c7abaa8ab004185de98e360d365770b63ae0170bd98ab2afa1ac5bec5f0f",
+      "0xf2efda1b7b3de87eb67f8c4c8d95753805d849219a75884ac36a9d34bad207e9",
+      "0xf8d58f23fdd48fe168b6dd0181ea6743ad027fad997a9206fd1aaec4532ee723"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000002222",
+      "1000",
+      "0x0000000000000000000000000000000000000000000000000000000000000007",
+      "false"
+     ],
+     "hash": "0xb6f4aa74adf12e08c42be695a8b91e7ee0764e185ad6452548264e41ea51513f",
+     "tree_index": 15,
+     "proof": [
+      "0xa6afb213065c8db636fcd21478c79d88b8b7c1312f57ad70938a4e8c9f404693",
+      "0xfa84d45ae7538b90e146caded4d3919676d57c94e336f796f37a819912b3c0b5",
+      "0xf2efda1b7b3de87eb67f8c4c8d95753805d849219a75884ac36a9d34bad207e9",
+      "0xf8d58f23fdd48fe168b6dd0181ea6743ad027fad997a9206fd1aaec4532ee723"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000003333",
+      "2000",
+      "0x000000000000000000000000000000000000000000000000000000000000000e",
+      "true"
+     ],
+     "hash": "0x5b4f75e46c660164c374c15eac925fe00dc449c74efac44f79d545f51421fd4b",
+     "tree_index": 20,
+     "proof": [
+      "0x7904be59c18a7e72b0ade61f71876b78908824bd78d2231f9d6dcc856cb9aef9",
+      "0xbb1cbdcaa532dd3c4ed88bb5ad606e16ba35a449e6de0e50e8674be597bc4d68",
+      "0xaea6f9f2d754ee7d2fbe61e62944c44f57da4aed78d48da0e9345cb09529fe32",
+      "0xf8d58f23fdd48fe168b6dd0181ea6743ad027fad997a9206fd1aaec4532ee723"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000004444",
+      "3000",
+      "0x0000000000000000000000000000000000000000000000000000000000000015",
+      "false"
+     ],
+     "hash": "0x7904be59c18a7e72b0ade61f71876b78908824bd78d2231f9d6dcc856cb9aef9",
+     "tree_index": 19,
+     "proof": [
+      "0x5b4f75e46c660164c374c15eac925fe00dc449c74efac44f79d545f51421fd4b",
+      "0xbb1cbdcaa532dd3c4ed88bb5ad606e16ba35a449e6de0e50e8674be597bc4d68",
+      "0xaea6f9f2d754ee7d2fbe61e62944c44f57da4aed78d48da0e9345cb09529fe32",
+      "0xf8d58f23fdd48fe168b6dd0181ea6743ad027fad997a9206fd1aaec4532ee723"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000005555",
+      "4000",
+      "0x000000000000000000000000000000000000000000000000000000000000001c",
+      "true"
+     ],
+     "hash": "0x205dee8e2b0ff08419b92d1e4a5494e141cf7476f7f98b4a73255f4a62e0c973",
+     "tree_index": 24,
+     "proof": [
+      "0x2ae87b7f630efa698ebf152ec5739e54ab868ad6f24bc1d656bdaccd22410793",
+      "0xffb592375599b182371ae9c1c8b6f7d8cfe27d577c54040b70d8779a849e3e72",
+      "0x8281622937e692b37a597f1d911a479036e625fdac98c0311bfb0aaec3ce53be",
+      "0xe94d719f64e1a75e1ab8d9e07f74bc80e518458793ab289f3ed44a53227975e2"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000006666",
+      "5000",
+      "0x0000000000000000000000000000000000000000000000000000000000000023",
+      "false"
+     ],
+     "hash": "0xa6afb213065c8db636fcd21478c79d88b8b7c1312f57ad70938a4e8c9f404693",
+     "tree_index": 16,
+     "proof": [
+      "0xb6f4aa74adf12e08c42be695a8b91e7ee0764e185ad6452548264e41ea51513f",
+      "0xfa84d45ae7538b90e146caded4d3919676d57c94e336f796f37a819912b3c0b5",
+      "0xf2efda1b7b3de87eb67f8c4c8d95753805d849219a75884ac36a9d34bad207e9",
+      "0xf8d58f23fdd48fe168b6dd0181ea6743ad027fad997a9206fd1aaec4532ee723"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000007777",
+      "6000",
+      "0x000000000000000000000000000000000000000000000000000000000000002a",
+      "true"
+     ],
+     "hash": "0x5205bfaee1264e80df8faa43f56b54fc051ee45d15d56f79b57e8f4d4034750a",
+     "tree_index": 21,
+     "proof": [
+      "0x3760fb9a1ce71b25f92f00136d34bfb9401c265d327ad28b7a2adb7f483fadf7",
+      "0x6e279a983d07d4480924a8e3a4dc30804d2aff25b12802e59baf59bb069e54f1",
+      "0xaea6f9f2d754ee7d2fbe61e62944c44f57da4aed78d48da0e9345cb09529fe32",
+      "0xf8d58f23fdd48fe168b6dd0181ea6743ad027fad997a9206fd1aaec4532ee723"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000008888",
+      "7000",
+      "0x0000000000000000000000000000000000000000000000000000000000000031",
+      "false"
+     ],
+     "hash": "0xf39516a2e1957adfe13d6affc3db7e9f38b9b46bdabd9d5638ccb6a98931ab85",
+     "tree_index": 13,
+     "proof": [
+      "0xbb419b6bd9e6f0a178a79a27fcf9fa54431201bf0e278957f46081bcf506d26f",
+      "0x6c19667470590eb77c93b4c250aadb69d631d89d657a7f76d4a8d552e7f2489e",
+      "0xe94d719f64e1a75e1ab8d9e07f74bc80e518458793ab289f3ed44a53227975e2"
+     ]
+    },
+    {
+     "value": [
+      "0x0000000000000000000000000000000000009999",
+      "8000",
+      "0x0000000000000000000000000000000000000000000000000000000000000038",
+      "true"
+     ],
+     "hash": "0x2ae87b7f630efa698ebf152ec5739e54ab868ad6f24bc1d656bdaccd22410793",
+     "tree_index": 23,
+     "proof": [
+      "0x205dee8e2b0ff08419b92d1e4a5494e141cf7476f7f98b4a73255f4a62e0c973",
+      "0xffb592375599b182371ae9c1c8b6f7d8cfe27d577c54040b70d8779a849e3e72",
+      "0x8281622937e692b37a597f1d911a479036e625fdac98c0311bfb0aaec3ce53be",
+      "0xe94d719f64e1a75e1ab8d9e07f74bc80e518458793ab289f3ed44a53227975e2"
+     ]
+    },
+    {
+     "value": [
+      "0x000000000000000000000000000000000000aaaa",
+      "9000",
+      "0x000000000000000000000000000000000000000000000000000000000000003f",
+      "false"
+     ],
+     "hash": "0x3760fb9a1ce71b25f92f00136d34bfb9401c265d327ad28b7a2adb7f483fadf7",
+     "tree_index": 22,
+     "proof": [
+      "0x5205bfaee1264e80df8faa43f56b54fc051ee45d15d56f79b57e8f4d4034750a",
+      "0x6e279a983d07d4480924a8e3a4dc30804d2aff25b12802e59baf59bb069e54f1",
+      "0xaea6f9f2d754ee7d2fbe61e62944c44f57da4aed78d48da0e9345cb09529fe32",
+      "0xf8d58f23fdd48fe168b6dd0181ea6743ad027fad997a9206fd1aaec4532ee723"
+     ]
+    },
+    {
+     "value": [
+      "0x000000000000000000000000000000000000bbbb",
+      "10000",
+      "0x0000000000000000000000000000000000000000000000000000000000000046",
+      "true"
+     ],
+     "hash": "0x91cc34eebe1310094d2d6347e881b40404d24453d2eacae9d6b028b90fa3358f",
+     "tree_index": 18,
+     "proof": [
+      "0xa5e69d57c45aa2f316e7d509c32447ecbd911359897507ea3fe1d1b9bdcf2e05",
+      "0xc785c7abaa8ab004185de98e360d365770b63ae0170bd98ab2afa1ac5bec5f0f",
+      "0xf2efda1b7b3de87eb67f8c4c8d95753805d849219a75884ac36a9d34bad207e9",
+      "0xf8d58f23fdd48fe168b6dd0181ea6743ad027fad997a9206fd1aaec4532ee723"
+     ]
+    },
+    {
+     "value": [
+      "0x000000000000000000000000000000000000cccc",
+      "11000",
+      "0x000000000000000000000000000000000000000000000000000000000000004d",
+      "false"
+     ],
+     "hash": "0xbb419b6bd9e6f0a178a79a27fcf9fa54431201bf0e278957f46081bcf506d26f",
+     "tree_index": 14,
+     "proof": [
+      "0xf39516a2e1957adfe13d6affc3db7e9f38b9b46bdabd9d5638ccb6a98931ab85",
+      "0x6c19667470590eb77c93b4c250aadb69d631d89d657a7f76d4a8d552e7f2489e",
+      "0xe94d719f64e1a75e1ab8d9e07f74bc80e518458793ab289f3ed44a53227975e2"
+     ]
+    },
+    {
+     "value": [
+      "0x000000000000000000000000000000000000dddd",
+      "12000",
+      "0x0000000000000000000000000000000000000000000000000000000000000054",
+      "true"
+     ],
+     "hash": "0xffb592375599b182371ae9c1c8b6f7d8cfe27d577c54040b70d8779a849e3e72",
+     "tree_index": 12,
+     "proof": [
+      "0xa966a0e07db7512b3ee012892643d7408574f85a10884bc299dac45f02b4b5b6",
+      "0x8281622937e692b37a597f1d911a479036e625fdac98c0311bfb0aaec3ce53be",
+      "0xe94d719f64e1a75e1ab8d9e07f74bc80e518458793ab289f3ed44a53227975e2"
+     ]
+    }
+   ]
+  }
+ ]
+}

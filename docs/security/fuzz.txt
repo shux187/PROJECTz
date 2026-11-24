@@ -1,0 +1,21 @@
+cargo-fuzz 0.13.2, rustc 1.102.0-nightly (137d1d494 2026-11-22)
+Each target ran for 300 seconds, from an empty corpus.
+
+== parse_values: exit status 0
+#790771	DONE   cov: 667 ft: 1756 corp: 559/18Kb lim: 4096 exec/s: 2627 rss: 489Mb
+Done 790771 runs in 301 second(s)
+stat::number_of_executed_units: 790771
+stat::peak_rss_mb:              489
+
+== trees: exit status 0
+#90475	DONE   cov: 450 ft: 1605 corp: 98/19Kb lim: 580 exec/s: 300 rss: 290Mb
+Done 90475 runs in 301 second(s)
+stat::number_of_executed_units: 90475
+stat::peak_rss_mb:              290
+
+== verifiers: exit status 0
+#397890	DONE   cov: 295 ft: 1315 corp: 128/49Kb lim: 2864 exec/s: 1321 rss: 445Mb
+Done 397890 runs in 301 second(s)
+stat::number_of_executed_units: 397890
+stat::peak_rss_mb:              445
+

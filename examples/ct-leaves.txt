@@ -1,0 +1,9 @@
+# The eight leaves of Certificate Transparency's reference tests, as hex. 0x alone is a leaf of no data.
+0x
+00
+10
+2021
+3031
+40414243
+5051525354555657
+606162636465666768696a6b6c6d6e6f

@@ -1,0 +1,23 @@
+$ cargo kani -Z stubbing
+Kani Rust Verifier 0.68.0 (cargo plugin)
+Checking harness bitcoin::verification::verify_never_panics_and_refuses_a_position_past_the_tree...
+VERIFICATION:- SUCCESSFUL
+Verification Time: 21.172375s
+Checking harness openzeppelin::verification::a_leafs_proof_reads_only_nodes_in_the_array...
+VERIFICATION:- SUCCESSFUL
+Verification Time: 5.455794s
+Checking harness openzeppelin::verification::every_inner_nodes_children_are_in_the_array...
+VERIFICATION:- SUCCESSFUL
+Verification Time: 0.1822238s
+Checking harness rfc6962::verification::verify_consistency_never_panics_and_refuses_impossible_sizes...
+VERIFICATION:- SUCCESSFUL
+Verification Time: 550.40314s
+Checking harness rfc6962::verification::verify_inclusion_never_panics_and_refuses_an_index_past_the_tree...
+VERIFICATION:- SUCCESSFUL
+Verification Time: 310.8302s
+Checking harness rfc6962::verification::a_tree_splits_at_the_largest_power_of_two_below_its_size...
+VERIFICATION:- SUCCESSFUL
+Verification Time: 1.2980788s
+Manual Harness Summary:
+Complete - 6 successfully verified harnesses, 0 failures, 6 total.
+exit status: 0

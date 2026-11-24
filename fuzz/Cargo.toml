@@ -1,0 +1,37 @@
+[package]
+name = "merkle_lab-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+merkle_lab = { path = ".." }
+
+# Its own workspace, so the main crate's builds and checks don't need a nightly toolchain.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "parse_values"
+path = "fuzz_targets/parse_values.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "trees"
+path = "fuzz_targets/trees.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "verifiers"
+path = "fuzz_targets/verifiers.rs"
+test = false
+doc = false
+bench = false
