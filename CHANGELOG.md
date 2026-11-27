@@ -7,3 +7,4 @@ All notable changes to Chainlink Stale Price Guard are documented here. The form
 ### Added
 
 - Project scaffold: community files, CI and CodeQL workflows.
+- Skeleton: the structure, types and test plan, with nothing built yet.

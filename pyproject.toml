@@ -1,0 +1,21 @@
+# Vyper, titanoboa and the rest are pinned and locked (uv.lock) when the project is built.
+[project]
+name = "stale-price-guard"
+version = "0.0.0"
+description = "A Vyper contract that consumes a Chainlink price feed and refuses old, out of range or unfinished answers, and any answer while an L2's sequencer is down or only just back."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12"
+authors = [{ name = "shux187" }]
+dependencies = []
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
