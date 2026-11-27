@@ -1,0 +1,22 @@
+# --- common ---
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+coverage/
+*.lcov
+
+# --- hardhat ---
+node_modules/
+artifacts/
+cache/
+typechain-types/
+ignition/deployments/chain-31337/
+coverage.json
+gas-report.txt
