@@ -1,0 +1,72 @@
+# CI for a Vyper project, tested in Python with titanoboa.
+# scripts/new-project.ps1 copies this to .github/workflows/ci.yml and fills in the branch name.
+# Expects contracts in contracts/*.vy, tests in tests/, and pyproject.toml + uv.lock with dev
+# dependencies: vyper (pinned exactly), titanoboa, pytest, ruff and pip-audit.
+name: CI
+
+on:
+  push:
+    branches: ["p93-base-streaming-payroll"]
+  pull_request:
+    branches: ["p93-base-streaming-payroll"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: ${{ matrix.python-version }}
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked --all-extras --dev
+      - name: Lint the tests
+        run: |
+          uv run ruff check .
+          uv run ruff format --check .
+      # Every contract compiles with the pinned compiler, before anything runs.
+      - name: Compile every contract
+        run: |
+          uv run vyper --version
+          for contract in contracts/*.vy; do
+            echo "== $contract"
+            uv run vyper -f bytecode "$contract" > /dev/null
+          done
+      - name: Test
+        run: uv run pytest -v
+
+  security:
+    name: Dependency audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - name: Install dependencies
+        run: uv sync --locked --all-extras --dev
+      - name: pip-audit (known vulnerabilities, the Vyper compiler's included)
+        run: |
+          uv export --frozen --no-emit-project --format requirements-txt > "$RUNNER_TEMP/requirements.txt"
+          uv run pip-audit --disable-pip --requirement "$RUNNER_TEMP/requirements.txt"
