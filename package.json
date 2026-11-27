@@ -1,0 +1,20 @@
+{
+  "name": "governance-messenger",
+  "version": "0.0.0",
+  "description": "A vote passed on one test network is carried out on another through Chainlink CCIP, with failed messages kept so they can be retried.",
+  "license": "MIT",
+  "author": "shux187",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shux187/projects.git"
+  },
+  "scripts": {
+    "compile": "hardhat build",
+    "test": "hardhat test"
+  }
+}
