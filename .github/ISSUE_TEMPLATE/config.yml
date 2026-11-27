@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Report a security vulnerability
+    url: https://github.com/shux187/projects/blob/p110-xrpl-multisig-treasury/SECURITY.md
+    about: Please report security problems privately, as described in SECURITY.md, not in a public issue.
