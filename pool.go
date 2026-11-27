@@ -221,6 +221,9 @@ func (a Amount) Text() string {
 	return a.Value.String()
 }
 
+// Decimal writes the number in full, with no exponent.
+func (x Number) Decimal() string { return decimal(numberRat(x)) }
+
 // decimal writes r in full, with no exponent. r's denominator is a power of ten.
 func decimal(r *big.Rat) string {
 	if r.IsInt() {

@@ -74,7 +74,7 @@ jobs:
           done
           docker logs xrpld; exit 1
       # One package at a time, as they'd share the ledger and its genesis account. Coverage is of the
-      # library and the command.
+      # library and the command. examples/market only stages the README's example, which runs next.
       - name: Every test, with coverage, failing below 85%
         env:
           XRPLD_URL: http://127.0.0.1:5005
@@ -90,6 +90,15 @@ jobs:
           name: coverage
           path: coverage.out
           if-no-files-found: ignore
+      # The README's example: a pool staged on the same ledger, and every command run on it.
+      - name: The README's example
+        env:
+          XRPL_URL: http://127.0.0.1:5005
+        run: sh scripts/demo.sh | tee demo.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo
+          path: demo.txt
 
   fuzz:
     name: Fuzzing
