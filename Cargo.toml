@@ -1,0 +1,17 @@
+# Dependencies are chosen, checked and locked (Cargo.lock) when the project is built.
+[package]
+name = "treasury"
+version = "0.0.0"
+edition = "2024"
+rust-version = "1.100"
+description = "A treasury on the XRP Ledger whose payments need enough weight of signers, with signatures collected offline and tickets so that payments can be made in any order."
+license = "MIT"
+repository = "https://github.com/shux187/projects"
+publish = false
+
+[[bin]]
+name = "treasury"
+path = "src/main.rs"
+
+[lints.rust]
+unsafe_code = "forbid"
