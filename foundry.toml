@@ -1,0 +1,13 @@
+# Dependencies are added as pinned submodules in lib/ when the project is built.
+[profile.default]
+src = "src"
+test = "test"
+out = "out"
+libs = ["lib"]
+solc_version = "0.8.34"
+evm_version = "prague"
+optimizer = true
+optimizer_runs = 200
+
+[fuzz]
+runs = 1000
