@@ -326,8 +326,11 @@ func (a *Amount) UnmarshalJSON(data []byte) error {
 		return err
 	}
 	asset := Asset{Currency: t.Currency, Issuer: t.Issuer}
-	if err := asset.check(); err != nil || asset.IsXRP() {
-		return fmt.Errorf("the amount's asset: %v", err)
+	if asset.IsXRP() {
+		return errors.New("an amount of XRP is a string of drops, not an object")
+	}
+	if err := asset.check(); err != nil {
+		return fmt.Errorf("the amount's asset: %w", err)
 	}
 	v, err := parseValue(t.Value)
 	if err != nil {

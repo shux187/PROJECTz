@@ -62,7 +62,7 @@ func exactIn(poolIn, poolOut, out *big.Rat, fee uint16) *big.Rat {
 func randomPool(t testing.TB, rng *rand.Rand) *Pool {
 	drops := 1_000_000 + rng.Int64N(50_000_000_000_000)
 	dollars := NewNumber(1_000_000_000_000_000+rng.Int64N(8_999_999_999_999_999), -12-rng.IntN(8), ToNearest)
-	p := testPool(t, drops, "1", "1", uint16(rng.IntN(1001)))
+	p := testPool(t, drops, "1", "1", uint16(rng.IntN(1001))) // #nosec G115 -- at most 1000
 	p.Asset2 = Amount{Asset: usd, Value: dollars}
 	product := new(big.Rat).Mul(p.Asset.Rat(), p.Asset2.Rat())
 	root, _ := product.Float64()
@@ -311,7 +311,7 @@ func TestAmountsAreReadAndWrittenAsTheLedgerDoes(t *testing.T) {
 			t.Fatal(err)
 		}
 		var back Amount
-		if err := json.Unmarshal(raw, &back); err != nil || !(back.Asset == a.Asset && back.Cmp(a) == 0) {
+		if err := json.Unmarshal(raw, &back); err != nil || back.Asset != a.Asset || back.Cmp(a) != 0 {
 			t.Errorf("%s came back from %s as %s: %v", text, raw, back, err)
 		}
 	}

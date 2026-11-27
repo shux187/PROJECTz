@@ -93,8 +93,11 @@ func PredictVote(p *Pool, holdings map[string]Amount, voter string, tokens Amoun
 		return 0, nil
 	}
 	f, err := num.Div(den, m).Int64(m)
-	if err != nil || f < 0 || f > maxTradingFee {
-		return 0, fmt.Errorf("the vote comes to an impossible fee: %v", err)
+	if err != nil {
+		return 0, fmt.Errorf("the vote's fee: %w", err)
+	}
+	if f < 0 || f > maxTradingFee {
+		return 0, fmt.Errorf("the vote comes to an impossible fee, %d", f)
 	}
 	return uint16(f), nil
 }

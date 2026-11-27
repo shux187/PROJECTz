@@ -59,9 +59,12 @@ var one = Number{mant: minMantissa, exp: -15}
 // NewNumber is mantissa × 10^exponent, rounded to 16 digits in mode.
 func NewNumber(mantissa int64, exponent int, mode Mode) Number {
 	neg := mantissa < 0
-	m := uint64(mantissa)
+	var m uint64
 	if neg {
-		m = uint64(-(mantissa + 1)) + 1 // safe for math.MinInt64
+		// -(mantissa+1) is at least 0, and fits even for math.MinInt64.
+		m = uint64(-(mantissa + 1)) + 1 // #nosec G115 -- non-negative, as above
+	} else {
+		m = uint64(mantissa) // #nosec G115 -- non-negative
 	}
 	return normalize(neg, u128{lo: m}, exponent, mode)
 }
@@ -73,10 +76,11 @@ func Int(v int64, mode Mode) Number {
 
 // Mantissa and Exponent give the number as mantissa × 10^exponent, with a signed mantissa.
 func (x Number) Mantissa() int64 {
+	// A mantissa is at most 10^16-1, far inside int64.
 	if x.neg {
-		return -int64(x.mant)
+		return -int64(x.mant) // #nosec G115 -- at most 10^16-1
 	}
-	return int64(x.mant)
+	return int64(x.mant) // #nosec G115 -- at most 10^16-1
 }
 
 // Exponent is the number's exponent, which is meaningless for zero.
@@ -441,7 +445,8 @@ func (x Number) Root2(mode Mode) Number {
 	}
 	f := x.shift(-e)
 	r := Int(-60, mode).Mul(f, mode).Add(Int(144, mode), mode).Mul(f, mode).Add(Int(18, mode), mode).Div(Int(105, mode), mode)
-	rm1, rm2 := Zero, Zero
+	rm1 := Zero
+	var rm2 Number
 	for {
 		rm2 = rm1
 		rm1 = r
@@ -476,8 +481,9 @@ func (x Number) Int64(mode Mode) (int64, error) {
 		}
 		drops++
 	}
+	// drops is at most maxRep, which is math.MaxInt64.
 	if x.neg {
-		return -int64(drops), nil
+		return -int64(drops), nil // #nosec G115 -- at most math.MaxInt64, as checked above
 	}
-	return int64(drops), nil
+	return int64(drops), nil // #nosec G115 -- at most math.MaxInt64, as checked above
 }
