@@ -1,0 +1,19 @@
+# --- common ---
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+coverage/
+*.lcov
+
+# --- foundry ---
+out/
+cache/
+broadcast/*/31337/
+lcov.info
