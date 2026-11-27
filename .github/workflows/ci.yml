@@ -1,0 +1,56 @@
+# CI for a Foundry (Solidity) project.
+# scripts/new-project.ps1 copies this to .github/workflows/ci.yml and fills in the branch name.
+# Dependencies are git submodules under lib/. Commit .gas-snapshot to enable the gas regression check.
+name: CI
+
+on:
+  push:
+    branches: ["p114-chainlink-fair-raffle"]
+  pull_request:
+    branches: ["p114-chainlink-fair-raffle"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FOUNDRY_PROFILE: ci
+
+jobs:
+  test:
+    name: Build and test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: stable
+      - name: Versions
+        run: forge --version
+      - name: Format check
+        run: forge fmt --check
+      - name: Build
+        run: forge build --sizes
+      - name: Test (unit, fuzz, invariant)
+        run: forge test -vvv
+      - name: Gas snapshot check
+        run: |
+          if [ -f .gas-snapshot ]; then forge snapshot --check; else echo "No .gas-snapshot committed; skipping."; fi
+      - name: Coverage
+        run: |
+          forge coverage --report lcov --report summary | tee "$RUNNER_TEMP/coverage.txt"
+          { echo "### Coverage"; echo; grep '^|' "$RUNNER_TEMP/coverage.txt" || true; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage
+          path: lcov.info
+          if-no-files-found: ignore
