@@ -1,0 +1,44 @@
+# CodeQL code scanning for one project branch.
+# scripts/new-project.ps1 copies this to .github/workflows/codeql.yml for stacks CodeQL supports,
+# filling in the branch, language and build mode.
+# No `schedule:` trigger: GitHub only runs scheduled workflows from the default branch (main).
+# The job is skipped while the repository is private: code scanning on personal private
+# repositories needs GitHub Code Security, so the upload would fail. It runs once the repo is public.
+name: CodeQL
+
+on:
+  push:
+    branches: ["p113-chainlink-stale-price-guard"]
+  pull_request:
+    branches: ["p113-chainlink-stale-price-guard"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  analyze:
+    name: Analyze (python)
+    if: ${{ !github.event.repository.private }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: github/codeql-action/init@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        with:
+          languages: python
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@9b3254085494b55a0f7c4c2b3d2d52cc712ce370 # v4.39.1
+        with:
+          category: "/language:python"
