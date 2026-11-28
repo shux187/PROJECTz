@@ -188,10 +188,11 @@ func (a Amount) Rat() *big.Rat {
 
 func numberRat(n Number) *big.Rat {
 	r := new(big.Rat).SetInt64(n.Mantissa())
-	ten := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(abs(n.exp))), nil)
+	// Zero's exponent is meaningless, and far too large to raise ten to, so zero is done first.
 	if n.mant == 0 {
 		return r
 	}
+	ten := new(big.Int).Exp(big.NewInt(10), big.NewInt(int64(abs(n.exp))), nil)
 	if n.exp >= 0 {
 		return r.Mul(r, new(big.Rat).SetInt(ten))
 	}

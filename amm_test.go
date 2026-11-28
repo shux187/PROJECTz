@@ -206,6 +206,21 @@ func TestFeesEarnedAreCounted(t *testing.T) {
 	}
 }
 
+// A zero token amount is written, and turned into a fraction, at once. Zero's exponent is
+// meaningless, and raising ten to it would take for ever.
+func TestZeroIsWrittenAtOnce(t *testing.T) {
+	zero := token(t, usd, "0")
+	if zero.String() != "0 USD."+issuer || zero.Rat().Sign() != 0 || Zero.Decimal() != "0" {
+		t.Fatalf("got %s", zero)
+	}
+	// A position with nothing deposited of one asset.
+	p := testPool(t, 1_000_000_000, "2500", "1000", 0)
+	o, err := Evaluate(p, Position{Deposited: Drops(1_000_000_000), Deposited2: zero, Tokens: token(t, lpt, "100")})
+	if err != nil || o.Held != 1000 {
+		t.Fatalf("got %+v, %v", o, err)
+	}
+}
+
 func TestAPoolWithNoLiquidityIsRefused(t *testing.T) {
 	empty := testPool(t, 0, "100", "10", 500)
 	one := Drops(1_000_000)
