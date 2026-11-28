@@ -110,6 +110,10 @@ func SwapOut(p *Pool, out Amount, fee uint16) (*Quote, error) {
 	if err != nil {
 		return nil, err
 	}
+	// Only a pool with a balance too small for the ledger to hold could make a swap cost nothing.
+	if in.Sign() <= 0 {
+		return nil, fmt.Errorf("%s: %w", out, ErrTooSmall)
+	}
 	return quote(poolIn, poolOut, in, out, fee), nil
 }
 

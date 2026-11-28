@@ -7,6 +7,7 @@ import (
 	"math"
 	"math/big"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -383,9 +384,11 @@ type Vote struct {
 	Weight uint32
 }
 
-// AuctionSlot is the account that holds the pool's auction slot, and the discounted fee it pays.
+// AuctionSlot is the account that holds the pool's auction slot, the accounts it lets share it,
+// and the discounted fee they pay.
 type AuctionSlot struct {
 	Account       string
+	AuthAccounts  []string
 	DiscountedFee uint16
 	// Expiration is when the slot ends, in seconds since 2000.
 	Expiration uint32
@@ -407,6 +410,9 @@ type ammInfo struct {
 			Account       string `json:"account"`
 			DiscountedFee uint16 `json:"discounted_fee"`
 			Expiration    string `json:"expiration"`
+			AuthAccounts  []struct {
+				Account string `json:"account"`
+			} `json:"auth_accounts"`
 		} `json:"auction_slot"`
 	} `json:"amm"`
 }
@@ -442,6 +448,9 @@ func ParsePool(data []byte) (*Pool, error) {
 	}
 	if s := a.AuctionSlot; s != nil && s.Account != "" {
 		slot := &AuctionSlot{Account: s.Account, DiscountedFee: s.DiscountedFee}
+		for _, a := range s.AuthAccounts {
+			slot.AuthAccounts = append(slot.AuthAccounts, a.Account)
+		}
 		if s.Expiration != "" {
 			if t, err := parseRippleTime(s.Expiration); err == nil {
 				slot.Expiration = t
@@ -488,9 +497,14 @@ func units(a Amount) *big.Rat {
 }
 
 // FeeFor is the fee account pays to trade with the pool: the discounted fee if it holds the auction
-// slot at the ledger time now, in seconds since 2000, and the trading fee otherwise.
+// slot at the ledger time now, in seconds since 2000, or is one of the accounts the slot lets share
+// it, and the trading fee otherwise.
 func (p *Pool) FeeFor(account string, now uint32) uint16 {
-	if s := p.AuctionSlot; s != nil && s.Account == account && now < s.Expiration {
+	s := p.AuctionSlot
+	if s == nil || now >= s.Expiration {
+		return p.TradingFee
+	}
+	if s.Account == account || slices.Contains(s.AuthAccounts, account) {
 		return s.DiscountedFee
 	}
 	return p.TradingFee

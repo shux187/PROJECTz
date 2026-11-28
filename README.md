@@ -203,7 +203,7 @@ bash scripts/fuzz.sh 60
   - 6 single-asset deposits and 6 withdrawals, of each asset;
   - 65 votes, each predicted and then signed here with xrpl-go, from 62 accounts with keys of both types, a full set of eight slots and its replacements included.
 - **Number** ([number_test.go](number_test.go)): each rounding mode, for division, addition, subtraction, multiplication, square roots and conversion to whole drops, xrpld's quirks included.
-- **The pool's favour** ([amm_test.go](amm_test.go)): over 4,000 random pools, no swap delivers more, or costs less, than the exact constant product, and no deposit or withdrawal lowers what an LP token is worth, beyond the ledger's precision. Fuzzing checks the same for any pool.
+- **The pool's favour** ([amm_test.go](amm_test.go)): over 4,000 random pools, no swap delivers more, or costs less, than the exact constant product, and no deposit or withdrawal lowers what an LP token is worth, beyond the ledger's precision. Fuzzing checks swaps the same way, for any pool.
 - **Impermanent loss:** never more than zero without fees, for 2,000 random price moves, and equal to the textbook formula.
 - **The client and the command** ([ledger_test.go](ledger_test.go), [cmd/ammlens/main_test.go](cmd/ammlens/main_test.go)): every command, and the server's errors, oversized answers, endless pages and a vote that expires, against a fake server.
 - **The example** ([scripts/demo.sh](scripts/demo.sh)): every command on a standalone ledger, and a vote checked against the ledger.
@@ -218,6 +218,7 @@ The security analysis, with every tool's output, is in [docs/security-report.md]
 - **Rounding favours the pool,** as xrpld's does, to within one part in 10^15 of a balance. `Number`'s division drops its remainder before it rounds, so on rare extreme pools a quote can favour the trader by less than that. That's the ledger's own behaviour, reproduced.
 - **The server is trusted to report the pool.** Its answers are checked, bounded at 8 MiB and refused when they're about another pool or account, but a dishonest server can still misreport balances. Use a server you run or trust, over HTTPS when it isn't local.
 - **Seeds stay local.** `XRPL_SEED` is read only from the environment, the vote is signed on this machine, and only the signed transaction goes to the server. Nothing else `ammlens` does signs or sends anything.
+- **A vote's fee is capped.** The server suggests the transaction fee, so a vote pays at most 0.1 XRP, and fails rather than pay more. `Ledger.MaxFee` changes the cap.
 - **Only `vote --send` changes the ledger,** and it's followed until it's validated, and checked against the prediction.
 - **The local ledger's config is for tests only.** Its admin port accepts any address, which is safe only in a container published on `127.0.0.1`. `examples/market` uses admin signing, and refuses any server that isn't standalone.
 

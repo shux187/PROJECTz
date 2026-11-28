@@ -175,6 +175,14 @@ func TestAVoteIsFollowedToTheEnd(t *testing.T) {
 	if _, err := l.CastVote(context.Background(), seed, p, 100); !errors.As(err, &txErr) || txErr.Code != "tecAMM_INVALID_TOKENS" {
 		t.Fatalf("got %v", err)
 	}
+	// A server asking a fee over the ceiling, or one that isn't a number of drops, gets no vote.
+	for fee, want := range map[string]string{"5000000000": "more than the most allowed, 100000", "-1": "isn't a number of drops", "1.5": "isn't a number of drops"} {
+		answers["fee"] = ok(map[string]any{"drops": map[string]any{"open_ledger_fee": fee}})
+		if _, err := l.CastVote(context.Background(), seed, p, 100); err == nil || !strings.Contains(err.Error(), want) {
+			t.Fatalf("a fee of %s: %v", fee, err)
+		}
+	}
+	answers["fee"] = ok(map[string]any{"drops": map[string]any{"open_ledger_fee": "10"}})
 	if _, err := l.CastVote(context.Background(), "not a seed", p, 100); err == nil {
 		t.Fatal("a bad seed was accepted")
 	}

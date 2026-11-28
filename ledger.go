@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -35,11 +36,18 @@ type Ledger struct {
 	// Poll is how often to look for a vote's result, and Wait how long to keep looking.
 	Poll time.Duration
 	Wait time.Duration
+	// MaxFee is the most a vote pays as its transaction fee, in drops. The server suggests the
+	// fee, so this stops a hostile one making a vote cost more than it should.
+	MaxFee int64
 }
+
+// DefaultMaxFee is the most a vote pays as its fee unless the caller says otherwise: 0.1 XRP, ten
+// thousand times the ledger's base fee of 10 drops.
+const DefaultMaxFee = 100_000
 
 // Dial makes a client for the server at url.
 func Dial(url string) *Ledger {
-	return &Ledger{url: url, http: &http.Client{Timeout: 30 * time.Second}, Poll: time.Second, Wait: 2 * time.Minute}
+	return &Ledger{url: url, http: &http.Client{Timeout: 30 * time.Second}, Poll: time.Second, Wait: 2 * time.Minute, MaxFee: DefaultMaxFee}
 }
 
 // RPCError is an error the server answered with.
@@ -283,6 +291,13 @@ func (l *Ledger) submit(ctx context.Context, w *wallet.Wallet, tx map[string]any
 	}
 	if fees.Drops.Open == "" || current.Index == 0 {
 		return "", errors.New("the server gave no fee or ledger index")
+	}
+	fee, err := strconv.ParseInt(fees.Drops.Open, 10, 64)
+	if err != nil || fee <= 0 || strconv.FormatInt(fee, 10) != fees.Drops.Open {
+		return "", fmt.Errorf("fee: %.40q isn't a number of drops", fees.Drops.Open)
+	}
+	if fee > l.MaxFee {
+		return "", fmt.Errorf("the server asks a fee of %d drops, more than the most allowed, %d", fee, l.MaxFee)
 	}
 	last := current.Index + lastLedgerOffset
 	tx["Sequence"] = info.Data.Sequence

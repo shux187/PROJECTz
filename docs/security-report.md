@@ -35,11 +35,17 @@ Statement coverage of the library and the command, with every test against `xrpl
 | L-1 | errorlint | Two errors were formatted with `%v` from an error that could be nil: an amount object naming XRP, and a vote whose fee came out of range. Each would have said `<nil>` instead of what was wrong | **Fixed.** Each case has its own message, and a real error is wrapped with `%w` |
 | L-2 | ineffassign | `Root2` gave a variable a first value it never read | **Fixed** |
 | L-3 | staticcheck QF1001 | A test's condition read more simply by De Morgan's law | **Fixed** |
-| G-1 | gosec G115 | Six integer conversions: a mantissa to `int64`, an `int64` to its magnitude, whole drops to `int64`, and a test's random fee to `uint16` | **Annotated.** Each is safe by construction, and its `#nosec` says why: a mantissa is at most 10^16-1, drops are checked against `math.MaxInt64` before the conversion, the magnitude of `math.MinInt64` is worked out without overflow, and the fee is at most 1,000 |
+| G-1 | gosec G115 | Seven integer conversions: a mantissa to `int64` and an `int64` to its magnitude, twice each, whole drops to `int64`, twice, and a test's random fee to `uint16` | **Annotated.** Each is safe by construction, and its `#nosec` says why: a mantissa is at most 10^16-1, drops are checked against `math.MaxInt64` before the conversion, the magnitude of `math.MinInt64` is worked out without overflow, and the fee is at most 1,000 |
 | G-2 | gosec G704, G304, G404 | HTTP requests to a URL from a variable, the example's seed file opened by a path from a variable, and `math/rand` in tests | **Annotated.** The operator names the server and the file, and a test's inputs needn't be secret, with a fixed seed so they repeat |
 | T-1 | Integration tests | A swap too small to deliver anything was quoted as delivering 0. A payment of 0 is malformed, so the quote was no use | **Fixed.** `SwapIn` returns `ErrTooSmall`. An integration test shows the ledger also delivers nothing for it, with `tecPATH_DRY`, and leaves the pool unchanged |
 | T-2 | Property tests | Over random pools, a quote can favour the trader by less than one part in 10^15 of a pool's balance. `Number`'s division drops its remainder before it rounds, so even a step rounded upward can land a little below the exact value | **Explained, and kept.** It's xrpld's own arithmetic, reproduced, and a quote that rounded differently wouldn't be the ledger's. The tests check every quote is within that bound, and the README says so |
 | R-1 | Review | Decoding an address of 35 characters that's too large to be one would have panicked, making a slice of negative length | **Fixed** before the first commit. It's refused as not an address, and a test covers it |
+| A-1 | Audit | **Medium.** A vote paid whatever transaction fee the server suggested. A hostile server, or one reached over plain HTTP, could make a vote cost up to the voter's whole balance | **Fixed.** A vote pays at most `Ledger.MaxFee`, 0.1 XRP unless the caller says otherwise, and fails rather than pay more. A fee that isn't a whole number of drops is refused too. Tested |
+| A-2 | Audit | **Medium, in the README.** It said fuzzing checked deposits and withdrawals too, where only swaps are fuzzed | **Fixed.** It says fuzzing checks swaps. The property test covers deposits and withdrawals |
+| A-3 | Audit | **Low.** On a pool whose token balance is too small for the ledger to hold, a swap out could cost nothing, and working out its price would have divided by zero. Only a hostile `amm_info` could give such a pool | **Fixed.** Such a swap is refused as too small, and the swap fuzz target now covers the whole range of token values |
+| A-4 | Audit | **Low.** An address with extra leading r's decodes to the same account and passed the checksum | **Fixed.** Only the form the ledger writes is accepted. Tested |
+| A-5 | Audit | **Low, in this report.** It said the withdrawals compared the provider's LP tokens, and counted six conversions where there are seven | **Fixed** |
+| A-6 | Audit | **Info.** The fee for the auction slot's authorized accounts wasn't the discounted one, as it is on the ledger | **Fixed.** `FeeFor` gives them the discounted fee too. The discounted fee is tested against `amm_info`'s answer, not on the ledger |
 
 Every finding was fixed or explained, and the tests were run again afterwards. All pass.
 
@@ -48,7 +54,7 @@ Every finding was fixed or explained, and the tests were run again afterwards. A
 The quotes are only worth having if they're the ledger's own, so each is checked against the ledger itself, not against a model of it. The integration tests make an AMM on `xrpld` 3.4.1, with Mainnet's 98 amendments, fixAMMv1_1 and fixAMMv1_3 among them, and for each quote:
 
 - **Swaps:** they send the payment, and compare the delivered amount with the quote, and the pool's new balances with the old plus and minus the quote, added as the ledger adds amounts to a 16-digit balance. That's 11 swaps in and 8 out, both ways between XRP and a token, from one drop to a quarter of the pool.
-- **Deposits and withdrawals of one asset:** they send the transaction, and compare the pool's balance, its LP tokens and the provider's LP tokens the same way. That's 6 of each.
+- **Deposits and withdrawals of one asset:** they send the transaction, and compare the pool's balance and its LP tokens the same way, and for deposits the provider's LP tokens too. That's 6 of each.
 - **Votes:** each is predicted from the pool's vote slots and every voter's LP tokens, then cast, and the fee the ledger sets compared. That's 65 votes, a full set of eight slots and their replacement included.
 
 `Number` itself is ported from xrpld 3.4.1's source line by line, quirks included, such as subtraction rounded down taking one from the mantissa and shifting in a zero. Its own tests check each rounding mode against values worked out by hand from that source.
@@ -58,7 +64,7 @@ The quotes are only worth having if they're the ledger's own, so each is checked
 - **Signed here, never by the server.** `XRPL_SEED` is read only from the environment, the vote is signed with `xrpl-go`, and only the signed transaction goes to the server.
 - **xrpl-go signs with any key.** P104 found that `xrpl-rust` can't sign with about one secp256k1 key in 16. Here, votes from 48 new secp256k1 accounts and 14 Ed25519 ones were all signed and accepted. A failure as common as `xrpl-rust`'s would have shown with about 95% likelihood.
 - **Checked after sending.** `vote --send` follows the vote until it's in a validated ledger, and fails unless the ledger set the fee predicted. A vote that's never validated is reported as expired once its last ledger has passed, after one more look.
-- **Bounded:** a fee over 1% is refused before anything is signed.
+- **Bounded:** a trading fee over 1% is refused before anything is signed, and so is a transaction fee over `Ledger.MaxFee`, 0.1 XRP unless the caller says otherwise, as the server suggests it.
 
 ## Talking to the server
 

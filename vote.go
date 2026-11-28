@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"math/big"
+	"strings"
 )
 
 // This file predicts the trading fee a vote leads to, as xrpld 3.4.1's AMMVote works it out in
@@ -131,6 +132,15 @@ func accountID(address string) ([]byte, error) {
 	second := sha256.Sum256(first[:])
 	if !bytes.Equal(second[:4], decoded[21:]) {
 		return nil, fmt.Errorf("%.60q has a bad checksum", address)
+	}
+	// Base58 writes each leading zero byte as one leading r, so extra r's would spell the same
+	// account another way. Only the one way the ledger writes it is accepted.
+	zeros := 0
+	for zeros < len(decoded) && decoded[zeros] == 0 {
+		zeros++
+	}
+	if len(address)-len(strings.TrimLeft(address, "r")) != zeros {
+		return nil, fmt.Errorf("%.60q isn't written as the ledger writes addresses", address)
 	}
 	return decoded[1:21], nil
 }

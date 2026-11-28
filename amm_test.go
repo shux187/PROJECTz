@@ -335,7 +335,7 @@ func TestPoolsAreReadFromAmmInfo(t *testing.T) {
 	info := `{"amm":{"account":"` + ammAcc + `","amount":"10000000000","amount2":{"currency":"USD","issuer":"` + issuer + `","value":"25000"},
 		"lp_token":{"currency":"` + lpt.Currency + `","issuer":"` + ammAcc + `","value":"15811388.30084"},"trading_fee":500,
 		"vote_slots":[{"account":"` + issuer + `","trading_fee":500,"vote_weight":100000}],
-		"auction_slot":{"account":"` + issuer + `","discounted_fee":50,"expiration":"2026-11-28T10:00:00+0000","price":{"currency":"` + lpt.Currency + `","issuer":"` + ammAcc + `","value":"0"},"time_interval":0}}}`
+		"auction_slot":{"account":"` + issuer + `","discounted_fee":50,"expiration":"2026-11-28T10:00:00+0000","auth_accounts":[{"account":"rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY"}],"price":{"currency":"` + lpt.Currency + `","issuer":"` + ammAcc + `","value":"0"},"time_interval":0}}}`
 	p, err := ParsePool([]byte(info))
 	if err != nil {
 		t.Fatal(err)
@@ -347,7 +347,8 @@ func TestPoolsAreReadFromAmmInfo(t *testing.T) {
 		t.Errorf("price %g", price)
 	}
 	expires := p.AuctionSlot.Expiration
-	if p.FeeFor(issuer, expires-1) != 50 || p.FeeFor(issuer, expires) != 500 || p.FeeFor(ammAcc, 0) != 500 {
+	if p.FeeFor(issuer, expires-1) != 50 || p.FeeFor(issuer, expires) != 500 || p.FeeFor(ammAcc, 0) != 500 ||
+		p.FeeFor("rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY", expires-1) != 50 || p.FeeFor("rPEPPER7kfTD9w2To4CQk6UCfuHM9c6GDY", expires) != 500 {
 		t.Error("the auction slot's fee")
 	}
 	for _, bad := range []string{`{}`, `{"amm":{}}`, strings.Replace(info, `"trading_fee":500,`, `"trading_fee":1001,`, 1), strings.Replace(info, `"account":"`+ammAcc+`"`, `"account":"x"`, 1)} {
@@ -367,6 +368,10 @@ func TestAddressesAreChecked(t *testing.T) {
 	}
 	if _, err := accountID("rzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz"); err == nil {
 		t.Fatal("an address too long to decode was accepted")
+	}
+	// An extra leading r spells the same account another way, which isn't how the ledger writes it.
+	if _, err := accountID("r" + issuer); err == nil {
+		t.Fatal("an address with an extra leading r was accepted")
 	}
 }
 
@@ -393,14 +398,20 @@ func FuzzParseValue(f *testing.F) {
 func FuzzSwapsFavourThePool(f *testing.F) {
 	f.Add(int64(10_000_000_000), int64(2_500_000_000_000_000), -11, int64(1_000_000), uint16(500), true)
 	f.Fuzz(func(t *testing.T, drops, mantissa int64, exponent int, size int64, fee uint16, xrpIn bool) {
-		if drops <= 0 || drops > maxDrops || mantissa <= 0 || size <= 0 || exponent < -80 || exponent > 60 {
+		if drops <= 0 || drops > maxDrops || mantissa <= 0 || size <= 0 || exponent < -120 || exponent > 64 {
 			return
 		}
 		p := testPool(t, drops, "1", "1", fee%1001)
-		p.Asset2 = Amount{Asset: usd, Value: NewNumber(mantissa, exponent, ToNearest)}
+		dollars, err := Token(usd, NewNumber(mantissa, exponent, ToNearest))
+		if err != nil {
+			return
+		}
+		p.Asset2 = dollars
 		in := Drops(size % drops)
 		if !xrpIn {
-			in = Amount{Asset: usd, Value: NewNumber(size, exponent, ToNearest)}
+			if in, err = Token(usd, NewNumber(size, exponent, ToNearest)); err != nil {
+				return
+			}
 		}
 		poolIn, poolOut, _ := p.balances(in.Asset)
 		if q, err := SwapIn(p, in, p.TradingFee); err == nil {
