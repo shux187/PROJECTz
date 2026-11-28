@@ -210,6 +210,8 @@ bash scripts/fuzz.sh 60
 
 CI runs all of it, with the race detector, and fails below 85% statement coverage of the library and the command.
 
+The security analysis, with every tool's output, is in [docs/security-report.md](docs/security-report.md).
+
 ## Security considerations
 
 - **Quotes are the ledger's arithmetic, not an estimate,** for the pool as it was in the last validated ledger. A trade sent later meets the pool as it is then, so set `SendMax` or `DeliverMin` as you would anyway.

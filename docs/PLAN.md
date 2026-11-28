@@ -34,6 +34,6 @@ Works out what trading with, and providing liquidity to, an XRP Ledger AMM pool 
 ## Done when
 
 - [x] Tests pass locally and in CI, with coverage reported.
-- [ ] The language's security tools run, with each finding reviewed in `docs/security-report.md`.
+- [x] The language's security tools run, with each finding reviewed in `docs/security-report.md`.
 - [x] All 16 README sections are complete, with real output in Usage.
 - [ ] An independent audit has approved the exact commit.
