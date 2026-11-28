@@ -22,11 +22,11 @@ Money, through decisions made on a quote. `ammlens` itself only reads, apart fro
 | govulncheck 1.9.0 | Known vulnerabilities in code the program can reach, Go's standard library included | None |
 | OSV-Scanner 2.7.1 | Known vulnerabilities in any dependency | None, in 9 packages |
 | gitleaks 8.30.1 | Secrets in every commit on the branch, and in the files | None |
-| Go fuzzing | Random input to the value parser, and random pools and amounts against the swap formulas | 1,370,694 inputs over two targets, a minute each, and no failure |
+| Go fuzzing | Random input to the value parser, and random pools and amounts against the swap formulas | 1,059,921 inputs over two targets, a minute each, and no failure |
 | Race detector | Every test, run with `-race` | No race |
 | Integration tests | Every quote made on `xrpld` 3.4.1 with Mainnet's amendments, and compared with what the ledger did | All pass, to the drop |
 
-Statement coverage of the library and the command, with every test against `xrpld`, is 87.2%. CI fails below 85%. The tools' outputs are in [docs/security/](security/).
+Statement coverage of the library and the command, with every test against `xrpld`, is 87.5%. CI fails below 85%. The tools' outputs are in [docs/security/](security/).
 
 ## Findings and what was done
 
@@ -78,8 +78,8 @@ The quotes are only worth having if they're the ledger's own, so each is checked
 
 | Target | What it checks | Inputs |
 |---|---|---|
-| `FuzzParseValue` | Any text, as a token's value: none may panic, and anything accepted writes back to the same number | 814,270 |
-| `FuzzSwapsFavourThePool` | Any pool and amount: no quote panics, and none favours the trader by more than the ledger's precision | 556,424 |
+| `FuzzParseValue` | Any text, as a token's value: none may panic, and anything accepted writes back to the same number | 642,909 |
+| `FuzzSwapsFavourThePool` | Any pool and amount: no quote panics, and none favours the trader by more than the ledger's precision | 417,012 |
 
 The run is in [docs/security/fuzz.txt](security/fuzz.txt). CI runs each target for 60 seconds on every change.
 

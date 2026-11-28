@@ -1,8 +1,8 @@
-$ osv-scanner scan source --recursive /tmp/tmp.RbgMhbohiy
-Scanning dir /tmp/tmp.RbgMhbohiy
+$ osv-scanner scan source --recursive /tmp/tmp.10DXEH5zT9
+Scanning dir /tmp/tmp.10DXEH5zT9
 Starting filesystem walk for root: /
-Scanned /tmp/tmp.RbgMhbohiy/go.mod file and found 9 packages
-End status: 1 dirs visited, 3 inodes visited, 1 Extract calls, 250.989µs elapsed, 251.08µs wall time
+Scanned /tmp/tmp.10DXEH5zT9/go.mod file and found 9 packages
+End status: 1 dirs visited, 3 inodes visited, 1 Extract calls, 258.699µs elapsed, 258.759µs wall time
 
 No issues found
 exit status: 0

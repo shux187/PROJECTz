@@ -1,12 +1,12 @@
 go1.27.4 fuzzing, each target for 60 seconds from its seeds.
 
 == FuzzParseValue: exit status 0
-fuzz: elapsed: 1m0s, execs: 814270 (0/sec), new interesting: 127 (total: 133)
+fuzz: elapsed: 1m0s, execs: 642909 (0/sec), new interesting: 134 (total: 140)
 PASS
 ok  	github.com/shux187/ammlens
 
 == FuzzSwapsFavourThePool: exit status 0
-fuzz: elapsed: 1m0s, execs: 556424 (0/sec), new interesting: 134 (total: 135)
+fuzz: elapsed: 1m0s, execs: 417012 (0/sec), new interesting: 155 (total: 156)
 PASS
 ok  	github.com/shux187/ammlens
 
