@@ -1,0 +1,12 @@
+# Echidna's settings for the canary in harness/GuardReach.sol, run by scripts/properties.sh reach.
+# Each of its eleven assertions must break, which shows the fuzz inputs reach every verdict. A
+# broken assertion needn't be shrunk, as only whether it breaks matters.
+testMode: assertion
+testLimit: 50000
+seqLen: 5
+shrinkLimit: 0
+maxTimeDelay: 604800
+maxBlockDelay: 50400
+cryticArgs:
+  - "--solc-args"
+  - "--evm-version prague --optimize"

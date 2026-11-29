@@ -94,6 +94,71 @@ def latestRoundData() -> (uint80, int256, uint256, uint256, uint80):
     return 1, 100000000, block.timestamp, block.timestamp, 1
 """
 
+# Answers that are too long: a sixth word after the round's five, and a second after the decimals.
+LONG_ROUND_FEED = """
+@external
+@view
+def decimals() -> uint8:
+    return 8
+
+@external
+@view
+def latestRoundData() -> (uint80, int256, uint256, uint256, uint80, uint256):
+    return 1, 100000000, block.timestamp, block.timestamp, 1, 0
+"""
+
+LONG_DECIMALS_FEED = """
+@external
+@view
+def decimals() -> (uint8, uint256):
+    return 8, 0
+
+@external
+@view
+def latestRoundData() -> (uint80, int256, uint256, uint256, uint80):
+    return 1, 100000000, block.timestamp, block.timestamp, 1
+"""
+
+# A decimals() that answers nothing at all.
+SILENT_DECIMALS_FEED = """
+@external
+@view
+def decimals():
+    pass
+
+@external
+@view
+def latestRoundData() -> (uint80, int256, uint256, uint256, uint80):
+    return 1, 100000000, block.timestamp, block.timestamp, 1
+"""
+
+# A feed whose rounds are whole words, so they can be set past a uint80, each on its own. It
+# answers 1.00000000, updated at the time it's given.
+WIDE_FEED = """
+round_id: public(uint256)
+answered_in: public(uint256)
+updated_at: public(uint256)
+
+@external
+def set(round_id: uint256, answered_in: uint256, updated_at: uint256):
+    self.round_id = round_id
+    self.answered_in = answered_in
+    self.updated_at = updated_at
+
+@external
+@view
+def decimals() -> uint8:
+    return 8
+
+@external
+@view
+def latestRoundData() -> (uint256, int256, uint256, uint256, uint256):
+    return self.round_id, 100000000, self.updated_at, self.updated_at, self.answered_in
+"""
+
+# The widest a uint80 can be.
+MAX_UINT80 = 2**80 - 1
+
 
 def now() -> int:
     """The local EVM's block time."""

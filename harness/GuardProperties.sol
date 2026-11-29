@@ -52,11 +52,10 @@ interface Vm {
     function warp(uint256 time) external;
 }
 
-/// Properties of the guard's compiled bytecode, for any answer from its feed and its sequencer's:
-/// check() and try_price() don't revert, price() reverts exactly when check() refuses, the three
-/// agree, and every verdict is the one expected() below gives. hevm proves the check_ property
-/// for every input and every block time, and Echidna and Medusa fuzz both, in assertion mode.
-contract GuardProperties {
+/// The guard's compiled bytecode, deployed beside two mock feeds, with a reference model of its
+/// specification, expected(), and the realistic answers the fuzzers use. The properties are in
+/// GuardProperties below, and the fuzzers' canary in GuardReach.sol.
+abstract contract GuardHarness {
     Vm internal constant VM = Vm(0x7109709ECfa91a80626fF3989D68f67F5b1DD12D);
     uint256 internal constant MAX_AGE = 3600;
     uint256 internal constant GRACE = 3600;
@@ -110,77 +109,57 @@ contract GuardProperties {
         guard = deployed;
     }
 
-    /// hevm runs this contract's check_ functions as tests.
-    function IS_TEST() external pure returns (bool) {
-        return true;
-    }
-
-    /// Any answer at all, at any time: every field free, and the block's time too.
-    function check_theGuardAnswersAsSpecified(Case memory c, uint256 time) external {
-        VM.warp(time);
-        c.decimals = oneOf(c.decimals);
-        verify(c);
-    }
-
-    /// d itself. For hevm, each value from 0 to 18 is a path of its own, on which d is a constant,
-    /// so it reasons about each scale as a number, rather than as a lookup in a table.
-    function oneOf(uint8 d) internal pure returns (uint8) {
-        for (uint8 k = 0; k <= 18; k++) {
-            if (d == k) return k;
-        }
-        return d;
-    }
-
-    /// Answers whose times are near the block's, so random inputs reach every refusal's edge.
-    function fuzz_anAnswerNearNow(
+    /// An answer whose age, and whose sequencer's last change, are each up to two hours, either
+    /// side of the maximum age and the grace period of an hour, and whose size for its decimals is
+    /// up to twice the upper bound. Half the modes leave it at that. Each of the others makes one
+    /// thing go wrong: the feed or its decimals fail, the sequencer feed fails or says it's down,
+    /// the answer isn't positive, the round is carried over, the answer is from the future, or the
+    /// decimals are over 18. So each of the guard's eleven verdicts comes up often, which the
+    /// canary in GuardReach.sol checks.
+    function nearNow(
         uint80 roundId,
-        int256 answer,
-        uint32 updatedAgo,
+        uint256 rawAnswer,
+        uint16 updatedAgo,
         uint8 decimals,
-        uint8 sequencerAnswer,
-        uint32 sequencerUpAgo,
-        uint8 failures
-    ) external {
-        uint256 updatedAt = updatedAgo > block.timestamp ? 0 : block.timestamp - updatedAgo;
-        // Now and then from the future, or not yet updated.
-        if (failures & 8 != 0) updatedAt = block.timestamp + 1 + (updatedAgo % 120);
-        if (failures & 16 != 0) updatedAt = 0;
-        uint256 upAt = sequencerUpAgo > block.timestamp ? 0 : block.timestamp - sequencerUpAgo;
-        verify(
-            Case({
-                roundId: roundId,
-                answer: answer,
-                startedAt: updatedAt,
-                updatedAt: updatedAt,
-                answeredIn: failures & 32 != 0 ? roundId / 2 : roundId,
-                decimals: decimals % 20,
-                roundFails: failures & 1 != 0,
-                decimalsFail: failures & 2 != 0,
-                sequencerAnswer: int256(uint256(sequencerAnswer % 3)),
-                sequencerStartedAt: upAt,
-                sequencerFails: failures & 4 != 0
-            })
-        );
+        uint16 sequencerUpAgo,
+        uint8 mode
+    ) internal view returns (Case memory c) {
+        uint256 time = block.timestamp;
+        uint256 age = updatedAgo % 7201;
+        uint256 upFor = sequencerUpAgo % 7201;
+        uint8 d = decimals % 19;
+        c.roundId = roundId;
+        c.answeredIn = roundId;
+        c.answer = int256(1 + rawAnswer % (2 * 10 ** (uint256(d) + 6)));
+        c.updatedAt = time > age ? time - age : 0;
+        c.startedAt = c.updatedAt;
+        c.decimals = d;
+        c.sequencerStartedAt = time > upFor ? time - upFor : 0;
+        uint8 kind = mode % 16;
+        if (kind == 8) {
+            c.roundFails = true;
+        } else if (kind == 9) {
+            c.decimalsFail = true;
+        } else if (kind == 10) {
+            c.sequencerFails = true;
+        } else if (kind == 11) {
+            c.sequencerAnswer = 1;
+        } else if (kind == 12) {
+            c.answer = -int256(rawAnswer % 1e30);
+        } else if (kind == 13) {
+            if (roundId == 0) c.updatedAt = 0;
+            else c.answeredIn = roundId - 1;
+        } else if (kind == 14) {
+            c.updatedAt = time + 1 + age % 120;
+        } else if (kind == 15) {
+            c.decimals = uint8(19 + decimals % 237);
+        }
     }
 
-    function verify(Case memory c) internal {
+    /// Sets both feeds to a case.
+    function setFeeds(Case memory c) internal {
         feed.set(c.roundId, c.answer, c.startedAt, c.updatedAt, c.answeredIn, c.decimals, c.roundFails, c.decimalsFail);
         sequencer.set(1, c.sequencerAnswer, c.sequencerStartedAt, c.sequencerStartedAt, 1, 0, c.sequencerFails, false);
-        (uint256 wantPrice, uint256 wantStatus) = expected(c);
-
-        (bool ok, bytes memory out) = guard.staticcall(abi.encodeWithSignature("check()"));
-        assert(ok && out.length == 64);
-        (uint256 price, uint256 status) = abi.decode(out, (uint256, uint256));
-        assert(status == wantStatus && price == wantPrice);
-
-        (ok, out) = guard.staticcall(abi.encodeWithSignature("try_price()"));
-        assert(ok && out.length == 64);
-        (uint256 taken, uint256 triedPrice) = abi.decode(out, (uint256, uint256));
-        assert(taken == (wantStatus == OK ? 1 : 0) && triedPrice == wantPrice);
-
-        (ok, out) = guard.staticcall(abi.encodeWithSignature("price()"));
-        assert(ok == (wantStatus == OK));
-        if (ok) assert(abi.decode(out, (uint256)) == wantPrice);
     }
 
     /// The verdict, worked out from the guard's specification, in its order: the sequencer first,
@@ -218,5 +197,72 @@ contract GuardProperties {
             1e8, 1e7, 1e6, 1e5, 1e4, 1e3, 1e2, 1e1, 1
         ];
         return scales[decimals];
+    }
+}
+
+/// Properties of the guard's compiled bytecode, for any well-formed answer from its feed and its
+/// sequencer's: check() and try_price() don't revert, price() reverts exactly when check() refuses,
+/// sequencer_is_up() says whether the sequencer refuses, the four agree, and every verdict is the
+/// one expected() gives. hevm proves the check_ property for every such answer and every block
+/// time, and Echidna and Medusa fuzz both, in assertion mode.
+contract GuardProperties is GuardHarness {
+    /// hevm runs this contract's check_ functions as tests.
+    function IS_TEST() external pure returns (bool) {
+        return true;
+    }
+
+    /// Any answer at all, at any time: every field free, and the block's time too.
+    function check_theGuardAnswersAsSpecified(Case memory c, uint256 time) external {
+        VM.warp(time);
+        c.decimals = oneOf(c.decimals);
+        verify(c);
+    }
+
+    /// d itself. For hevm, each value from 0 to 18 is a path of its own, on which d is a constant,
+    /// so it reasons about each scale as a number, rather than as a lookup in a table.
+    function oneOf(uint8 d) internal pure returns (uint8) {
+        for (uint8 k = 0; k <= 18; k++) {
+            if (d == k) return k;
+        }
+        return d;
+    }
+
+    /// A realistic answer near the block's time, for the fuzzers, which a free 256-bit time would
+    /// almost never be.
+    function fuzz_anAnswerNearNow(
+        uint80 roundId,
+        uint256 rawAnswer,
+        uint16 updatedAgo,
+        uint8 decimals,
+        uint16 sequencerUpAgo,
+        uint8 mode
+    ) external {
+        verify(nearNow(roundId, rawAnswer, updatedAgo, decimals, sequencerUpAgo, mode));
+    }
+
+    function verify(Case memory c) internal {
+        setFeeds(c);
+        (uint256 wantPrice, uint256 wantStatus) = expected(c);
+
+        (bool ok, bytes memory out) = guard.staticcall(abi.encodeWithSignature("check()"));
+        assert(ok && out.length == 64);
+        (uint256 price, uint256 status) = abi.decode(out, (uint256, uint256));
+        assert(status == wantStatus && price == wantPrice);
+
+        // The sequencer is up exactly when none of its three refusals applies.
+        (ok, out) = guard.staticcall(abi.encodeWithSignature("sequencer_is_up()"));
+        assert(ok && out.length == 32);
+        bool sequencerRefuses =
+            wantStatus == SEQUENCER_FAILED || wantStatus == SEQUENCER_DOWN || wantStatus == GRACE_PERIOD;
+        assert(abi.decode(out, (bool)) == !sequencerRefuses);
+
+        (ok, out) = guard.staticcall(abi.encodeWithSignature("try_price()"));
+        assert(ok && out.length == 64);
+        (uint256 taken, uint256 triedPrice) = abi.decode(out, (uint256, uint256));
+        assert(taken == (wantStatus == OK ? 1 : 0) && triedPrice == wantPrice);
+
+        (ok, out) = guard.staticcall(abi.encodeWithSignature("price()"));
+        assert(ok == (wantStatus == OK));
+        if (ok) assert(abi.decode(out, (uint256)) == wantPrice);
     }
 }

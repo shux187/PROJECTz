@@ -30,6 +30,8 @@ run() {
 
 # The pinned compiler's own checks: each contract compiles, with any warning it gives kept.
 run vyper "$UV" run vyper -f method_identifiers contracts/StalePriceGuard.vy contracts/MockFeed.vy
+# The guard's call opcodes: exactly two, both STATICCALL, to read its feeds, and no other.
+run calls "$UV" run python scripts/calls.py
 # Known vulnerabilities in every locked dependency, the Vyper compiler and titanoboa included.
 REQS=$(mktemp)
 trap 'rm -f "$REQS"' EXIT

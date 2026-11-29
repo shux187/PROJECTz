@@ -12,7 +12,7 @@ All notable changes to Chainlink Stale Price Guard are documented here. The form
 - Feeds read with `raw_call`, so a feed that reverts, answers too little data, answers words out of range, or spends all its gas is refused rather than breaking the caller.
 - `MockFeed`, a feed for tests whose every field can be set, and which can revert.
 - Tests with titanoboa, with Hypothesis properties, hostile feeds, and line coverage of the Vyper contracts themselves.
-- A Solidity harness, in `harness/`, that deploys the guard's compiled bytecode, which hevm, Echidna and Medusa check against a reference model, for any answer and any block time.
+- A Solidity harness, in `harness/`, that deploys the guard's compiled bytecode, which hevm proves agrees with a reference model for any well-formed answer and any block time, and Echidna and Medusa fuzz. A canary shows the fuzzers reach every verdict, and five planted bugs show the proof can fail.
 - `scripts/demo.py`, which runs every case on titanoboa's local EVM, and reads Chainlink's ETH/USD feed on a fork of Sepolia.
-- A security analysis in `docs/security-report.md`, with `scripts/security.sh` running Slither, pip-audit and gitleaks, and `scripts/properties.sh` running hevm, Echidna and Medusa.
+- A security analysis in `docs/security-report.md`, with `scripts/security.sh` running the compiler's checks, a count of the guard's calls, pip-audit and gitleaks, and `scripts/properties.sh` running hevm, Echidna, Medusa, the canary and the planted bugs.
 - Project scaffold: community files, CI and CodeQL workflows.

@@ -2,7 +2,7 @@
 
 > P113 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p113-chainlink-stale-price-guard`
 
-`StalePriceGuard` is a Vyper contract that reads a Chainlink price feed and answers only with a price it can stand behind. The price must come from a finished round, be positive, not be from the future, be no older than a maximum age, and fall within bounds set at deployment. It's scaled exactly to eighteen decimals. On an L2 it also refuses any price while the sequencer is down, and for a grace period after it comes back, as Chainlink advises. A feed that reverts or answers malformed data is refused with a reason, rather than breaking the contract that asked. It's tested with titanoboa against hostile mock feeds. hevm proves, on the compiled bytecode, that every answer it gives matches a reference model, for any feed answer and any time.
+`StalePriceGuard` is a Vyper contract that reads a Chainlink price feed and answers only with a price it can stand behind. The price must come from a finished round, be positive, not be from the future, be no older than a maximum age, and fall within bounds set at deployment. It's scaled exactly to eighteen decimals. On an L2 it also refuses any price while the sequencer is down, and for a grace period after it comes back, as Chainlink advises. A feed that reverts or answers malformed data is refused with a reason, rather than breaking the contract that asked. It's tested with titanoboa against hostile mock feeds. hevm proves, on the compiled bytecode, that every answer it gives matches a reference model, for any well-formed answer from its feeds and any time, and the tests cover the malformed ones.
 
 [![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p113-chainlink-stale-price-guard)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap113-chainlink-stale-price-guard)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -15,7 +15,7 @@
 - **Three ways to ask.** `price()` reverts with the reason. `try_price()` answers false instead, and `check()` gives the price and the reason's code. Neither of those two reverts, whatever the feeds answer. A feed that spends all the gas it's given leaves them the 64th of it the EVM keeps back, so a caller must give them enough for that 64th to finish.
 - **Exact scaling** of any feed's decimals, from 0 to 18, to eighteen, with the decimals read each time, as a feed's aggregator can change.
 - **An L2's sequencer checked** through Chainlink's uptime feed, with a grace period after it comes back up, its last second included.
-- **Hostile feeds handled:** one that reverts, answers too little data, answers a round too wide for a `uint80` or decimals too wide for a `uint8`, or spends all the gas it's given. Each is read with `raw_call` and refused.
+- **Hostile feeds handled:** one that reverts, answers too little or too much data, answers a round too wide for a `uint80` or decimals too wide for a `uint8`, or spends all the gas it's given, whether it's the price feed or the sequencer's. Each is read with `raw_call` and refused.
 - **Bounds as a circuit breaker,** so a price outside what's plausible is refused, and a huge answer is out of bounds, never an overflow.
 - **No owner.** The feed, its maximum age, the sequencer's feed, the grace period and the bounds are fixed when it's deployed.
 
@@ -167,19 +167,21 @@ uv run ruff check . && uv run ruff format --check .
 uv run pytest --cov=        # coverage of the Vyper contracts, failing below 85%
 uv run python scripts/demo.py
 uv run python scripts/harness.py --check
-bash scripts/properties.sh  # hevm, Echidna and Medusa, on Linux or in WSL
-bash scripts/security.sh    # the compiler's checks, pip-audit and gitleaks
+bash scripts/properties.sh  # hevm, Echidna, Medusa and the canary, on Linux or in WSL
+bash scripts/properties.sh mutants  # the planted bugs, about an hour
+bash scripts/security.sh    # the compiler's checks, the guard's calls, pip-audit and gitleaks
 ```
 
 - **The guard** ([tests/test_guard.py](tests/test_guard.py)), each refusal checked in all three ways of asking, with its reason:
   - a fresh answer with eighteen decimals, and one exactly the maximum age old;
   - stale answers, answers from the future, zero and negative answers, and unfinished rounds;
   - feeds that revert, whose decimals revert or are over 18, that answer too little data or words too wide, and one that spends all its gas;
-  - a sequencer that's down, one in its grace period to its last second, and sequencer feeds that fail in each way;
+  - a sequencer that's down, one in its grace period to its last second, and sequencer feeds that revert, aren't initialised, or answer a status or time they can't;
   - every decimals value from 0 to 18 scaled exactly, and decimals that change;
   - bounds, a huge answer that would overflow, and a bad set-up.
-- **Properties** ([tests/test_properties.py](tests/test_properties.py)), with Hypothesis: a price is the answer scaled exactly, if and only if it's within the bounds, and an answer is taken if and only if it's within its age.
-- **The compiled bytecode** ([harness/](harness)): hevm proves the harness's property for every answer from both feeds and every block time: `check()`, `try_price()` and `price()` agree with a reference model of the specification. Five bugs planted to test the proof, each a boundary moved by one, were each found. Echidna and Medusa fuzz the same property, and one whose times are near the block's.
+- **Hostile feeds** ([tests/test_hostile.py](tests/test_hostile.py)): feeds that answer too little or too much, words too wide for their types, or spend all their gas, in the sequencer's place as well as the price feed's; decimals that answer two words or none; rounds at a `uint80`'s widest and a step past it; and, for each refusal, an answer wrong in that way and every later one, which the first refusal in the guard's order wins.
+- **Properties** ([tests/test_properties.py](tests/test_properties.py)), with Hypothesis: a price is the answer scaled exactly, if and only if it's within the bounds, and an answer is taken if and only if it's within its age. Each property's cases are drawn so both outcomes are common, and the tests fail unless each comes up.
+- **The compiled bytecode** ([harness/](harness)): hevm proves the harness's property for every well-formed answer from both feeds and every block time: `check()`, `try_price()`, `price()` and `sequencer_is_up()` agree with a reference model of the specification. Five bugs planted to test the proof, each a boundary moved by one, were each found. Echidna and Medusa fuzz the same property, and one whose answers are realistic and near the block's time, and a canary shows those answers reach all eleven of the guard's verdicts.
 - **The example** ([scripts/demo.py](scripts/demo.py)) runs in CI, failing unless every answer is what it should be.
 
 CI runs the tests on Python 3.12 and 3.13, and fails below 85% of the contracts' lines. The security analysis, with every tool's output, is in [docs/security-report.md](docs/security-report.md).
@@ -188,6 +190,7 @@ CI runs the tests on Python 3.12 and 3.13, and fails below 85% of the contracts'
 
 - **A demonstration, not an audited oracle integration.** Use it on a test network or a local chain, never to guard real value.
 - **The feed is trusted to report Chainlink's answer.** Point the guard at Chainlink's own proxy for the feed, from Chainlink's list. It can't tell a malicious feed that answers plausibly from a real one. That's what the bounds are for, as far as they go.
+- **Check it once it's deployed.** The constructor doesn't call the feeds, so a guard pointed at an address that isn't a Chainlink feed, or given bounds in another unit than eighteen decimals, deploys, and then refuses every price. It fails safe, but call `check()` after deploying: it should answer a price and 0.
 - **The bounds are a circuit breaker.** Set them inside what's plausible for the asset. A feed whose aggregator has its own minimum and maximum answer keeps reporting them when the price passes them, so bounds inside those catch that.
 - **The maximum age should follow the feed's heartbeat.** It should be a little more than how often the feed updates when the price is steady. Too long, and an answer stale by the feed's own standard is taken.
 - **A hostile feed can spend the caller's gas.** The feed is given all but a 64th of the gas left. That leaves the guard enough to answer, but a caller paying for a transaction can lose most of its gas to a feed that spends it.

@@ -1,11 +1,16 @@
 """Properties of the guard over random answers, with Hypothesis: every price it takes is the
-answer scaled exactly to eighteen decimals, within its bounds and age, and it refuses the rest."""
+answer scaled exactly to eighteen decimals, within its bounds and age, and it refuses the rest.
+Each property's random cases are drawn so both of its outcomes are common, and the module fails
+unless each outcome came up."""
 
 import boa
 import pytest
 from conftest import NO_BOUND, OK, OUT_OF_BOUNDS, STALE, deploy_guard, mock_feed, now
-from hypothesis import given, settings
+from hypothesis import event, given, settings
 from hypothesis import strategies as st
+
+# How often each property's outcomes came up, checked when the module's tests are done.
+SEEN = {"taken": 0, "out of bounds": 0, "fresh": 0, "stale": 0}
 
 
 @pytest.fixture(scope="module")
@@ -14,27 +19,35 @@ def setup():
     sequencer = mock_feed(0)
     sequencer.set_answer(0, now() - 86400)
     feeds = [mock_feed(d) for d in range(19)]
-    return sequencer, feeds
+    yield sequencer, feeds
+    missing = [outcome for outcome, count in SEEN.items() if count == 0]
+    assert not missing, f"no random case came out as {missing}"
 
 
 @settings(max_examples=200, deadline=None)
-@given(
-    decimals=st.integers(0, 18),
-    answer=st.integers(1, 2**255 - 1),
-    low=st.integers(1, 2**256 - 1),
-    high=st.integers(1, 2**256 - 1),
-)
-def test_a_price_is_the_answer_scaled_exactly_within_its_bounds(setup, decimals, answer, low, high):
+@given(decimals=st.integers(0, 18), answer=st.integers(1, 2**255 - 1), data=st.data())
+def test_a_price_is_the_answer_scaled_exactly_within_its_bounds(setup, decimals, answer, data):
     sequencer, feeds = setup
-    low, high = min(low, high), max(low, high)
+    scaled = answer * 10 ** (18 - decimals)
+    # Each bound falls at or below the price, or above it, as often as not, so the price is within
+    # them about half the time. A price past the largest word is always out of bounds.
+    top = 2**256 - 1
+    at_or_below = st.integers(1, min(scaled, top))
+    above = st.integers(min(scaled + 1, top), top)
+    first = data.draw(st.one_of(at_or_below, above), label="one bound")
+    second = data.draw(st.one_of(at_or_below, above), label="the other")
+    low, high = min(first, second), max(first, second)
     with boa.env.anchor():
         feed = feeds[decimals]
         feed.set_answer(answer, now())
         guard = deploy_guard(feed, sequencer, min_price=low, max_price=high)
-        scaled = answer * 10 ** (18 - decimals)
         if low <= scaled <= high:
+            SEEN["taken"] += 1
+            event("taken")
             assert guard.check() == (scaled, OK)
         else:
+            SEEN["out of bounds"] += 1
+            event("out of bounds")
             assert guard.check() == (0, OUT_OF_BOUNDS)
 
 
@@ -46,4 +59,7 @@ def test_an_answer_is_taken_only_within_its_age(setup, age, max_age):
         feed = feeds[8]
         feed.set_answer(100000000, now() - age)
         guard = deploy_guard(feed, sequencer, max_age=max_age, max_price=NO_BOUND)
-        assert guard.check() == ((10**18, OK) if age <= max_age else (0, STALE))
+        fresh = age <= max_age
+        SEEN["fresh" if fresh else "stale"] += 1
+        event("fresh" if fresh else "stale")
+        assert guard.check() == ((10**18, OK) if fresh else (0, STALE))

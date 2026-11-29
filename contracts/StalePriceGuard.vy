@@ -7,9 +7,10 @@
         within the bounds it was given, and scaled exactly to eighteen decimals. On an L2 it also
         refuses any price while the sequencer is down, and until it has been back up for a grace
         period, as Chainlink advises.
-@dev The feeds are read with raw_call, so a feed that reverts, answers too little data, or answers
-     words out of range is refused with a reason, and try_price and check don't revert, whatever
-     the feeds answer.
+@dev The feeds are read with raw_call, so a feed that reverts, answers too little or too much
+     data, or answers words out of range is refused with a reason, and try_price and check don't
+     revert, whatever the feeds answer, given gas enough to finish on the 64th of it that a call
+     to a feed leaves them.
 """
 
 # Why an answer is refused, as check() reports it. OK is a price it stands behind.
@@ -26,7 +27,8 @@ SEQUENCER_DOWN: constant(uint8) = 9
 GRACE_PERIOD: constant(uint8) = 10
 
 # A feed's answer is five words: its round, the answer, when the round started, when it was
-# updated, and the round the answer was computed in.
+# updated, and the round the answer was computed in. Its decimals are one word. A byte more than
+# that is read, so an answer that's too long shows as the wrong length, as one that's too short does.
 ROUND_BYTES: constant(uint256) = 160
 DECIMALS_BYTES: constant(uint256) = 32
 MAX_DECIMALS: constant(uint256) = 18
@@ -112,8 +114,8 @@ def _round(feed: address) -> Round:
     @notice A feed's latest round, with ok false if it reverted or answered malformed data.
     """
     ok: bool = False
-    data: Bytes[ROUND_BYTES] = b""
-    ok, data = raw_call(feed, method_id("latestRoundData()"), max_outsize=ROUND_BYTES, is_static_call=True, revert_on_failure=False)
+    data: Bytes[ROUND_BYTES + 1] = b""
+    ok, data = raw_call(feed, method_id("latestRoundData()"), max_outsize=ROUND_BYTES + 1, is_static_call=True, revert_on_failure=False)
     if not ok or len(data) != ROUND_BYTES:
         return empty(Round)
     w: Words = abi_decode(data, Words)
@@ -129,8 +131,8 @@ def _decimals() -> uint256:
     @notice The feed's decimals, or more than 18 if it reverted or answered malformed data.
     """
     ok: bool = False
-    data: Bytes[DECIMALS_BYTES] = b""
-    ok, data = raw_call(FEED, method_id("decimals()"), max_outsize=DECIMALS_BYTES, is_static_call=True, revert_on_failure=False)
+    data: Bytes[DECIMALS_BYTES + 1] = b""
+    ok, data = raw_call(FEED, method_id("decimals()"), max_outsize=DECIMALS_BYTES + 1, is_static_call=True, revert_on_failure=False)
     if not ok or len(data) != DECIMALS_BYTES:
         return max_value(uint256)
     return abi_decode(data, uint256)
