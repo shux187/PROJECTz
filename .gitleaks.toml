@@ -1,0 +1,12 @@
+# gitleaks' own rules, apart from what cargo and cargo-fuzz write: target/ holds compiled crates,
+# whose bytes can look like keys, and the fuzz corpus is random bytes. None of it is committed.
+# Every commit is scanned as well, by `gitleaks git` in scripts/security.sh.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Build output and fuzzing data, which aren't committed"
+paths = [
+  '''(^|/)target/''',
+  '''^fuzz/(corpus|artifacts|coverage)/''',
+]

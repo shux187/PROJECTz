@@ -1,0 +1,15 @@
+# cargo-audit's settings. The advisories ignored here are explained in docs/security-report.md,
+# and in deny.toml: all come with xrpl-rust, and none is in code this crate runs.
+[advisories]
+ignore = [
+    "RUSTSEC-2026-0543",
+    "RUSTSEC-2026-0574",
+    "RUSTSEC-2026-0575",
+    "RUSTSEC-2026-0576",
+    "RUSTSEC-2026-0577",
+    "RUSTSEC-2026-0578",
+    "RUSTSEC-2026-0579",
+    "RUSTSEC-2026-0580",
+    "RUSTSEC-2026-0581",
+    "RUSTSEC-2026-0582",
+]

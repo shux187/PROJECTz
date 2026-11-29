@@ -226,8 +226,9 @@ fn run(cli: Cli) -> Result<ExitCode, Error> {
         }
         Command::Sign { file } => {
             let (p, mut sigs) = proposal::from_file(&read(file)?)?;
-            let s = proposal::sign(&p, &seed()?)?;
+            // What's signed, in a sentence, before it's signed.
             println!("proposal   {}\n           {}", p.id()?, p.describe());
+            let s = proposal::sign(&p, &seed()?)?;
             sigs.retain(|other| other.account != s.account);
             println!("signed by  {}", s.account);
             sigs.push(s);
