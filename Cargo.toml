@@ -1,7 +1,6 @@
-# Dependencies are chosen, checked and locked (Cargo.lock) when the project is built.
 [package]
 name = "treasury"
-version = "0.0.0"
+version = "1.0.0"
 edition = "2024"
 rust-version = "1.100"
 description = "A treasury on the XRP Ledger whose payments need enough weight of signers, with signatures collected offline and tickets so that payments can be made in any order."
@@ -13,5 +12,23 @@ publish = false
 name = "treasury"
 path = "src/main.rs"
 
+[dependencies]
+clap = { version = "4.6.9", features = ["derive", "env"] }
+ed25519-dalek = "2.2.0"
+hex = "0.4.3"
+secp256k1 = "0.30.0"
+serde_json = "1.0.154"
+sha2 = "0.11.1"
+thiserror = "2.0.21"
+ureq = { version = "3.5.2", features = ["json"] }
+xrpl-rust = { version = "=2.0.0-beta.1", default-features = false, features = ["core"] }
+
+[dev-dependencies]
+proptest = "1.12.0"
+
 [lints.rust]
 unsafe_code = "forbid"
+
+# The tests sign and verify many signatures, so dependencies are optimized even in test builds.
+[profile.dev.package."*"]
+opt-level = 3

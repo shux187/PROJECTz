@@ -1,0 +1,36 @@
+# cargo-deny: what the dependency tree may contain. `cargo deny check` runs all four checks.
+
+[graph]
+all-features = true
+
+[advisories]
+# Any RustSec advisory fails the check, except those below, each explained in
+# docs/security-report.md. All come with xrpl-rust, and none is in code this crate runs.
+unmaintained = "all"
+yanked = "deny"
+ignore = [
+    { id = "RUSTSEC-2026-0543", reason = "chrono is unmaintained, with no fixed version; xrpl-rust needs it for time conversions this crate doesn't use. No vulnerability." },
+    { id = "RUSTSEC-2026-0574", reason = "heapless 0.8, through embassy-sync, which xrpl-rust uses only in its clients, not built with the core feature." },
+    { id = "RUSTSEC-2026-0575", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+    { id = "RUSTSEC-2026-0576", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+    { id = "RUSTSEC-2026-0577", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+    { id = "RUSTSEC-2026-0578", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+    { id = "RUSTSEC-2026-0579", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+    { id = "RUSTSEC-2026-0580", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+    { id = "RUSTSEC-2026-0581", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+    { id = "RUSTSEC-2026-0582", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+]
+
+[licenses]
+# Permissive licenses only, so the project can stay MIT.
+allow = ["MIT", "Apache-2.0", "Unicode-3.0", "BSD-3-Clause", "ISC", "Zlib", "CC0-1.0", "CDLA-Permissive-2.0"]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

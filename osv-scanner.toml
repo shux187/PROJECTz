@@ -1,0 +1,42 @@
+# OSV-Scanner's settings, passed with --config. Each advisory is explained in
+# docs/security-report.md and deny.toml.
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0543"
+reason = "chrono is unmaintained, with no fixed version; no vulnerability."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0574"
+reason = "heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0575"
+reason = "heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0576"
+reason = "heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0577"
+reason = "heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0578"
+reason = "heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0579"
+reason = "heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0580"
+reason = "heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0581"
+reason = "heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature."
+
+[[IgnoredVulns]]
+id = "RUSTSEC-2026-0582"
+reason = "heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature."
