@@ -10,7 +10,7 @@ A treasury's XRP, and its signers' control of it. The threats are:
 
 - **A payment the quorum didn't agree to:** sent with too little weight, with a signature of something else, or with a signer counted twice or not on the list.
 - **A signer misled** into signing a payment other than the one they were shown.
-- **A treasury locked:** a signer list whose quorum can't be reached, or set before the master key is disabled.
+- **A treasury locked:** a signer list whose quorum can't be reached, or the master key disabled before a working list is in place.
 - **A payment that can't be sent:** two proposals sharing a ticket, or a fee too low for the signers.
 - **A seed leaking,** through the command, an error, a proposal file or the network.
 - **A hostile or broken server** sending malformed or enormous answers, answers about another account, ledger or transaction, or a huge suggested fee.
@@ -23,11 +23,11 @@ A treasury's XRP, and its signers' control of it. The threats are:
 | cargo-deny 0.22.0 | Advisories, licences, banned crates and sources, on the feature-resolved build | Passes all four. It warns of eight crates built in two versions, all from dependencies, and that it doesn't encounter the nine `heapless` advisories below |
 | cargo-audit 0.23.0 | RustSec advisories, against all 270 crates in `Cargo.lock` | No findings, with the advisories below explained |
 | OSV-Scanner 2.7.1 | Known vulnerabilities, in both lock files: 270 and 248 packages | None, with the advisories below explained |
-| gitleaks 8.30.1 | Secrets in every commit on the branch, and in the files | None, after the fix below |
-| cargo-fuzz 0.13.2 | Random input to the proposal file reader and the signer list reader, and random payments signed | 6,257,477 inputs, 60 seconds a target, with no failure, after the fix below |
+| gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch up to the one the outputs come from | None, after the fix below |
+| cargo-fuzz 0.13.2 | Random input to the proposal file reader and the signer list reader, and random payments signed | 5,035,857 inputs, 60 seconds a target, with no failure, after the fix below |
 | Integration tests | Every rule against `xrpld` 3.4.1, with Mainnet's amendments, each refusal compared with the ledger's | All pass |
 
-Line coverage, with every test against `xrpld`, is 94.0%. CI fails below 85%. The tools' outputs are in [docs/security/](security/).
+Line coverage, with every test against `xrpld`, is 93.5%. CI fails below 85%. The tools' outputs are in [docs/security/](security/), from CI run 46248332046 on commit f774d0c.
 
 ## Findings and what was done
 
@@ -40,6 +40,15 @@ Line coverage, with every test against `xrpld`, is 94.0%. CI fails below 85%. Th
 | T-1 | Integration tests | xrpld refuses a transaction whose signatures don't check, or are out of order, before it reaches the ledger: as an error from `submit`, not a ledger result. The client reported only the error's code, which says nothing | **Fixed.** The client reports xrpld's reason too, such as "Invalid signature on account" or "Unsorted Signers array", and the tests require it |
 | R-1 | Review | `xrpl-rust`'s multi-signing encoder unwraps a signer's account, so it panics on one that isn't an address | **Prevented** before the first test: every address is checked before it's called, and the fuzz targets sign any payment |
 | R-2 | Review | `sign` printed the proposal after it had signed it, where the README says before | **Fixed.** It prints the proposal, then signs |
+| A-1 | Review | `status` counted only the signatures that count, and said a file was ready when `submit` would refuse it for holding one that doesn't | **Fixed.** `status` exits 1 while any signature doesn't count, saying why, as `submit` refuses such a file. A command test puts another proposal's signature in a file, and both refuse it |
+| A-2 | Review | Nothing checked a file's fee against its signatures, though `combine`'s comment, the README and the changelog said a proposal's fee covered every signer. A fee too low was only refused by the ledger | **Fixed.** `submit` refuses a fee below the base fee for each signature and one more, before it sends anything, and a command test checks it. The comment and docs say what's checked where, and the ledger test requires `telINSUF_FEE_P` exactly |
+| A-3 | Review | A server's signer list wasn't bounded or checked: a huge one could overflow the sum of the weights, and a signer listed twice counted twice | **Fixed.** A list of more than 32 signers is refused, and so is any list that breaks the ledger's own rules, which the ledger never holds |
+| A-4 | Review | `propose --tickets` didn't check the treasury would hold at most 250 tickets, so signers could sign a proposal the ledger refuses | **Fixed.** It's refused before it's written |
+| A-5 | Review | A signature's fields weren't checked when a file was read, so a hostile file could put control characters into `status`'s output | **Fixed.** Each field must have its form: an address, a 33-byte key and a signature in hex, and a proposal's ID |
+| A-6 | Review | `propose` wrote its file in place, so a failed write could leave half a file, which a second run would then refuse to replace | **Fixed.** The file is written in full beside it, then linked into place, which fails if the file exists. A command test checks a proposal is never written over |
+| A-7 | Review | The README said the ledger agrees with each refused signer list, and only an unreachable quorum was tested on the ledger | **Fixed.** A ledger test sends each kind the ledger refuses, a weight of 0, the owner, a signer twice and a quorum of 0, and requires the ledger's code for each |
+| A-8 | Review | In the client's tests, an error case passed for another reason than its own, and the oversized answer was refused without showing why | **Fixed.** The client names the 8 MiB limit when it refuses an answer, and the tests require each reason |
+| A-9 | Review | Comments in `src/keys.rs`, from P104, spoke of a meter and the server's keys, the README said the signers could turn the master key back on, which this tool can't propose, and the base fee's cap shared a name with a proposal's | **Fixed** |
 | F-1 | CI | `scripts/fuzz.sh` wrote its summary into `docs/security/` without making the folder, which is only committed at release. In CI every write failed, the fuzzers still passed, and the job succeeded with no summary and nothing uploaded | **Fixed.** The script makes the folder, and fails if it can't write the summary |
 
 Every finding was fixed or explained, and the tests were run again afterwards. All pass.
@@ -83,9 +92,9 @@ Each target ran for 60 seconds in CI, from an empty corpus, with cargo-fuzz 0.13
 
 | Target | What it checks | Inputs |
 |---|---|---|
-| `proposals` | Any JSON as a proposal file. Reading it never panics, and a file it accepts writes back to the same proposal and signatures, and its signatures are checked without panicking | 2,835,294 |
-| `signers` | Any text as a signer, and any JSON as the ledger's signer list. A list that passes `check` can always reach its quorum, and its `SignerListSet` reads back to the same list | 3,367,752 |
-| `signing` | Any payment a proposal can hold, signed with a fixed key. The signature checks, and the same signature on another amount, or with one byte changed, is refused | 54,431 |
+| `proposals` | Any JSON as a proposal file. Reading it never panics, and a file it accepts writes back to the same proposal and signatures, and its signatures are checked without panicking | 2,253,699 |
+| `signers` | Any text as a signer, and any JSON as the ledger's signer list. A list that passes `check` can always reach its quorum, and its `SignerListSet` reads back to the same list | 2,743,983 |
+| `signing` | Any payment a proposal can hold, signed with a fixed key. The signature checks, and the same signature on another amount, or with one byte changed, is refused | 38,175 |
 
 The `signing` target is slower because each input is a real secp256k1 signature, checked three times. The summary is in [docs/security/fuzz.txt](security/fuzz.txt).
 

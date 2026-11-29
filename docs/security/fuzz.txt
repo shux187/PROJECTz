@@ -2,20 +2,20 @@ cargo-fuzz 0.13.2, rustc 1.102.0-nightly (6181cc4f0 2026-11-28)
 Each target ran for 60 seconds, from an empty corpus.
 
 == proposals: exit status 0
-#2835294	DONE   cov: 1078 ft: 5745 corp: 1452/191Kb lim: 4096 exec/s: 46480 rss: 560Mb
-Done 2835294 runs in 61 second(s)
-stat::number_of_executed_units: 2835294
-stat::peak_rss_mb:              560
+#2253699	DONE   cov: 1104 ft: 5466 corp: 1402/136Kb lim: 4096 exec/s: 36945 rss: 533Mb
+Done 2253699 runs in 61 second(s)
+stat::number_of_executed_units: 2253699
+stat::peak_rss_mb:              533
 
 == signers: exit status 0
-#3367752	DONE   cov: 1242 ft: 6006 corp: 1556/214Kb lim: 4096 exec/s: 55209 rss: 539Mb
-Done 3367752 runs in 61 second(s)
-stat::number_of_executed_units: 3367752
-stat::peak_rss_mb:              539
+#2743983	DONE   cov: 1275 ft: 5909 corp: 1535/148Kb lim: 4096 exec/s: 44983 rss: 537Mb
+Done 2743983 runs in 61 second(s)
+stat::number_of_executed_units: 2743983
+stat::peak_rss_mb:              537
 
 == signing: exit status 0
-#54431	DONE   cov: 3957 ft: 6578 corp: 119/2466b lim: 277 exec/s: 892 rss: 454Mb
-Done 54431 runs in 61 second(s)
-stat::number_of_executed_units: 54431
-stat::peak_rss_mb:              454
+#38175	DONE   cov: 3955 ft: 6559 corp: 110/2312b lim: 184 exec/s: 625 rss: 455Mb
+Done 38175 runs in 61 second(s)
+stat::number_of_executed_units: 38175
+stat::peak_rss_mb:              455
 
