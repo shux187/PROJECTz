@@ -332,7 +332,8 @@ pub fn weigh(proposal: &Proposal, signatures: &[Signature], list: &SignerList) -
 }
 
 /// The signed transaction, as its blob and hash, if the signatures' weight meets the list's
-/// quorum and the fee covers every signer.
+/// quorum. It doesn't check the fee, which needs the server's base fee: the `submit` command
+/// checks it covers each signature, and the ledger refuses one that doesn't.
 pub fn combine(
     proposal: &Proposal,
     signatures: &[Signature],
@@ -417,12 +418,26 @@ pub fn from_file(file: &Value) -> Result<(Proposal, Vec<Signature>)> {
         if obj.len() != 4 {
             return Err(bad());
         }
-        signatures.push(Signature {
+        let s = Signature {
             account: get("account")?,
             public_key: get("public_key")?,
             signature: get("signature")?,
             proposal: get("proposal")?,
-        });
+        };
+        // Each field has the form it must, so nothing from the file reaches a message unchecked.
+        let hex = |v: &str, lengths: std::ops::RangeInclusive<usize>| {
+            lengths.contains(&v.len())
+                && v.len().is_multiple_of(2)
+                && v.bytes().all(|b| b.is_ascii_hexdigit())
+        };
+        if account_id(&s.account).is_err()
+            || !hex(&s.public_key, 66..=66)
+            || !hex(&s.signature, 2..=144)
+            || !hex(&s.proposal, 64..=64)
+        {
+            return Err(bad());
+        }
+        signatures.push(s);
     }
     Ok((proposal, signatures))
 }

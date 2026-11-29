@@ -24,9 +24,10 @@ const LEDGER_OFFSET: u64 = 20;
 const PAGE_SIZE: u64 = 400;
 const MAX_PAGES: usize = 10;
 
-/// The most a single-signed transaction pays as its fee, in drops: 0.1 XRP, as the server suggests
-/// the fee.
-pub const MAX_FEE: u64 = 100_000;
+/// The most base fee accepted from the server, in drops: 0.1 XRP. The server suggests the fee
+/// that the setup's transactions pay and that proposals are priced from, so this stops a hostile
+/// one making them cost more than they should.
+pub const MAX_BASE_FEE: u64 = 100_000;
 
 /// The flag an account has once its master key is disabled.
 const LSF_DISABLE_MASTER: u64 = 0x0010_0000;
@@ -159,16 +160,23 @@ impl Ledger {
             .send_json(&body)
             .map_err(|e| Error::Server(format!("{method}: {e}")))?;
         let status = resp.status().as_u16();
-        let value: Value = resp
+        let raw = resp
             .body_mut()
             .with_config()
             .limit(MAX_RESPONSE)
-            .read_json()
-            .map_err(|e| {
-                Error::Server(format!(
-                    "{method}: the answer isn't JSON-RPC (HTTP {status}): {e}"
-                ))
+            .read_to_vec()
+            .map_err(|e| match e {
+                ureq::Error::BodyExceedsLimit(_) => Error::Server(format!(
+                    "{method}: the answer is over {} MiB",
+                    MAX_RESPONSE >> 20
+                )),
+                e => Error::Server(format!("{method}: {e}")),
             })?;
+        let value: Value = serde_json::from_slice(&raw).map_err(|e| {
+            Error::Server(format!(
+                "{method}: the answer isn't JSON-RPC (HTTP {status}): {e}"
+            ))
+        })?;
         let result = value
             .get("result")
             .cloned()
@@ -224,9 +232,9 @@ impl Ledger {
             .and_then(|s| s.parse::<u64>().ok())
             .filter(|f| *f > 0)
             .ok_or_else(|| Error::Server("fee: no base fee".into()))?;
-        if fee > MAX_FEE {
+        if fee > MAX_BASE_FEE {
             return Err(Error::Server(format!(
-                "fee: the server asks a base fee of {fee} drops, more than the most allowed, {MAX_FEE}"
+                "fee: the server asks a base fee of {fee} drops, more than the most allowed, {MAX_BASE_FEE}"
             )));
         }
         Ok(fee)
@@ -262,7 +270,17 @@ impl Ledger {
             .unwrap_or_default();
         let signers = match lists.as_slice() {
             [] => None,
-            [list] => Some(SignerList::from_ledger(list)?),
+            [list] => {
+                let list = SignerList::from_ledger(list)?;
+                // The ledger only holds a list that passes its rules, so one that doesn't is the
+                // server's.
+                list.check(address).map_err(|e| {
+                    Error::Server(format!(
+                        "account_info: the signer list isn't one the ledger allows: {e}"
+                    ))
+                })?;
+                Some(list)
+            }
             _ => {
                 return Err(Error::Server(
                     "account_info: more than one signer list".into(),

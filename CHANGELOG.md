@@ -8,7 +8,7 @@ All notable changes to XRPL Weighted Multi-Sign Treasury are documented here. Th
 
 - `treasury`, a Rust library for an XRP Ledger account whose payments need enough weight of signers.
 - Weighted signer lists, checked as xrpld checks a SignerListSet, so a quorum is always reachable.
-- Proposals, a payment or more tickets, each with a ticket and a fee covering every signer, identified by the hash of what's signed, and read from files that are trusted for nothing.
+- Proposals, a payment or more tickets, each with a ticket and, from `propose`, a fee covering every signer, which `submit` checks against the signatures it sends, identified by the hash of what's signed, and read from files that are trusted for nothing.
 - Signing offline as xrpld's multi-signing defines, and combining the signatures in the order of their account IDs once their weight meets the quorum, refusing any of a proposal changed since.
 - Tickets, so payments go in any order, and two proposals in one folder never share one.
 - A JSON-RPC client that reads the treasury and sends multi-signed transactions, and signs the treasury's own setup.

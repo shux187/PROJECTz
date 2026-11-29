@@ -4,14 +4,14 @@
 //!
 //! - **Its `keypairs::sign` can't use one secp256k1 key in sixteen.** It strips every leading zero
 //!   digit from a private key, where it should strip only the two-digit `00` prefix, so a key
-//!   whose value starts with a zero digit loses a digit it needs. 94 of 1,500 seeds from xrpld
-//!   failed that way in 2.0.0-beta.1, and 92 of 1,500 in 1.3.0. Its `derive_keypair` signs a test
-//!   message, so it fails for the same keys.
-//! - **It panics on a malformed public or private key,** and a public key comes from the server.
+//!   whose value starts with a zero digit loses a digit it needs. In P104, where this file comes
+//!   from, 94 of 1,500 seeds from xrpld failed that way in 2.0.0-beta.1, and 92 of 1,500 in 1.3.0.
+//!   Its `derive_keypair` signs a test message, so it fails for the same keys.
+//! - **It panics on a malformed public or private key,** and a public key comes from a proposal
+//!   file, which anyone may have written.
 //!
 //! So signing and checking use the crates `xrpl-rust` is built on, directly. Checking is at least
-//! as strict as the ledger's: a claim the meter accepts and the ledger refuses is a call served
-//! for nothing.
+//! as strict as the ledger's, so a signature counted here is one the ledger accepts.
 
 use ed25519_dalek::{Signer, SigningKey, VerifyingKey};
 use secp256k1::ecdsa::Signature;
@@ -39,7 +39,7 @@ pub(crate) fn derive(seed: &str) -> Result<(String, String), Error> {
         CryptoAlgorithm::ED25519 => keypairs::Ed25519.derive_keypair(&entropy, false),
     }
     .map_err(|_| invalid())?;
-    let probe = b"paychan: does this key sign what it verifies?";
+    let probe = b"treasury: does this key sign what it verifies?";
     if !verify(probe, &sign(probe, &private)?, &public) {
         return Err(invalid());
     }

@@ -13,7 +13,7 @@
 
 - **Weighted signer lists, checked as the ledger checks them:** 1 to 32 signers, none twice, none the treasury itself, each weighing at least 1, and a quorum of at least 1 that all of them together can reach.
 - **A treasury only its signers control.** `setup` gives the account its list, makes tickets, and disables its master key, signed with that key one last time.
-- **Proposals in files:** a payment of XRP, with a destination tag if it needs one, or more tickets. Each has a ticket, and a fee covering every signer on the list. It's identified by the hash of everything signed, and holds nothing else, so a signer sees all they sign.
+- **Proposals in files:** a payment of XRP, with a destination tag if it needs one, or more tickets. `propose` gives each a ticket, and a fee covering every signer on the list, and `submit` refuses one whose fee is too low for its signatures. It's identified by the hash of everything signed, and holds nothing else, so a signer sees all they sign.
 - **Signed offline.** `sign` reads the file, signs on this machine as xrpld's multi-signing defines, and writes the signature into the file. It never touches the network.
 - **Combined in the ledger's order.** `submit` checks every signature against the proposal as it is now, adds up the weight, puts the signatures in order of account ID, and sends the transaction once the quorum is met.
 - **Refused before it's sent:**
@@ -262,10 +262,10 @@ bash scripts/fuzz.sh 60
   - signatures out of order are put in order, where xrpld refuses them unsorted;
   - a proposal changed after it was signed is refused, and xrpld refuses its signatures;
   - three payments go in any order with tickets, and a ticket is never used twice, as the ledger refuses with `tefNO_TICKET`;
-  - an unreachable quorum is refused, as the ledger refuses with `temBAD_QUORUM`;
-  - a fee for one signer is too little for two, as the ledger agrees;
+  - each signer list the ledger refuses is refused first, as the ledger then refuses it: an unreachable quorum with `temBAD_QUORUM`, a weight of 0 with `temBAD_WEIGHT`, the owner or a signer twice with `temBAD_SIGNER`, and a quorum of 0 with `temMALFORMED`;
+  - a fee for one signer is too little for two, as the ledger refuses with `telINSUF_FEE_P`;
   - the signers can make more tickets.
-- **The command** ([tests/cli.rs](tests/cli.rs)): `treasury` run as its own process, with its errors, and a payment from setup to the ledger, short of the quorum, then sent, then refused once its ticket is gone.
+- **The command** ([tests/cli.rs](tests/cli.rs)): `treasury` run as its own process, with its errors, and a payment from setup to the ledger, short of the quorum, then sent, then refused once its ticket is gone. On the way, `propose` refuses to write over a proposal, `status` and `submit` both refuse a file holding another proposal's signature, and `submit` refuses a fee too low for its signatures.
 - **Signer lists, proposals and tickets** (in [src/](src)): each refusal, the ID changing with anything signed, signatures checked, weighed and put in order, and files read back trusting nothing.
 - **Fuzzing:** any proposal file, any signer list, and signing any payment, where a changed payment or a changed byte of the signature is always refused.
 - **The example** ([scripts/demo.sh](scripts/demo.sh)): every command on a standalone ledger.
@@ -278,7 +278,7 @@ The security analysis, with every tool's output, is in [docs/security-report.md]
 
 - **A demonstration, not custody.** It shows the ledger's multi-signing working, with test accounts. It isn't a wallet for real funds. Use Testnet, Devnet or a local ledger.
 - **Each signer must read what they sign.** `sign` prints the proposal in a sentence before it signs, and a proposal holds no field it doesn't show. A signer who signs without reading can still be asked to sign the wrong payment.
-- **Disabling the master key is for good, unless the signers turn it back on.** Once disabled, only a quorum of signers can sign for the treasury, including to change the list. Keep the quorum reachable: a list whose signers lose their keys locks the treasury.
+- **Disabling the master key is for good, as far as this tool goes.** Once it's disabled, only a quorum of signers can sign for the treasury. Turning the key back on, or changing the list, then takes a multi-signed `AccountSet` or `SignerListSet`, which this tool doesn't propose. Keep the quorum reachable: a list whose signers lose their keys locks the treasury.
 - **Signatures are only valid for the proposal signed.** A changed proposal invalidates every signature of it, so a proposal file can travel by any means. Anyone who can read it can see the payment, though.
 - **Tickets don't expire.** A proposal has no last ledger, so a signed one can be sent at any time while its ticket lasts. To cancel a signed proposal, use its ticket for something else.
 - **Each signer signs with their master key.** A signer account's regular key isn't supported.
@@ -293,7 +293,7 @@ Automated scans in CI are not a security audit. To report a vulnerability, see [
 - **XRP payments and tickets only.** Other transactions, such as changing the signer list once the master key is disabled, aren't proposed here.
 - **Master keys only,** for the treasury's setup and for each signer.
 - **Up to 4,000 tickets read:** 10 pages of 400. An account can hold 250.
-- **`xrpl-rust` 2.0.0 is a beta,** pinned exactly, as in P104.
+- **`xrpl-rust` 2.0.0-beta.1 is a beta,** pinned exactly, as in P104.
 - **Not yet run on Testnet or Devnet.** The tests run on a local standalone ledger with Mainnet's amendments.
 
 ## Contributing

@@ -130,6 +130,12 @@ impl SignerList {
         let entries = list["SignerEntries"]
             .as_array()
             .ok_or_else(|| bad("has no entries"))?;
+        if entries.len() > MAX_SIGNERS {
+            return Err(bad(&format!(
+                "has {} entries, more than the {MAX_SIGNERS} the ledger allows",
+                entries.len()
+            )));
+        }
         let mut signers = Vec::with_capacity(entries.len());
         for e in entries {
             let account = e["SignerEntry"]["Account"]

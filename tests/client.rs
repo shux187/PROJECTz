@@ -235,7 +235,7 @@ fn the_treasury_is_read_and_checked() {
             "an error",
             Box::new(|m| {
                 if m == "account_info" {
-                    ok(
+                    Some(
                         json!({ "status": "error", "error": "actNotFound", "error_exception": "no such account" }),
                     )
                 } else {
@@ -244,16 +244,35 @@ fn the_treasury_is_read_and_checked() {
             }),
             "account_info: actNotFound: no such account",
         ),
+        (
+            "a signer list the ledger wouldn't hold",
+            Box::new(|m| match m {
+                "account_info" => info(|v| {
+                    v["signer_lists"][0]["SignerEntries"][0]["SignerEntry"]["Account"] =
+                        json!(TREASURY);
+                }),
+                _ => None,
+            }),
+            "the signer list isn't one the ledger allows",
+        ),
+        (
+            "33 signers",
+            Box::new(|m| match m {
+                "account_info" => info(|v| {
+                    let e = v["signer_lists"][0]["SignerEntries"][0].clone();
+                    v["signer_lists"][0]["SignerEntries"] = json!(vec![e; 33]);
+                }),
+                _ => None,
+            }),
+            "has 33 entries, more than the 32",
+        ),
     ];
     for (name, answer, want) in cases {
-        let l = fake(move |m, p| {
+        let l = fake(move |m, _| {
             if m == "ledger" {
                 validated()
             } else {
-                answer(m).or_else(|| {
-                    let _ = p;
-                    None
-                })
+                answer(m)
             }
         });
         let err = l.treasury(TREASURY).unwrap_err().to_string();
@@ -306,7 +325,8 @@ fn bad_answers_are_refused() {
             body.len()
         )
     }));
-    assert!(big.call("ledger", json!({})).is_err());
+    let err = big.call("ledger", json!({})).unwrap_err().to_string();
+    assert!(err.contains("the answer is over 8 MiB"), "{err}");
     let redirect = fake_raw(Box::new(|_| {
         "HTTP/1.1 307 Temporary Redirect\r\nLocation: http://127.0.0.1:9/\r\nContent-Length: 0\r\nConnection: close\r\n\r\n".into()
     }));

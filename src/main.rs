@@ -12,7 +12,7 @@ use treasury::Error;
 use treasury::ledger::{Ledger, Wallet};
 use treasury::proposal::{self, Proposal, Signature, fee_for, xrp};
 use treasury::signers::{Signer, SignerList};
-use treasury::tickets::{check_count, reserve};
+use treasury::tickets::{MAX_TICKETS, check_count, reserve};
 
 #[derive(Parser)]
 #[command(
@@ -202,7 +202,17 @@ fn run(cli: Cli) -> Result<ExitCode, Error> {
                 (Some(amount), Some(to), None) => {
                     Proposal::payment(treasury, to, drops(amount)?, *tag, ticket, fee)?
                 }
-                (None, None, Some(n)) => Proposal::tickets(treasury, *n, ticket, fee)?,
+                (None, None, Some(n)) => {
+                    // The proposal uses one of the treasury's tickets, and makes n.
+                    let after = t.tickets.len() - 1 + *n as usize;
+                    if after > MAX_TICKETS as usize {
+                        return Err(Error::Invalid(format!(
+                            "{treasury} has {} tickets, and would have {after}, over the {MAX_TICKETS} an account may hold",
+                            t.tickets.len()
+                        )));
+                    }
+                    Proposal::tickets(treasury, *n, ticket, fee)?
+                }
                 _ => {
                     return Err(Error::Invalid(
                         "propose needs --pay and --to, or --tickets".into(),
@@ -259,6 +269,15 @@ fn run(cli: Cli) -> Result<ExitCode, Error> {
                 )));
             }
             let (blob, hash) = proposal::combine(&p, &sigs, &list)?;
+            // The ledger charges the base fee for each signature and one more.
+            let needed = fee_for(l.base_fee()?, sigs.len());
+            if p.fee() < needed {
+                return Err(Error::Invalid(format!(
+                    "the proposal pays a fee of {} drops, and {} signatures need {needed}: propose it again",
+                    p.fee(),
+                    sigs.len()
+                )));
+            }
             println!("proposal   {}\n           {}", p.id()?, p.describe());
             println!(
                 "signed by  {} signers, weighing {} of the {} needed",
@@ -311,23 +330,42 @@ fn show(l: &Ledger, address: &str) -> Result<(), Error> {
     Ok(())
 }
 
-/// Each signature's check, and the weight against the quorum. Exits 1 until the quorum is met.
+/// Each signature's check, and the weight against the quorum. Exits 1 until `submit` would take the
+/// file: until the quorum is met, and while any signature doesn't count, as `submit` refuses a file
+/// with one.
 fn report(p: &Proposal, sigs: &[Signature], list: &SignerList) -> Result<ExitCode, Error> {
     let mut good = Vec::new();
+    let mut flawed = 0;
     for s in sigs {
         match proposal::check(p, s) {
+            Ok(()) if good.contains(&s.account) => {
+                println!("signature  {}: signed twice", s.account);
+                flawed += 1;
+            }
             Ok(()) => match list.weight_of(&s.account) {
                 Some(w) => {
                     println!("signature  {}, weighing {w}: valid", s.account);
                     good.push(s.account.clone());
                 }
-                None => println!("signature  {}: not on the signer list", s.account),
+                None => {
+                    println!("signature  {}: not on the signer list", s.account);
+                    flawed += 1;
+                }
             },
-            Err(e) => println!("signature  {}: {e}", s.account),
+            Err(e) => {
+                println!("signature  {}: {e}", s.account);
+                flawed += 1;
+            }
         }
     }
     let weight = list.weight(&good);
-    if weight >= list.quorum {
+    if flawed > 0 {
+        println!(
+            "weight     {weight} of the {} needed, from the valid signatures. Not ready: submit refuses a file with signatures that don't count, and {flawed} here don't",
+            list.quorum
+        );
+        Ok(ExitCode::FAILURE)
+    } else if weight >= list.quorum {
         println!(
             "weight     {weight} of the {} needed: ready to submit",
             list.quorum
@@ -374,23 +412,44 @@ fn read(file: &Path) -> Result<Value, Error> {
     serde_json::from_str(&text).map_err(|e| Error::Invalid(format!("{}: {e}", file.display())))
 }
 
+/// Writes a file that doesn't exist yet. It's written in full beside it first, then linked into
+/// place, which fails if the file exists, so a failure leaves no half-written file.
 fn write_new(file: &Path, v: &Value) -> Result<(), Error> {
-    use std::io::Write;
-    let mut f = fs::OpenOptions::new()
-        .write(true)
-        .create_new(true)
-        .open(file)
-        .map_err(|e| Error::Invalid(format!("{}: {e}", file.display())))?;
-    f.write_all(format!("{v:#}\n").as_bytes())
-        .map_err(|e| Error::Invalid(format!("{}: {e}", file.display())))
+    let tmp = written_beside(file, v)?;
+    let linked = fs::hard_link(&tmp, file);
+    let _ = fs::remove_file(&tmp);
+    linked.map_err(|e| Error::Invalid(format!("{}: {e}", file.display())))
 }
 
 /// Writes over a file, through a new file beside it, so a failure leaves the old one whole.
 fn write_over(file: &Path, v: &Value) -> Result<(), Error> {
-    let tmp = file.with_extension("json.new");
+    let tmp = written_beside(file, v)?;
+    fs::rename(&tmp, file).map_err(|e| {
+        let _ = fs::remove_file(&tmp);
+        Error::Invalid(format!("{}: {e}", file.display()))
+    })
+}
+
+/// Writes `v` in full to a new file beside `file`, and returns its path.
+fn written_beside(file: &Path, v: &Value) -> Result<PathBuf, Error> {
+    use std::io::Write;
+    let tmp = file.with_extension("json.part");
     let _ = fs::remove_file(&tmp);
-    write_new(&tmp, v)?;
-    fs::rename(&tmp, file).map_err(|e| Error::Invalid(format!("{}: {e}", file.display())))
+    let failed = |e: std::io::Error| Error::Invalid(format!("{}: {e}", tmp.display()));
+    let mut f = fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&tmp)
+        .map_err(failed)?;
+    if let Err(e) = f
+        .write_all(format!("{v:#}\n").as_bytes())
+        .and_then(|()| f.sync_all())
+    {
+        drop(f);
+        let _ = fs::remove_file(&tmp);
+        return Err(failed(e));
+    }
+    Ok(tmp)
 }
 
 /// The tickets the proposals beside `out` have taken, from the files in its directory that are

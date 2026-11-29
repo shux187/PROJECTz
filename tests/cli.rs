@@ -238,6 +238,62 @@ fn a_payment_from_proposal_to_ledger() {
     let (code, out) = run(None, &["status", "pay.json"]);
     assert_eq!(code, Some(0), "{out}");
     assert!(out.contains("ready to submit"), "{out}");
+    // A proposal is never written over, and a failed write leaves nothing behind.
+    let before = std::fs::read(dir.join("pay.json")).unwrap();
+    let parsed: serde_json::Value = serde_json::from_slice(&before).unwrap();
+    let ticket = parsed["transaction"]["TicketSequence"].to_string();
+    let (code, out) = run(
+        None,
+        &[
+            "propose",
+            "--treasury",
+            t,
+            "--pay",
+            "9",
+            "--to",
+            payee,
+            "--ticket",
+            &ticket,
+            "--out",
+            "pay.json",
+        ],
+    );
+    assert_eq!(code, Some(1), "{out}");
+    assert_eq!(std::fs::read(dir.join("pay.json")).unwrap(), before);
+    assert!(!dir.join("pay.json.part").exists());
+    // A signature of another proposal doesn't count, and status and submit agree the file isn't
+    // ready until it's removed.
+    run(Some(a_seed), &["sign", "more.json"]);
+    let mut file: serde_json::Value =
+        serde_json::from_slice(&std::fs::read(dir.join("more.json")).unwrap()).unwrap();
+    let stale = file["signatures"][0].take();
+    file = serde_json::from_slice(&before).unwrap();
+    file["signatures"].as_array_mut().unwrap().push(stale);
+    std::fs::write(dir.join("stale.json"), file.to_string()).unwrap();
+    let (code, out) = run(None, &["status", "stale.json"]);
+    assert_eq!(code, Some(1), "{out}");
+    assert!(
+        out.contains("it has changed since") && out.contains("Not ready"),
+        "{out}"
+    );
+    let (code, out) = run(None, &["submit", "stale.json"]);
+    assert_eq!(code, Some(1), "{out}");
+    assert!(out.contains("it has changed since"), "{out}");
+    std::fs::remove_file(dir.join("stale.json")).unwrap();
+    // A fee too low for the signatures is refused before anything is sent, even signed.
+    file = serde_json::from_slice(&before).unwrap();
+    file["transaction"]["Fee"] = json!("10");
+    file["signatures"] = json!([]);
+    std::fs::write(dir.join("cheap.json"), file.to_string()).unwrap();
+    run(Some(a_seed), &["sign", "cheap.json"]);
+    run(Some(b_seed), &["sign", "cheap.json"]);
+    let (code, out) = run(None, &["submit", "cheap.json"]);
+    assert_eq!(code, Some(1), "{out}");
+    assert!(
+        out.contains("pays a fee of 10 drops, and 2 signatures need 30"),
+        "{out}"
+    );
+    std::fs::remove_file(dir.join("cheap.json")).unwrap();
     let (code, out) = run(None, &["submit", "pay.json"]);
     assert!(code == Some(0) && out.contains("Not sent."), "{out}");
     let (code, out) = run(None, &["--standalone", "submit", "pay.json", "--send"]);

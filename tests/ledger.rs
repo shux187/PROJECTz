@@ -3,7 +3,7 @@
 //! signers, combined and sent, each checked against what the ledger does.
 //!
 //!   docker run -d --rm -p 127.0.0.1:5005:5005 -v "$PWD/testdata/xrpld-standalone.cfg:/etc/xrpld/standalone.cfg:ro" \
-//!     rippleci/xrpld:3.4.1 --standalone --start --conf /etc/xrpld/standalone.cfg
+//!     rippleci/xrpld@sha256:e77ed5a956a32842929d0a2f2c581cab88e2e72e1d9af7df7330938231364d03 --standalone --start --conf /etc/xrpld/standalone.cfg
 //!   XRPLD_URL=http://127.0.0.1:5005 cargo test --test ledger -- --test-threads 1
 //!
 //! One thread, as every test funds its accounts from the one genesis account. Without XRPLD_URL,
@@ -312,6 +312,59 @@ fn an_unreachable_quorum_is_refused() {
 }
 
 #[test]
+fn each_list_the_ledger_refuses_is_refused_first() {
+    let l = need_ledger!();
+    let (owner, _) = funded(&l, 100_000_000, false);
+    let (a, _) = funded(&l, 20_000_000, false);
+    let (b, _) = funded(&l, 20_000_000, false);
+    let entry = |account: &str, weight: u16| Signer {
+        account: account.to_string(),
+        weight,
+    };
+    let cases = [
+        (
+            "a weight of 0",
+            vec![entry(&a.address, 0), entry(&b.address, 1)],
+            1,
+            "temBAD_WEIGHT",
+        ),
+        (
+            "the owner",
+            vec![entry(&owner.address, 1), entry(&a.address, 1)],
+            1,
+            "temBAD_SIGNER",
+        ),
+        (
+            "a signer twice",
+            vec![entry(&a.address, 1), entry(&a.address, 1)],
+            1,
+            "temBAD_SIGNER",
+        ),
+        (
+            "a quorum of 0",
+            vec![entry(&a.address, 1), entry(&b.address, 1)],
+            0,
+            "temMALFORMED",
+        ),
+    ];
+    for (what, signers, quorum, code) in cases {
+        let list = SignerList { signers, quorum };
+        assert!(
+            list.check(&owner.address).is_err(),
+            "{what} is refused here"
+        );
+        // Sent anyway, as the ledger would get it.
+        let entries: Vec<_> = list
+            .signers
+            .iter()
+            .map(|s| json!({ "SignerEntry": { "Account": s.account, "SignerWeight": s.weight } }))
+            .collect();
+        let tx = json!({ "TransactionType": "SignerListSet", "SignerQuorum": quorum, "SignerEntries": entries });
+        assert_eq!(refused(l.submit(&owner, tx)), code, "{what}");
+    }
+}
+
+#[test]
 fn the_fee_covers_every_signer_and_less_is_refused() {
     let t = Treasury::new(need_ledger!());
     let base = t.l.base_fee().unwrap();
@@ -322,7 +375,7 @@ fn the_fee_covers_every_signer_and_less_is_refused() {
     let cheap =
         Proposal::payment(&t.address, &t.destination, 1_000_000, None, ticket, base).unwrap();
     let (blob, hash) = proposal::combine(&cheap, &t.sign(&cheap, &[0, 1]), &t.list).unwrap();
-    assert!(refused(t.l.send(&blob, &hash, None)).starts_with("tel"));
+    assert_eq!(refused(t.l.send(&blob, &hash, None)), "telINSUF_FEE_P");
     let (blob, hash) = proposal::combine(&p, &t.sign(&p, &[0, 1]), &t.list).unwrap();
     t.l.send(&blob, &hash, None).unwrap();
 }
