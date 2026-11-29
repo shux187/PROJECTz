@@ -1,0 +1,4 @@
+$ gitleaks dir . --no-banner --redact
+9:11AM INF scanned ~335659 bytes (335.66 KB) in 33ms
+9:11AM INF no leaks found
+exit status: 0

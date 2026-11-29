@@ -1,0 +1,360 @@
+$ cargo deny --all-features check
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ ./deny.toml:13:13
+   │
+13 │     { id = "RUSTSEC-2026-0574", reason = "heapless 0.8, through embassy-sync, which xrpl-rust uses only in its clients, not built with the core feature." },
+   │             ━━━━━━━━━━━━━━━━━             ────────────────────────────────────────────────────────────────────────────────────────────────────────────── ignore reason
+   │             │
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ ./deny.toml:14:13
+   │
+14 │     { id = "RUSTSEC-2026-0575", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+   │             ━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────── ignore reason
+   │             │
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ ./deny.toml:15:13
+   │
+15 │     { id = "RUSTSEC-2026-0576", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+   │             ━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────── ignore reason
+   │             │
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ ./deny.toml:16:13
+   │
+16 │     { id = "RUSTSEC-2026-0577", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+   │             ━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────── ignore reason
+   │             │
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ ./deny.toml:17:13
+   │
+17 │     { id = "RUSTSEC-2026-0578", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+   │             ━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────── ignore reason
+   │             │
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ ./deny.toml:18:13
+   │
+18 │     { id = "RUSTSEC-2026-0579", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+   │             ━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────── ignore reason
+   │             │
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ ./deny.toml:19:13
+   │
+19 │     { id = "RUSTSEC-2026-0580", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+   │             ━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────── ignore reason
+   │             │
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ ./deny.toml:20:13
+   │
+20 │     { id = "RUSTSEC-2026-0581", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+   │             ━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────── ignore reason
+   │             │
+   │             no crate matched advisory criteria
+
+warning[advisory-not-detected]: advisory was not encountered
+   ┌─ ./deny.toml:21:13
+   │
+21 │     { id = "RUSTSEC-2026-0582", reason = "heapless 0.8, unreachable: see RUSTSEC-2026-0574." },
+   │             ━━━━━━━━━━━━━━━━━             ───────────────────────────────────────────────── ignore reason
+   │             │
+   │             no crate matched advisory criteria
+
+warning[duplicate]: found 2 duplicate entries for crate 'block-buffer'
+   ┌─ ./Cargo.lock:16:1
+   │
+16 │ ╭ block-buffer 0.10.4 registry+https://github.com/rust-lang/crates.io-index
+17 │ │ block-buffer 0.12.1 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰─────────────────────────────────────────────────────────────────────────┘ lock entries
+   │
+   ├ block-buffer v0.10.4
+     └── digest v0.10.7
+         ├── curve25519-dalek v4.1.3
+         │   └── ed25519-dalek v2.2.0
+         │       ├── treasury v1.0.0
+         │       └── xrpl-rust v2.0.0-beta.1
+         │           └── treasury v1.0.0 (*)
+         ├── ripemd v0.1.3
+         │   └── xrpl-rust v2.0.0-beta.1 (*)
+         └── sha2 v0.10.9
+             ├── bs58 v0.5.1
+             │   └── xrpl-rust v2.0.0-beta.1 (*)
+             ├── ed25519-dalek v2.2.0 (*)
+             └── xrpl-rust v2.0.0-beta.1 (*)
+   ├ block-buffer v0.12.1
+     └── digest v0.11.3
+         └── sha2 v0.11.2
+             └── treasury v1.0.0
+
+warning[duplicate]: found 2 duplicate entries for crate 'cpufeatures'
+   ┌─ ./Cargo.lock:34:1
+   │
+34 │ ╭ cpufeatures 0.2.17 registry+https://github.com/rust-lang/crates.io-index
+35 │ │ cpufeatures 0.3.1 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰───────────────────────────────────────────────────────────────────────┘ lock entries
+   │
+   ├ cpufeatures v0.2.17
+     ├── curve25519-dalek v4.1.3
+     │   └── ed25519-dalek v2.2.0
+     │       ├── treasury v1.0.0
+     │       └── xrpl-rust v2.0.0-beta.1
+     │           └── treasury v1.0.0 (*)
+     └── sha2 v0.10.9
+         ├── bs58 v0.5.1
+         │   └── xrpl-rust v2.0.0-beta.1 (*)
+         ├── ed25519-dalek v2.2.0 (*)
+         └── xrpl-rust v2.0.0-beta.1 (*)
+   ├ cpufeatures v0.3.1
+     ├── chacha20 v0.10.2
+     │   └── proptest v1.12.0
+     │       └── (dev) treasury v1.0.0
+     └── sha2 v0.11.2
+         └── treasury v1.0.0 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'crypto-common'
+   ┌─ ./Cargo.lock:38:1
+   │
+38 │ ╭ crypto-common 0.1.7 registry+https://github.com/rust-lang/crates.io-index
+39 │ │ crypto-common 0.2.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰─────────────────────────────────────────────────────────────────────────┘ lock entries
+   │
+   ├ crypto-common v0.1.7
+     └── digest v0.10.7
+         ├── curve25519-dalek v4.1.3
+         │   └── ed25519-dalek v2.2.0
+         │       ├── treasury v1.0.0
+         │       └── xrpl-rust v2.0.0-beta.1
+         │           └── treasury v1.0.0 (*)
+         ├── ripemd v0.1.3
+         │   └── xrpl-rust v2.0.0-beta.1 (*)
+         └── sha2 v0.10.9
+             ├── bs58 v0.5.1
+             │   └── xrpl-rust v2.0.0-beta.1 (*)
+             ├── ed25519-dalek v2.2.0 (*)
+             └── xrpl-rust v2.0.0-beta.1 (*)
+   ├ crypto-common v0.2.2
+     └── digest v0.11.3
+         └── sha2 v0.11.2
+             └── treasury v1.0.0
+
+warning[duplicate]: found 2 duplicate entries for crate 'digest'
+   ┌─ ./Cargo.lock:46:1
+   │
+46 │ ╭ digest 0.10.7 registry+https://github.com/rust-lang/crates.io-index
+47 │ │ digest 0.11.3 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰───────────────────────────────────────────────────────────────────┘ lock entries
+   │
+   ├ digest v0.10.7
+     ├── curve25519-dalek v4.1.3
+     │   └── ed25519-dalek v2.2.0
+     │       ├── treasury v1.0.0
+     │       └── xrpl-rust v2.0.0-beta.1
+     │           └── treasury v1.0.0 (*)
+     ├── ripemd v0.1.3
+     │   └── xrpl-rust v2.0.0-beta.1 (*)
+     └── sha2 v0.10.9
+         ├── bs58 v0.5.1
+         │   └── xrpl-rust v2.0.0-beta.1 (*)
+         ├── ed25519-dalek v2.2.0 (*)
+         └── xrpl-rust v2.0.0-beta.1 (*)
+   ├ digest v0.11.3
+     └── sha2 v0.11.2
+         └── treasury v1.0.0
+
+warning[duplicate]: found 2 duplicate entries for crate 'hashbrown'
+   ┌─ ./Cargo.lock:72:1
+   │
+72 │ ╭ hashbrown 0.15.5 registry+https://github.com/rust-lang/crates.io-index
+73 │ │ hashbrown 0.17.2 registry+https://github.com/rust-lang/crates.io-index
+   │ ╰──────────────────────────────────────────────────────────────────────┘ lock entries
+   │
+   ├ hashbrown v0.15.5
+     └── xrpl-rust v2.0.0-beta.1
+         └── treasury v1.0.0
+   ├ hashbrown v0.17.2
+     └── indexmap v2.14.2
+         └── xrpl-rust v2.0.0-beta.1
+             └── treasury v1.0.0
+
+warning[duplicate]: found 2 duplicate entries for crate 'sha2'
+    ┌─ ./Cargo.lock:146:1
+    │
+146 │ ╭ sha2 0.10.9 registry+https://github.com/rust-lang/crates.io-index
+147 │ │ sha2 0.11.2 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰─────────────────────────────────────────────────────────────────┘ lock entries
+    │
+    ├ sha2 v0.10.9
+      ├── bs58 v0.5.1
+      │   └── xrpl-rust v2.0.0-beta.1
+      │       └── treasury v1.0.0
+      ├── ed25519-dalek v2.2.0
+      │   ├── treasury v1.0.0 (*)
+      │   └── xrpl-rust v2.0.0-beta.1 (*)
+      └── xrpl-rust v2.0.0-beta.1 (*)
+    ├ sha2 v0.11.2
+      └── treasury v1.0.0
+
+warning[duplicate]: found 3 duplicate entries for crate 'syn'
+    ┌─ ./Cargo.lock:158:1
+    │
+158 │ ╭ syn 1.0.109 registry+https://github.com/rust-lang/crates.io-index
+159 │ │ syn 2.0.119 registry+https://github.com/rust-lang/crates.io-index
+160 │ │ syn 3.0.10 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────┘ lock entries
+    │
+    ├ syn v1.0.109
+      └── thiserror-impl-no-std v2.0.2
+          └── thiserror-no-std v2.0.2
+              └── xrpl-rust v2.0.0-beta.1
+                  └── treasury v1.0.0
+    ├ syn v2.0.119
+      ├── curve25519-dalek-derive v0.1.1
+      │   └── curve25519-dalek v4.1.3
+      │       └── ed25519-dalek v2.2.0
+      │           ├── treasury v1.0.0
+      │           └── xrpl-rust v2.0.0-beta.1
+      │               └── treasury v1.0.0 (*)
+      ├── derive-new v0.7.0
+      │   └── xrpl-rust v2.0.0-beta.1 (*)
+      ├── strum_macros v0.26.4
+      │   └── xrpl-rust v2.0.0-beta.1 (*)
+      ├── windows-implement v0.60.2
+      │   └── windows-core v0.62.2
+      │       └── iana-time-zone v0.1.65
+      │           └── chrono v0.4.45
+      │               └── xrpl-rust v2.0.0-beta.1 (*)
+      ├── windows-interface v0.59.3
+      │   └── windows-core v0.62.2 (*)
+      └── xrpl-rust-macros v0.1.0
+          └── xrpl-rust v2.0.0-beta.1 (*)
+    ├ syn v3.0.10
+      ├── clap_derive v4.6.9
+      │   └── clap v4.6.10
+      │       └── treasury v1.0.0
+      ├── darling_core v0.24.1
+      │   ├── darling v0.24.1
+      │   │   └── serde_with_macros v3.25.0
+      │   │       └── serde_with v3.25.0
+      │   │           └── xrpl-rust v2.0.0-beta.1
+      │   │               └── treasury v1.0.0 (*)
+      │   └── darling_macro v0.24.1
+      │       └── darling v0.24.1 (*)
+      ├── darling_macro v0.24.1 (*)
+      ├── displaydoc v0.2.7
+      │   ├── icu_collections v2.4.0
+      │   │   ├── icu_normalizer v2.4.0
+      │   │   │   └── idna_adapter v1.2.2
+      │   │   │       └── idna v1.1.0
+      │   │   │           └── url v2.5.9
+      │   │   │               └── xrpl-rust v2.0.0-beta.1 (*)
+      │   │   └── icu_properties v2.4.0
+      │   │       └── idna_adapter v1.2.2 (*)
+      │   ├── icu_locale_core v2.4.0
+      │   │   ├── icu_properties v2.4.0 (*)
+      │   │   └── icu_provider v2.4.0
+      │   │       ├── icu_normalizer v2.4.0 (*)
+      │   │       └── icu_properties v2.4.0 (*)
+      │   ├── icu_properties v2.4.0 (*)
+      │   ├── icu_provider v2.4.0 (*)
+      │   ├── tinystr v0.8.5
+      │   │   └── icu_locale_core v2.4.0 (*)
+      │   └── zerotrie v0.2.5
+      │       ├── icu_properties v2.4.0 (*)
+      │       └── icu_provider v2.4.0 (*)
+      ├── serde_derive v1.0.229
+      │   └── serde v1.0.229
+      │       ├── bigdecimal v0.4.11
+      │       │   └── xrpl-rust v2.0.0-beta.1 (*)
+      │       ├── hashbrown v0.15.5
+      │       │   └── xrpl-rust v2.0.0-beta.1 (*)
+      │       ├── rust_decimal v1.43.0
+      │       │   └── xrpl-rust v2.0.0-beta.1 (*)
+      │       ├── ureq v3.5.2
+      │       │   └── treasury v1.0.0 (*)
+      │       └── xrpl-rust v2.0.0-beta.1 (*)
+      ├── serde_repr v0.1.21
+      │   └── xrpl-rust v2.0.0-beta.1 (*)
+      ├── serde_with_macros v3.25.0 (*)
+      ├── synstructure v0.14.0
+      │   ├── yoke-derive v0.8.4
+      │   │   └── yoke v0.8.4
+      │   │       ├── icu_collections v2.4.0 (*)
+      │   │       ├── icu_provider v2.4.0 (*)
+      │   │       ├── zerotrie v0.2.5 (*)
+      │   │       └── zerovec v0.11.9
+      │   │           ├── icu_collections v2.4.0 (*)
+      │   │           ├── icu_locale_core v2.4.0 (*)
+      │   │           ├── icu_normalizer v2.4.0 (*)
+      │   │           ├── icu_properties v2.4.0 (*)
+      │   │           ├── icu_provider v2.4.0 (*)
+      │   │           ├── potential_utf v0.1.6
+      │   │           │   └── icu_collections v2.4.0 (*)
+      │   │           └── tinystr v0.8.5 (*)
+      │   └── zerofrom-derive v0.1.8
+      │       └── zerofrom v0.1.8
+      │           ├── icu_collections v2.4.0 (*)
+      │           ├── icu_provider v2.4.0 (*)
+      │           ├── yoke v0.8.4 (*)
+      │           ├── zerotrie v0.2.5 (*)
+      │           └── zerovec v0.11.9 (*)
+      ├── thiserror-impl v2.0.21
+      │   └── thiserror v2.0.21
+      │       └── treasury v1.0.0 (*)
+      ├── wasm-bindgen-macro-support v0.2.130
+      │   └── wasm-bindgen-macro v0.2.130
+      │       └── wasm-bindgen v0.2.130
+      │           ├── iana-time-zone v0.1.65
+      │           │   └── chrono v0.4.45
+      │           │       └── xrpl-rust v2.0.0-beta.1 (*)
+      │           └── js-sys v0.3.107
+      │               └── iana-time-zone v0.1.65 (*)
+      ├── yoke-derive v0.8.4 (*)
+      ├── zerofrom-derive v0.1.8 (*)
+      └── zerovec-derive v0.11.7
+          └── zerovec v0.11.9 (*)
+
+warning[duplicate]: found 2 duplicate entries for crate 'windows-sys'
+    ┌─ ./Cargo.lock:194:1
+    │
+194 │ ╭ windows-sys 0.52.0 registry+https://github.com/rust-lang/crates.io-index
+195 │ │ windows-sys 0.61.2 registry+https://github.com/rust-lang/crates.io-index
+    │ ╰────────────────────────────────────────────────────────────────────────┘ lock entries
+    │
+    ├ windows-sys v0.52.0
+      └── ring v0.17.14
+          ├── rustls v0.23.46
+          │   └── ureq v3.5.2
+          │       └── treasury v1.0.0
+          └── rustls-webpki v0.103.17
+              └── rustls v0.23.46 (*)
+    ├ windows-sys v0.61.2
+      ├── anstyle-query v1.1.5
+      │   └── anstream v1.0.0
+      │       └── clap_builder v4.6.10
+      │           └── clap v4.6.10
+      │               └── treasury v1.0.0
+      ├── anstyle-wincon v3.0.11
+      │   └── anstream v1.0.0 (*)
+      ├── errno v0.3.15
+      │   └── rustix v1.1.6
+      │       └── tempfile v3.27.0
+      │           ├── proptest v1.12.0
+      │           │   └── (dev) treasury v1.0.0 (*)
+      │           └── rusty-fork v0.3.1
+      │               └── proptest v1.12.0 (*)
+      ├── rustix v1.1.6 (*)
+      └── tempfile v3.27.0 (*)
+
+advisories ok, bans ok, licenses ok, sources ok
+exit status: 0

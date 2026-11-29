@@ -1,0 +1,30 @@
+$ osv-scanner scan source --config osv-scanner.toml --recursive /tmp/tmp.ztKctgZcq9
+Scanning dir /tmp/tmp.ztKctgZcq9
+Starting filesystem walk for root: /
+Scanned /tmp/tmp.ztKctgZcq9/fuzz/Cargo.lock file and found 248 packages
+Scanned /tmp/tmp.ztKctgZcq9/Cargo.lock file and found 270 packages
+End status: 2 dirs visited, 4 inodes visited, 2 Extract calls, 2.890271ms elapsed, 2.890341ms wall time
+RUSTSEC-2026-0543 has been filtered out because: chrono is unmaintained, with no fixed version; no vulnerability.
+RUSTSEC-2026-0574 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0575 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0576 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0577 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0578 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0579 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0580 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0581 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0582 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0543 has been filtered out because: chrono is unmaintained, with no fixed version; no vulnerability.
+RUSTSEC-2026-0574 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0575 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0576 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0577 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0578 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0579 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0580 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0581 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+RUSTSEC-2026-0582 has been filtered out because: heapless 0.8 through embassy-sync, used only by xrpl-rust's clients, not built with its core feature.
+Filtered 20 vulnerabilities from output
+
+No issues found
+exit status: 0
