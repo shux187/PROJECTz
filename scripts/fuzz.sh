@@ -10,11 +10,13 @@ OUT=docs/security/fuzz.txt
 CORPUS=$(mktemp -d)
 trap 'rm -rf "$CORPUS"' EXIT
 failed=0
+# The summary is the job's record, so failing to write it fails the run.
+mkdir -p "$(dirname "$OUT")" || exit 1
 {
   echo "cargo-fuzz $(cargo fuzz --version 2>/dev/null | awk '{print $2}'), $(rustc +nightly --version)"
   echo "Each target ran for $SECONDS_EACH seconds, from an empty corpus."
   echo
-} > "$OUT"
+} > "$OUT" || exit 1
 for target in proposals signers signing; do
   echo "== $target"
   mkdir -p "$CORPUS/$target"
@@ -27,8 +29,8 @@ for target in proposals signers signing; do
     grep -E '^Done [0-9]+ runs|stat::number_of_executed_units|stat::peak_rss_mb|cov: [0-9]+' "$log" | tail -n 4
     grep -E 'ERROR|panicked|deadly signal|SUMMARY' "$log" | head -n 20
     echo
-  } >> "$OUT"
+  } >> "$OUT" || exit 1
   [ "$status" = 0 ] || failed=1
 done
-cat "$OUT"
+cat "$OUT" || exit 1
 exit "$failed"
