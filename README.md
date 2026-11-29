@@ -292,6 +292,7 @@ Automated scans in CI are not a security audit. To report a vulnerability, see [
 
 - **XRP payments and tickets only.** Other transactions, such as changing the signer list once the master key is disabled, aren't proposed here.
 - **Master keys only,** for the treasury's setup and for each signer.
+- **`propose` needs a file system with hard links,** as it links a finished file into place so it never writes over one. FAT and exFAT drives, and some network shares, have none.
 - **Up to 4,000 tickets read:** 10 pages of 400. An account can hold 250.
 - **`xrpl-rust` 2.0.0-beta.1 is a beta,** pinned exactly, as in P104.
 - **Not yet run on Testnet or Devnet.** The tests run on a local standalone ledger with Mainnet's amendments.
