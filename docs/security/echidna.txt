@@ -1,0 +1,53 @@
+$ echidna harness/GuardProperties.sol --contract GuardProperties --config echidna.yaml
+[2026-11-29 16:21:34.34] Compiling `harness/GuardProperties.sol`... WARNING: slither not found. Echidna uses Slither (https://github.com/crytic/slither) to perform source analysis, which makes fuzzing more effective. You should install it with 'pip3 install slither-analyzer --user'
+Done! (0.542301394s)
+Analyzing contract: harness/GuardProperties.sol:GuardProperties
+[2026-11-29 16:21:34.91] [Worker 0] Starting FuzzerAgent 0
+[2026-11-29 16:21:34.91] [Worker 1] Starting FuzzerAgent 1
+[2026-11-29 16:21:34.93] [Worker 0] New coverage: 3226 instr, 4 contracts, 1 seqs in corpus (fuzz_anAnswerNearNow)
+[2026-11-29 16:21:34.94] [Worker 1] New coverage: 3241 instr, 4 contracts, 2 seqs in corpus (IS_TEST)
+[2026-11-29 16:21:34.94] [Worker 0] New coverage: 3241 instr, 4 contracts, 3 seqs in corpus (check_theGuardAnswersAsSpecified)
+[2026-11-29 16:21:34.96] [Worker 1] New coverage: 3303 instr, 4 contracts, 4 seqs in corpus (check_theGuardAnswersAsSpecified)
+[2026-11-29 16:21:34.96] [Worker 0] New coverage: 3366 instr, 4 contracts, 5 seqs in corpus (fuzz_anAnswerNearNow)
+[2026-11-29 16:21:34.98] [Worker 1] New coverage: 3452 instr, 4 contracts, 6 seqs in corpus (IS_TEST)
+[2026-11-29 16:21:35.02] [Worker 1] New coverage: 3538 instr, 4 contracts, 7 seqs in corpus (IS_TEST)
+[2026-11-29 16:21:35.11] [Worker 1] New coverage: 3672 instr, 4 contracts, 8 seqs in corpus (check_theGuardAnswersAsSpecified)
+[2026-11-29 16:21:35.18] [Worker 1] New coverage: 3833 instr, 4 contracts, 9 seqs in corpus (IS_TEST)
+[2026-11-29 16:21:35.39] [Worker 1] New coverage: 3836 instr, 4 contracts, 10 seqs in corpus (fuzz_anAnswerNearNow)
+[2026-11-29 16:21:35.73] [Worker 0] New coverage: 3839 instr, 4 contracts, 11 seqs in corpus (IS_TEST)
+[2026-11-29 16:21:35.82] [Worker 0] New coverage: 3923 instr, 4 contracts, 12 seqs in corpus (fuzz_anAnswerNearNow)
+[2026-11-29 16:21:37.89] [Worker 1] New coverage: 4284 instr, 4 contracts, 13 seqs in corpus (fuzz_anAnswerNearNow)
+[2026-11-29 16:21:37.93] [status] tests: 0/4, fuzzing: 5320/100000, values: [], cov: 4284, corpus: 13, gas/s: 7669015114
+[2026-11-29 16:21:40.95] [status] tests: 0/4, fuzzing: 10490/100000, values: [], cov: 4284, corpus: 13, gas/s: 7558457292
+[2026-11-29 16:21:43.06] [Worker 1] New coverage: 4368 instr, 4 contracts, 14 seqs in corpus (fuzz_anAnswerNearNow)
+[2026-11-29 16:21:43.97] [status] tests: 0/4, fuzzing: 14730/100000, values: [], cov: 4368, corpus: 14, gas/s: 5923923518
+[2026-11-29 16:21:46.99] [status] tests: 0/4, fuzzing: 20320/100000, values: [], cov: 4368, corpus: 14, gas/s: 7860216126
+[2026-11-29 16:21:49.99] [status] tests: 0/4, fuzzing: 25930/100000, values: [], cov: 4368, corpus: 14, gas/s: 7599254637
+[2026-11-29 16:21:53.00] [status] tests: 0/4, fuzzing: 31460/100000, values: [], cov: 4368, corpus: 14, gas/s: 7774193413
+[2026-11-29 16:21:56.01] [status] tests: 0/4, fuzzing: 37130/100000, values: [], cov: 4368, corpus: 14, gas/s: 7700101228
+[2026-11-29 16:21:59.03] [status] tests: 0/4, fuzzing: 42780/100000, values: [], cov: 4368, corpus: 14, gas/s: 7801889089
+[2026-11-29 16:22:02.05] [status] tests: 0/4, fuzzing: 48390/100000, values: [], cov: 4368, corpus: 14, gas/s: 7792801811
+[2026-11-29 16:22:05.05] [status] tests: 0/4, fuzzing: 54030/100000, values: [], cov: 4368, corpus: 14, gas/s: 7691514869
+[2026-11-29 16:22:08.05] [status] tests: 0/4, fuzzing: 59720/100000, values: [], cov: 4368, corpus: 14, gas/s: 7838092227
+[2026-11-29 16:22:11.06] [status] tests: 0/4, fuzzing: 65360/100000, values: [], cov: 4368, corpus: 14, gas/s: 7722900518
+[2026-11-29 16:22:14.06] [status] tests: 0/4, fuzzing: 70940/100000, values: [], cov: 4368, corpus: 14, gas/s: 7868226281
+[2026-11-29 16:22:17.07] [status] tests: 0/4, fuzzing: 76470/100000, values: [], cov: 4368, corpus: 14, gas/s: 7911161071
+[2026-11-29 16:22:20.09] [status] tests: 0/4, fuzzing: 82080/100000, values: [], cov: 4368, corpus: 14, gas/s: 7763789194
+[2026-11-29 16:22:23.11] [status] tests: 0/4, fuzzing: 87630/100000, values: [], cov: 4368, corpus: 14, gas/s: 7626395718
+[2026-11-29 16:22:26.11] [status] tests: 0/4, fuzzing: 93160/100000, values: [], cov: 4368, corpus: 14, gas/s: 7825455061
+[2026-11-29 16:22:28.92] [Worker 0] Test limit reached. Stopping.
+[2026-11-29 16:22:29.12] [status] tests: 0/4, fuzzing: 98560/100000, values: [], cov: 4368, corpus: 14, gas/s: 7675444921
+[2026-11-29 16:22:30.25] [Worker 1] Test limit reached. Stopping.
+[2026-11-29 16:22:30.25] [status] tests: 0/4, fuzzing: 100000/100000, values: [], cov: 4368, corpus: 14, gas/s: 6014379928
+fuzz_anAnswerNearNow(uint80,int256,uint32,uint8,uint8,uint32,uint8): passing
+check_theGuardAnswersAsSpecified((uint80,int256,uint256,uint256,uint80,uint8,bool,bool,int256,uint256,bool),uint256): passing
+IS_TEST(): passing
+AssertionFailed(..): passing
+
+Unique instructions: 4368
+Unique codehashes: 4
+Corpus size: 14
+Seed: 7585255922420432576
+Total calls: 100000
+
+exit status: 0

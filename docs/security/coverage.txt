@@ -1,0 +1,6 @@
+Name                           Stmts   Miss  Cover   Missing
+------------------------------------------------------------
+contracts/MockFeed.vy             17      0   100%
+contracts/StalePriceGuard.vy      77      2    97%   115, 132
+------------------------------------------------------------
+TOTAL                             94      2    98%

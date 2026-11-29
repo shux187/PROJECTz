@@ -1,0 +1,4 @@
+$ uv run vyper -f method_identifiers contracts/StalePriceGuard.vy contracts/MockFeed.vy
+{"price()": "0xa035b1fe", "try_price()": "0x78bb6cc0", "check()": "0x919840ad", "sequencer_is_up()": "0x1869e45a", "FEED()": "0xbeaf38c", "MAX_AGE()": "0xdcaeaf2", "SEQUENCER()": "0x75fd4ca9", "GRACE()": "0x137d29d9", "MIN_PRICE()": "0xad9f20a6", "MAX_PRICE()": "0x1c11d96"}
+{"set_answer(int256,uint256)": "0x34ac4b0", "set_round(uint80,uint80,uint256)": "0x444e7de5", "set_decimals(uint8)": "0x451e467c", "set_mode(uint8)": "0xb4082c3d", "decimals()": "0x313ce567", "latestRoundData()": "0xfeaf968c", "round_id()": "0x99cb8265", "answer()": "0x85bb7d69", "started_at()": "0xd5e4371", "updated_at()": "0x67b55154", "answered_in_round()": "0x18856855", "mode()": "0x295a5212"}
+exit status: 0

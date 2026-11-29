@@ -179,7 +179,7 @@ bash scripts/security.sh    # the compiler's checks, pip-audit and gitleaks
   - every decimals value from 0 to 18 scaled exactly, and decimals that change;
   - bounds, a huge answer that would overflow, and a bad set-up.
 - **Properties** ([tests/test_properties.py](tests/test_properties.py)), with Hypothesis: a price is the answer scaled exactly, if and only if it's within the bounds, and an answer is taken if and only if it's within its age.
-- **The compiled bytecode** ([harness/](harness)): hevm proves the harness's property for every answer from both feeds and every block time: `check()`, `try_price()` and `price()` agree with a reference model of the specification. Echidna and Medusa fuzz the same property, and one whose times are near the block's.
+- **The compiled bytecode** ([harness/](harness)): hevm proves the harness's property for every answer from both feeds and every block time: `check()`, `try_price()` and `price()` agree with a reference model of the specification. Five bugs planted to test the proof, each a boundary moved by one, were each found. Echidna and Medusa fuzz the same property, and one whose times are near the block's.
 - **The example** ([scripts/demo.py](scripts/demo.py)) runs in CI, failing unless every answer is what it should be.
 
 CI runs the tests on Python 3.12 and 3.13, and fails below 85% of the contracts' lines. The security analysis, with every tool's output, is in [docs/security-report.md](docs/security-report.md).

@@ -25,7 +25,7 @@ record() {
     echo "\$ $*"
     "$@" 2>&1
     echo "exit status: $?"
-  } | sed -e "s#$PWD/##g" -e 's/\x1b\[[0-9;]*m//g' > "$out" || return 1
+  } | sed -E -e "s#$PWD/##g" -e 's/\x1b\[[0-9;]*m//g' -e 's#/home/[^/ ]+#~#g' > "$out" || return 1
   tail -n 25 "$out"
   status=$(tail -n 1 "$out")
   [ "$status" = "exit status: 0" ] || return 1

@@ -1,0 +1,5 @@
+$ gitleaks git . --no-banner --redact --log-opts=HEAD
+4:16PM INF 3 commits scanned.
+4:16PM INF scanned ~569655 bytes (569.66 KB) in 204ms
+4:16PM INF no leaks found
+exit status: 0

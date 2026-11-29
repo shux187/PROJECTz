@@ -1,0 +1,6 @@
+$ hevm test --root . --prefix check --solver bitwuzla --num-solvers 2 --smt-timeout 300 --max-iterations 64
+Checking 1 function(s) in contract harness/GuardProperties.sol:GuardProperties
+[RUNNING] check_theGuardAnswersAsSpecified((uint80,int256,uint256,uint256,uint80,uint8,bool,bool,int256,uint256,bool),uint256)
+   [PASS] check_theGuardAnswersAsSpecified
+
+exit status: 0
