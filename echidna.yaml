@@ -1,0 +1,11 @@
+# Echidna's settings for the harness in harness/, run by scripts/properties.sh. Each property call
+# sets both feeds itself, so short sequences do, with up to a week between calls.
+testMode: assertion
+testLimit: 100000
+seqLen: 10
+shrinkLimit: 2500
+maxTimeDelay: 604800
+maxBlockDelay: 50400
+cryticArgs:
+  - "--solc-args"
+  - "--evm-version prague --optimize"

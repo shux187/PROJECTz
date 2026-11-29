@@ -35,3 +35,9 @@ requirements-audit.txt
 # Vyper and titanoboa build output
 .build/
 out/
+
+# --- the property tools' build output and corpora, and Hypothesis's examples ---
+cache_forge/
+crytic-export/
+medusa-corpus/
+.hypothesis/
