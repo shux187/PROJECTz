@@ -1,0 +1,39 @@
+[package]
+name = "treasury-fuzz"
+version = "0.0.0"
+publish = false
+edition = "2024"
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+treasury = { path = ".." }
+serde_json = "1"
+hex = "0.4"
+
+# Its own workspace, so the main crate's builds and checks don't need a nightly toolchain.
+[workspace]
+members = ["."]
+
+[[bin]]
+name = "proposals"
+path = "fuzz_targets/proposals.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "signers"
+path = "fuzz_targets/signers.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "signing"
+path = "fuzz_targets/signing.rs"
+test = false
+doc = false
+bench = false

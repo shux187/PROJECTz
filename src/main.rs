@@ -260,7 +260,7 @@ fn run(cli: Cli) -> Result<ExitCode, Error> {
             let (blob, hash) = proposal::combine(&p, &sigs, &list)?;
             println!("proposal   {}\n           {}", p.id()?, p.describe());
             println!(
-                "signed by  {}, weighing {} of the {} needed",
+                "signed by  {} signers, weighing {} of the {} needed",
                 sigs.len(),
                 proposal::weigh(&p, &sigs, &list)?,
                 list.quorum

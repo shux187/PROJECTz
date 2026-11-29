@@ -24,7 +24,7 @@ use treasury::tickets::reserve;
 const GENESIS_SEED: &str = "snoPBrXtMeMyMHUVTgbuqAfg1SUTb";
 
 fn ledger() -> Option<Ledger> {
-    let url = std::env::var("XRPLD_URL").ok()?;
+    let url = std::env::var("XRPLD_URL").ok().filter(|u| !u.is_empty())?;
     Some(Ledger::new(&url, true).with_polling(Duration::from_millis(100), Duration::from_secs(60)))
 }
 

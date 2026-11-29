@@ -1,6 +1,8 @@
-# CI for a Rust crate.
-# scripts/new-project.ps1 copies this to .github/workflows/ci.yml and fills in the branch name.
-# Cargo.lock must be committed.
+# CI for treasury: formatting, Clippy and the tests on Linux and Windows, the integration tests
+# against xrpld in standalone mode with a coverage floor, the README's example, fuzzing, and
+# cargo-deny, cargo-audit, OSV-Scanner and gitleaks.
+# Cargo.lock is committed, Rust is pinned to 1.100.0, and every tool's version is pinned. Fuzzing
+# needs a nightly toolchain, and uses the latest.
 name: CI
 
 on:
@@ -35,18 +37,25 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: stable
+          toolchain: "1.100.0"
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+      # Both lock files, showing what's out of date. Every later step uses them as they are.
+      - name: The lock files are up to date
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          cargo metadata --format-version 1 > /dev/null
+          cargo metadata --format-version 1 --manifest-path fuzz/Cargo.toml > /dev/null
+          git diff --exit-code -- Cargo.lock fuzz/Cargo.lock
       - name: Format check
         run: cargo fmt --all --check
-      - name: Clippy
+      - name: Clippy, failing on any warning
         run: cargo clippy --all-targets --all-features --locked -- -D warnings
       - name: Test
         run: cargo test --all-features --locked
 
   coverage:
-    name: Coverage
+    name: Coverage, with the integration tests against xrpld 3.4.1
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -55,31 +64,119 @@ jobs:
           persist-credentials: false
       - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          toolchain: stable
+          toolchain: "1.100.0"
           components: llvm-tools-preview
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-      - uses: taiki-e/install-action@68a389c788b2cd04016ce8c80ee23b80d2ab3d68 # v2.88.1
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
         with:
-          tool: cargo-llvm-cov
-      - name: Coverage
+          tool: cargo-llvm-cov@0.9.2
+      # XRPLF's own image of xrpld 3.4.1, pinned by digest, on a standalone ledger whose admin port is
+      # published on 127.0.0.1 only.
+      - name: Start xrpld in standalone mode
         run: |
-          cargo llvm-cov --all-features --locked --lcov --output-path lcov.info
-          { echo "### Coverage"; echo; echo '```'; cargo llvm-cov report --summary-only; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          docker run -d --name xrpld -p 127.0.0.1:5005:5005 \
+            -v "$PWD/testdata/xrpld-standalone.cfg:/etc/xrpld/standalone.cfg:ro" \
+            rippleci/xrpld@sha256:e77ed5a956a32842929d0a2f2c581cab88e2e72e1d9af7df7330938231364d03 \
+            --standalone --start --conf /etc/xrpld/standalone.cfg
+          for i in $(seq 1 60); do
+            if curl -sf -X POST http://127.0.0.1:5005 -d '{"method":"server_info","params":[{}]}' | grep -q '"status":"success"'; then
+              echo "xrpld is up"; exit 0
+            fi
+            sleep 1
+          done
+          docker logs xrpld; exit 1
+      # Every test, the integration tests included, one at a time, as they all fund accounts from the
+      # one genesis account. The summary is written before the floor is checked, so that a shortfall
+      # shows where it is.
+      - name: Coverage with the ledger, failing below 85% of lines
+        env:
+          XRPLD_URL: http://127.0.0.1:5005
+        run: |
+          cargo llvm-cov --all-features --locked --no-report -- --test-threads 1
+          cargo llvm-cov report --lcov --output-path lcov.info
+          cargo llvm-cov report --summary-only | tee coverage.txt
+          { echo "### Coverage"; echo; echo '```'; cat coverage.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          cargo llvm-cov report --summary-only --fail-under-lines 85 > /dev/null
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
         with:
           name: coverage
-          path: lcov.info
+          path: |
+            lcov.info
+            coverage.txt
+      # The README's example: a treasury and its signers staged on the same ledger, and every
+      # command run on them.
+      - name: The README's example
+        env:
+          XRPL_URL: http://127.0.0.1:5005
+        run: bash scripts/demo.sh | tee demo.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: demo
+          path: demo.txt
 
-  security:
-    name: Advisory check
+  fuzz:
+    name: Fuzzing
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: taiki-e/install-action@68a389c788b2cd04016ce8c80ee23b80d2ab3d68 # v2.88.1
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
         with:
-          tool: cargo-deny
-      - name: cargo deny (RustSec advisories)
-        run: cargo deny check advisories
+          toolchain: nightly
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: fuzz
+      - name: Install cargo-fuzz
+        run: cargo install --locked cargo-fuzz@0.13.2
+      # Each target for 60 seconds, from an empty corpus. Its summary is uploaded as it's written.
+      - name: Fuzz each target
+        run: bash scripts/fuzz.sh 60
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: fuzz
+          path: docs/security/
+
+  security:
+    name: Clippy, cargo-deny, cargo-audit, OSV-Scanner and gitleaks
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      # The branch's whole history, for gitleaks to scan every commit.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: "1.100.0"
+          components: clippy
+      - uses: taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c # v2.90.8
+        with:
+          tool: cargo-deny@0.22.0,cargo-audit@0.23.0
+      # Official releases, each checked against the SHA-256 digest GitHub publishes for it.
+      - name: Install OSV-Scanner 2.7.1 and gitleaks 8.30.1
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/gitleaks"
+          get() { curl -sSfL --retry 4 --retry-all-errors -o "$1" "$2"; }
+          get "$RUNNER_TEMP/bin/osv-scanner" \
+            https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  $RUNNER_TEMP/bin/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/osv-scanner"
+          get "$RUNNER_TEMP/gitleaks.tar.gz" \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/gitleaks"
+          install -m 0755 "$RUNNER_TEMP/gitleaks/gitleaks" "$RUNNER_TEMP/bin/gitleaks"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # Every tool, failing on any finding. Their output is uploaded as it's written.
+      - name: Clippy, cargo-deny, cargo-audit, OSV-Scanner and gitleaks
+        run: bash scripts/security.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: security
+          path: docs/security/
