@@ -107,19 +107,16 @@ contract RaffleSymbolic {
     }
 
     /// @notice A word below the biased tail picks the ticket it leaves modulo the tickets: the
-    /// rejection sampling never changes it. It's proved for every word with 3 tickets, whose tail is
-    /// one word, 100, whose tail is 36 words, and 2**255 + 1, whose tail is nearly half of all words.
-    /// With the number of tickets free too, hevm's solver can't settle pickWinner's loop, as the
-    /// security report explains, so the fuzz tests try random numbers of tickets and every power of
-    /// two, and check_theWordsTicketHolderWinsThePot proves every word with 8.
-    function check_aWordBelowTheTailPicksItsOwnResidue(uint256 word, uint8 which) external view {
+    /// rejection sampling never changes it. It's proved for every word below the tail with 3
+    /// tickets, whose tail is one word, 100, whose tail is 36 words, and 2**255 + 1, whose tail is
+    /// nearly half of all words: each is some word modulo the tail's start. The fuzz tests try
+    /// random numbers of tickets and every power of two, as the security report explains, and
+    /// check_theWordsTicketHolderWinsThePot proves every word with 8.
+    function check_aWordBelowTheTailPicksItsOwnResidue(uint256 seed, uint8 which) external view {
         uint256 tickets = which % 3 == 0 ? 3 : which % 3 == 1 ? 100 : (1 << 255) + 1;
-        uint256 remainder = (type(uint256).max % tickets + 1) % tickets;
-        uint256 limit;
-        unchecked {
-            limit = 0 - remainder;
-        }
-        if (word >= limit) return;
+        // Where each tail starts: 2**256 less the remainder 2**256 leaves.
+        uint256 limit = which % 3 == 0 ? type(uint256).max : which % 3 == 1 ? type(uint256).max - 35 : (1 << 255) + 1;
+        uint256 word = seed % limit;
         assert(raffle.pickWinner(word, tickets) == word % tickets);
     }
 
