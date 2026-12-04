@@ -15,5 +15,10 @@ coverage/
 # --- foundry ---
 out/
 cache/
-broadcast/*/31337/
+broadcast/
 lcov.info
+
+# --- the fuzzers and Wake ---
+crytic-export/
+medusa-corpus/
+.wake/

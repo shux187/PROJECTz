@@ -1,0 +1,11 @@
+# Echidna's settings for the harness in test/fuzz/, run by scripts/properties.sh. Sequences of up to
+# 50 calls, with up to two days between them, so rounds end, draws time out and new rounds start.
+testMode: assertion
+testLimit: 100000
+seqLen: 50
+shrinkLimit: 2500
+maxTimeDelay: 172800
+maxBlockDelay: 14400
+cryticArgs:
+  - "--solc-args"
+  - "--evm-version prague --optimize"

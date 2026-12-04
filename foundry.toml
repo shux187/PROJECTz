@@ -1,13 +1,44 @@
-# Dependencies are added as pinned submodules in lib/ when the project is built.
+# Foundry's settings. forge-std is a submodule in lib/, pinned to v1.17.0.
 [profile.default]
 src = "src"
 test = "test"
+script = "script"
 out = "out"
 libs = ["lib"]
 solc_version = "0.8.34"
 evm_version = "prague"
 optimizer = true
 optimizer_runs = 200
+# The statistical tests make hundreds of thousands of calls, more than the default block holds.
+gas_limit = 9223372036854775807
 
 [fuzz]
 runs = 1000
+seed = "0x113"
+
+[invariant]
+runs = 256
+depth = 100
+# The handler only makes calls the raffle should take, so any revert is a failure.
+fail_on_revert = true
+
+# CI's settings: more fuzz runs, with a seed of their own.
+[profile.ci.fuzz]
+runs = 5000
+seed = "0x2026"
+
+[profile.ci.invariant]
+runs = 512
+depth = 150
+fail_on_revert = true
+
+# hevm's build: the properties in test/symbolic, with the ASTs and storage layouts hevm reads, and
+# `new` kept a real CREATE rather than a cheat code. Run with scripts/symbolic.sh.
+[profile.symbolic]
+test = "test/symbolic"
+ast = true
+extra_output = ["storageLayout", "metadata"]
+dynamic_test_linking = false
+
+[fmt]
+line_length = 120

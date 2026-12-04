@@ -1,6 +1,9 @@
-# CI for a Foundry (Solidity) project.
-# scripts/new-project.ps1 copies this to .github/workflows/ci.yml and fills in the branch name.
-# Dependencies are git submodules under lib/. Commit .gas-snapshot to enable the gas regression check.
+# CI for the Fair Raffle, a Solidity contract built and tested with Foundry: formatting, the build,
+# the unit, fuzz, invariant and statistical tests with coverage, the demo on a local chain, hevm
+# proving the properties in test/symbolic on the compiled bytecode, Echidna and Medusa fuzzing the
+# harness in test/fuzz, Slither, Wake and forge lint, whose findings must be the reviewed ones,
+# OSV-Scanner and gitleaks. Every tool's version is pinned, and each binary is checked against its
+# published SHA-256 digest.
 name: CI
 
 on:
@@ -17,12 +20,118 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
-env:
-  FOUNDRY_PROFILE: ci
-
 jobs:
   test:
-    name: Build and test
+    name: Build, test and the demo
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # More fuzz runs and invariant calls than locally, with seeds of their own.
+      FOUNDRY_PROFILE: ci
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      # The official release, checked against the SHA-256 digest GitHub publishes for it.
+      - name: Install Foundry 1.8.6
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -sSfL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/foundry.tar.gz" \
+            https://github.com/foundry-rs/foundry/releases/download/v1.8.6/foundry_v1.8.6_linux_amd64.tar.gz
+          echo "58850106984038f3a7200f38a4182c8cb423d3a4f4c7848eacbc2453e6bc35fc  $RUNNER_TEMP/foundry.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/foundry.tar.gz" -C "$RUNNER_TEMP/bin" forge
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Versions
+        run: forge --version
+      - name: Format check
+        run: forge fmt --check
+      - name: Build, with the contracts' sizes
+        run: forge build --sizes
+      - name: Test (unit, fuzz, invariant and statistical)
+        run: forge test -vv
+      # scripts/coverage.sh fails below 95% of the raffle's lines.
+      - name: Coverage
+        run: bash scripts/coverage.sh
+      - name: Run the demo on a local chain
+        run: forge script script/Demo.s.sol | tee demo.txt
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: coverage-and-demo
+          path: |
+            docs/security/coverage.txt
+            demo.txt
+          if-no-files-found: ignore
+
+  properties:
+    name: Properties of the bytecode (hevm, Echidna and Medusa)
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          submodules: recursive
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.6"
+      # Echidna and Medusa compile the harness through crytic-compile, with solc 0.8.34.
+      - name: Install solc and crytic-compile
+        run: |
+          uv tool install crytic-compile==0.4.2
+          uv tool install solc-select==1.2.0
+          solc-select install 0.8.34
+          solc-select use 0.8.34
+      # Official releases, each checked against the SHA-256 digest GitHub publishes for it.
+      - name: Install Foundry 1.8.6, hevm 0.58.0, Bitwuzla 0.9.1, Echidna 2.4.0 and Medusa 1.5.1
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/echidna" "$RUNNER_TEMP/medusa"
+          get() { curl -sSfL --retry 4 --retry-all-errors -o "$1" "$2"; }
+          get "$RUNNER_TEMP/foundry.tar.gz" \
+            https://github.com/foundry-rs/foundry/releases/download/v1.8.6/foundry_v1.8.6_linux_amd64.tar.gz
+          echo "58850106984038f3a7200f38a4182c8cb423d3a4f4c7848eacbc2453e6bc35fc  $RUNNER_TEMP/foundry.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/foundry.tar.gz" -C "$RUNNER_TEMP/bin" forge
+          get "$RUNNER_TEMP/bin/hevm" \
+            https://github.com/argotorg/hevm/releases/download/release/0.58.0/hevm-x86_64-linux
+          echo "7d6da60cfaa5cfe326cef8e4dffc1fb66595c60a325d86921f393bbf5cea275c  $RUNNER_TEMP/bin/hevm" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/hevm"
+          get "$RUNNER_TEMP/bitwuzla.zip" \
+            https://github.com/bitwuzla/bitwuzla/releases/download/0.9.1/Bitwuzla-Linux-x86_64-static.zip
+          echo "057f1546ae2068df57beb178f3eeab1678f0e5f0c378787a05b7bb294617c9c6  $RUNNER_TEMP/bitwuzla.zip" | sha256sum -c -
+          unzip -q "$RUNNER_TEMP/bitwuzla.zip" -d "$RUNNER_TEMP/bitwuzla"
+          install -m 0755 "$(find "$RUNNER_TEMP/bitwuzla" -type f -name bitwuzla | head -n 1)" "$RUNNER_TEMP/bin/bitwuzla"
+          get "$RUNNER_TEMP/echidna.tar.gz" \
+            https://github.com/crytic/echidna/releases/download/v2.4.0/echidna-2.4.0-x86_64-linux.tar.gz
+          echo "a77a90501dd6269e12807156e9d409b160ce0c87fbb36fe323a896a4fb7a2d1d  $RUNNER_TEMP/echidna.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/echidna.tar.gz" -C "$RUNNER_TEMP/echidna"
+          install -m 0755 "$(find "$RUNNER_TEMP/echidna" -type f -name echidna | head -n 1)" "$RUNNER_TEMP/bin/echidna"
+          get "$RUNNER_TEMP/medusa.tar.gz" \
+            https://github.com/crytic/medusa/releases/download/v1.5.1/medusa-linux-x64.tar.gz
+          echo "ddfe1517ae9028ef9fc331b00f5a6a9d5406f3fcd11a715d60c6b6fb3e4546d3  $RUNNER_TEMP/medusa.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/medusa.tar.gz" -C "$RUNNER_TEMP/medusa"
+          install -m 0755 "$(find "$RUNNER_TEMP/medusa" -type f -name medusa | head -n 1)" "$RUNNER_TEMP/bin/medusa"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: hevm proves the properties, and Echidna and Medusa fuzz the harness
+        run: |
+          forge --version
+          echo "hevm $(hevm version)"
+          echidna --version
+          medusa --version
+          bash scripts/properties.sh
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: properties
+          path: |
+            docs/security/hevm.txt
+            docs/security/echidna.txt
+            docs/security/medusa.txt
+          if-no-files-found: ignore
+
+  security:
+    name: Slither, Wake, forge lint, OSV-Scanner and gitleaks
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -30,27 +139,61 @@ jobs:
         with:
           persist-credentials: false
           submodules: recursive
-      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+          # Every commit, for gitleaks.
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
-          version: stable
-      - name: Versions
-        run: forge --version
-      - name: Format check
-        run: forge fmt --check
-      - name: Build
-        run: forge build --sizes
-      - name: Test (unit, fuzz, invariant)
-        run: forge test -vvv
-      - name: Gas snapshot check
+          version: "0.13.6"
+      - name: Install Slither 0.11.6, solc 0.8.34 and Wake 4.22.2
         run: |
-          if [ -f .gas-snapshot ]; then forge snapshot --check; else echo "No .gas-snapshot committed; skipping."; fi
-      - name: Coverage
+          uv tool install slither-analyzer==0.11.6
+          uv tool install solc-select==1.2.0
+          solc-select install 0.8.34
+          solc-select use 0.8.34
+          uv tool install --python 3.12 eth-wake==4.22.2
+      # Official releases, each checked against the SHA-256 digest GitHub publishes for it.
+      - name: Install Foundry 1.8.6, OSV-Scanner 2.7.1 and gitleaks 8.30.1
         run: |
-          forge coverage --report lcov --report summary | tee "$RUNNER_TEMP/coverage.txt"
-          { echo "### Coverage"; echo; grep '^|' "$RUNNER_TEMP/coverage.txt" || true; } >> "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/gitleaks"
+          get() { curl -sSfL --retry 4 --retry-all-errors -o "$1" "$2"; }
+          get "$RUNNER_TEMP/foundry.tar.gz" \
+            https://github.com/foundry-rs/foundry/releases/download/v1.8.6/foundry_v1.8.6_linux_amd64.tar.gz
+          echo "58850106984038f3a7200f38a4182c8cb423d3a4f4c7848eacbc2453e6bc35fc  $RUNNER_TEMP/foundry.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/foundry.tar.gz" -C "$RUNNER_TEMP/bin" forge
+          get "$RUNNER_TEMP/bin/osv-scanner" \
+            https://github.com/google/osv-scanner/releases/download/v2.7.1/osv-scanner_linux_amd64
+          echo "fb7dab19a8bd9bbe5c3189f09d4b7ee1820c9553a23bac202648a56efd2f6ee8  $RUNNER_TEMP/bin/osv-scanner" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/bin/osv-scanner"
+          get "$RUNNER_TEMP/gitleaks.tar.gz" \
+            https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz
+          echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  $RUNNER_TEMP/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/gitleaks.tar.gz" -C "$RUNNER_TEMP/gitleaks"
+          install -m 0755 "$RUNNER_TEMP/gitleaks/gitleaks" "$RUNNER_TEMP/bin/gitleaks"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - name: Slither, Wake, forge lint, OSV-Scanner and gitleaks
+        run: |
+          forge --version
+          slither --version
+          wake --version
+          osv-scanner --version
+          bash scripts/security.sh
+      # A finding that isn't in the reviewed lists fails, until it's reviewed and the list updated.
+      - name: Slither's, Wake's and forge lint's findings are the reviewed ones
+        run: |
+          lists=(docs/security/slither-findings.txt docs/security/wake-findings.txt docs/security/forge-lint-findings.txt)
+          # Each list is committed, so a list that's missing can't pass for one that hasn't changed.
+          git ls-files --error-unmatch "${lists[@]}" > /dev/null
+          git diff --exit-code -- "${lists[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: coverage
-          path: lcov.info
+          name: security
+          path: |
+            docs/security/slither-findings.txt
+            docs/security/wake-findings.txt
+            docs/security/forge-lint-findings.txt
+            docs/security/osv-scanner.txt
+            docs/security/gitleaks-history.txt
+            docs/security/gitleaks.txt
           if-no-files-found: ignore

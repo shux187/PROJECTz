@@ -1,0 +1,33 @@
+$ forge script script/Demo.s.sol
+No files changed, compilation skipped
+Script ran successfully.
+Gas used: 3878274
+
+== Logs ==
+  A raffle with tickets at 0.01 ether, rounds of a day, and a day for VRF to answer a draw.
+  Round 0: alice buys tickets 0 and 1, bob 2 to 4, and carol 5. The pot is 0.06 ether.
+  A draw before the round ends is refused.
+  The round ends, and anyone starts the draw: request 1 asks VRF for 1 word, after 3 blocks, with 300000 gas for the answer.
+  While it draws, bob can't buy another ticket, and nobody can ask VRF again.
+  carol's own answer, with a word she likes, is refused: only the coordinator answers.
+  VRF answers with a word that picks ticket 0, so alice wins the pot of 0.06 ether, and round 1 starts.
+  alice withdraws the prize: 0.06 ether.
+  Round 1: bob buys 1 ticket and carol 4.
+  VRF doesn't answer request 2. A second before the day is up, cancelling is refused; at the day, anyone cancels round 1.
+  Its answer comes late, and is ignored: nobody wins round 1.
+  bob takes back 0.01 ether and carol 0.04 ether, what each paid in round 1.
+  Round 2 ends with nobody in it, so the draw starts it again, without asking VRF.
+  With 17 tickets, 2**256 leaves 1 over, so plain modulo would give ticket 0 one word more than the rest: 2**256 - 1. That word is hashed again, and picks ticket 11, while the word below it keeps its own residue, ticket 16.
+  The raffle owes nothing, and holds nothing.
+
+$ forge script script/Demo.s.sol --sig "fork()" --fork-url https://ethereum-sepolia-rpc.publicnode.com
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  A fork of Sepolia at block 12269780. Chainlink's VRF v2.5 coordinator there waits at least 3 blocks, gives an answer at most 2500000 gas, and has the gas lane registered, for gas prices up to 500 gwei.
+  A new subscription, funded with 5 test LINK made on the fork.
+  The raffle is deployed with Chainlink's coordinator, and added as the subscription's consumer.
+  alice buys 1 ticket and bob 3. The draw's request is taken by Chainlink's coordinator, as request 35664719355174039026491828631683630077060026048559700156355713883604440812933. It has committed to answering the raffle with 1 word and 300000 gas, paid in LINK.
+  The same request with another tag in its extra arguments is refused with InvalidExtraArgsTag().
+  Given a word for request 35664719355174039026491828631683630077060026048559700156355713883604440812933 from the coordinator's address, the raffle picks ticket 0: alice wins 0.04 ether.
