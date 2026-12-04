@@ -25,9 +25,9 @@ No files changed, compilation skipped
 Script ran successfully.
 
 == Logs ==
-  A fork of Sepolia at block 12269780. Chainlink's VRF v2.5 coordinator there waits at least 3 blocks, gives an answer at most 2500000 gas, and has the gas lane registered, for gas prices up to 500 gwei.
+  A fork of Sepolia at block 12271297. Chainlink's VRF v2.5 coordinator there waits at least 3 blocks, gives an answer at most 2500000 gas, and has the gas lane registered, for gas prices up to 500 gwei.
   A new subscription, funded with 5 test LINK made on the fork.
   The raffle is deployed with Chainlink's coordinator, and added as the subscription's consumer.
-  alice buys 1 ticket and bob 3. The draw's request is taken by Chainlink's coordinator, as request 35664719355174039026491828631683630077060026048559700156355713883604440812933. It has committed to answering the raffle with 1 word and 300000 gas, paid in LINK.
+  alice buys 1 ticket and bob 3. The draw's request is taken by Chainlink's coordinator, as request 69791577935918527436218397795882236590504790260113107719740148017638001951044. It has committed to answering the raffle with 1 word and 300000 gas, paid in LINK.
   The same request with another tag in its extra arguments is refused with InvalidExtraArgsTag().
-  Given a word for request 35664719355174039026491828631683630077060026048559700156355713883604440812933 from the coordinator's address, the raffle picks ticket 0: alice wins 0.04 ether.
+  Given a word for request 69791577935918527436218397795882236590504790260113107719740148017638001951044 from the coordinator's address, the raffle picks ticket 3: bob wins 0.04 ether.
