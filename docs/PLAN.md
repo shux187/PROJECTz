@@ -30,4 +30,4 @@ A Vyper contract that consumes a Chainlink price feed and refuses old, out of ra
 - [x] Tests pass locally and in CI, with coverage reported.
 - [x] The language's security tools run, with each finding reviewed in `docs/security-report.md`.
 - [x] All 16 README sections are complete, with real output in Usage.
-- [ ] An independent audit has approved the exact commit.
+- [x] An independent audit has approved the exact commit.

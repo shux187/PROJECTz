@@ -65,6 +65,8 @@ An independent review read the contract, the tests, the harness and this report 
 | S3 | The harness didn't check `sequencer_is_up()` | **Fixed.** The property asserts it's true exactly when none of the sequencer's three refusals applies |
 | S4 | The plan's "Done when" boxes were unticked, and this report named a release that didn't exist yet | **Fixed.** This report is for the release to come, and the boxes are ticked when it's made |
 
+The same reviewer then re-checked commit b18c4b6, with these fixes, OSV-Scanner and the tools' outputs. It checked each fix against the code and its evidence, ran the tests, `scripts/harness.py --check` and `scripts/calls.py`, and approved it, with three nits. Commit cdcdd4b fixed two of them: the planted bugs' time was given as both about an hour and about 38 minutes, and the property module's check failed when one of its tests was picked with `-k`. The third was that CI's runs, and the planted bugs' run in Ubuntu, can't be checked from the repository. The reviewer approved cdcdd4b, and the commit after it only records that approval.
+
 ## How the answers are checked
 
 - **Every refusal, in all three ways of asking.** For each way an answer can be wrong, the tests check that `check()` gives the right code, `try_price()` answers false, and `price()` reverts with the right reason.
