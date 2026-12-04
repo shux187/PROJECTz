@@ -51,7 +51,7 @@ The checks follow Chainlink's guidance for consuming data feeds and L2 sequencer
 | Symbolic execution | hevm with Bitwuzla, building the harness with Foundry's forge | 0.58.0, 0.9.1, 1.8.6 |
 | Fuzzing the bytecode | Echidna and Medusa, compiling the harness with solc through crytic-compile | 2.4.0, 1.5.1, 0.8.34, 0.4.2 |
 | Static checks | The Vyper compiler's own. Slither 0.11.6 can't read Vyper 0.4.3, as the [security report](docs/security-report.md) explains | 0.4.3 |
-| Dependencies and secrets | pip-audit, gitleaks | 2.10.1, 8.30.1 |
+| Dependencies and secrets | pip-audit, OSV-Scanner, gitleaks | 2.10.1, 2.7.1, 8.30.1 |
 | CI | GitHub Actions on Linux | |
 
 ## Prerequisites
@@ -169,7 +169,7 @@ uv run python scripts/demo.py
 uv run python scripts/harness.py --check
 bash scripts/properties.sh  # hevm, Echidna, Medusa and the canary, on Linux or in WSL
 bash scripts/properties.sh mutants  # the planted bugs, about an hour
-bash scripts/security.sh    # the compiler's checks, the guard's calls, pip-audit and gitleaks
+bash scripts/security.sh    # the compiler's checks, the guard's calls, pip-audit, OSV-Scanner and gitleaks
 ```
 
 - **The guard** ([tests/test_guard.py](tests/test_guard.py)), each refusal checked in all three ways of asking, with its reason:

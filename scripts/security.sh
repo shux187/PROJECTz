@@ -2,9 +2,10 @@
 # Runs the static and dependency checks on the project and writes their output to
 # docs/security/, each in its own file. It fails if any tool reports a problem.
 #   bash scripts/security.sh
-# Needs uv, with the project synced, and gitleaks on PATH. The security report lists the tools'
-# versions. hevm, Echidna and Medusa are in scripts/properties.sh. Slither isn't run: its Vyper
-# support, through crytic-compile 0.4.2, is for Vyper 0.3.7, and fails on 0.4.3's source maps.
+# Needs uv, with the project synced, and osv-scanner and gitleaks on PATH. The security report
+# lists the tools' versions. hevm, Echidna and Medusa are in scripts/properties.sh. Slither isn't
+# run: its Vyper support, through crytic-compile 0.4.2, is for Vyper 0.3.7, and fails on 0.4.3's
+# source maps.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 OUT=docs/security
@@ -41,6 +42,9 @@ trap 'rm -f "$REQS"' EXIT
 # calls to the ecrecover and identity precompiles, which the guard's bytecode never makes.
 run pip-audit "$UV" run pip-audit --disable-pip --requirement "$REQS" \
   --ignore-vuln PYSEC-2023-142 --ignore-vuln PYSEC-2025-33
+# The same, from OSV's database, which has GitHub's advisories as well as PyPI's. osv-scanner.toml
+# ignores the same two, GHSA-vgf2-gvx8-xwc3 being PYSEC-2025-33's other name.
+run osv-scanner osv-scanner scan source --config osv-scanner.toml --lockfile uv.lock
 # Every commit on this branch, then the files as they are now.
 run gitleaks-history gitleaks git . --no-banner --redact --log-opts=HEAD
 run gitleaks gitleaks dir . --no-banner --redact

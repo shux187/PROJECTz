@@ -1,0 +1,11 @@
+# OSV-Scanner's settings, for scripts/security.sh. Two advisories against the Vyper compiler have
+# no fixed version and are ignored, as neither applies to this project: finding D-2 in
+# docs/security-report.md explains why. pip-audit ignores the same two, by their PYSEC IDs.
+
+[[IgnoredVulns]]
+id = "PYSEC-2023-142"
+reason = "Named re-entrancy locks allocated wrongly, in Vyper 0.2.15, 0.2.16 and 0.3.0 only. The guard is compiled with 0.4.3, and has no re-entrancy lock."
+
+[[IgnoredVulns]]
+id = "GHSA-vgf2-gvx8-xwc3"
+reason = "PYSEC-2025-33: the success of calls to the ecrecover and identity precompiles going unchecked. The guard's bytecode makes no such call. Its only call instructions are the two STATICCALLs that read its feeds, as scripts/calls.py checks."
