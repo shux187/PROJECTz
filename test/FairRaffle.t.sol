@@ -396,6 +396,12 @@ contract FairRaffleTest is Test {
         }
     }
 
+    function testFuzz_with_no_tail_every_word_picks_its_own_residue(uint256 word, uint8 k) public view {
+        // A power of two divides 2**256, so it leaves no tail, and no word is hashed again.
+        uint256 tickets = uint256(1) << k;
+        assertEq(raffle.pickWinner(word, tickets), word % tickets);
+    }
+
     function test_no_tickets_is_refused_by_the_mapping() public {
         vm.expectRevert(FairRaffle.NoTickets.selector);
         raffle.pickWinner(1, 0);

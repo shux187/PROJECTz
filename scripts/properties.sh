@@ -49,8 +49,10 @@ record() {
 for tool in "${tools[@]}"; do
   case $tool in
     hevm)
-      # hevm marks a property FAIL when it finds a counterexample, or can't explore it fully.
-      BAD='\[FAIL\]|WARNING' record hevm bash scripts/symbolic.sh || failed=1
+      # hevm marks a property FAIL when it finds a counterexample, or can't explore it fully. A
+      # property its solver can't settle could run for hours, so hevm, and the solvers it starts,
+      # are stopped after 20 minutes, which fails the run with the output so far.
+      BAD='\[FAIL\]|WARNING' record hevm timeout --kill-after=30 1200 bash scripts/symbolic.sh || failed=1
       ;;
     echidna)
       BAD='failed!|falsified' record echidna echidna test/fuzz/RaffleProperties.sol \
