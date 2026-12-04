@@ -1,0 +1,11 @@
+$ uv run python scripts/calls.py
+contracts/StalePriceGuard.vy, compiled with Vyper 0.4.3:
+STATICCALL    2
+CALL          0
+DELEGATECALL  0
+CALLCODE      0
+CREATE        0
+CREATE2       0
+MCOPY         22
+Two call instructions, both STATICCALL, and no other call or create.
+exit status: 0

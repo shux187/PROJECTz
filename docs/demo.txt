@@ -1,0 +1,32 @@
+$ uv run python scripts/demo.py --fork https://ethereum-sepolia-rpc.publicnode.com
+A feed of 8 decimals, a maximum age and a grace period of an hour, bounds of
+100 to 100,000, on an L2 whose sequencer has been up for two hours:
+
+an answer of 2000.12345678, just now                     2,000.12345678    0: OK
+the same, an hour old                                    2,000.12345678    0: OK
+the same, an hour and a second old                              refused    6: it's stale
+the same, a minute in the future                                refused    5: it's from the future
+an answer of 0                                                  refused    4: the answer isn't positive
+an answer of -0.00000001                                        refused    4: the answer isn't positive
+an answer of 99.99999999, under the bounds                      refused    7: it's out of bounds
+a round not yet updated                                         refused    3: the round isn't finished
+an answer carried over from an earlier round                    refused    3: the round isn't finished
+a feed that reverts                                             refused    1: the feed failed
+a feed whose decimals() reverts                                 refused    2: its decimals failed, or are over 18
+its decimals changed to 6: 200012.345678                        refused    7: it's out of bounds
+an answer of 2000.123456, with 6 decimals                2,000.12345600    0: OK
+the sequencer goes down                                         refused    9: the sequencer is down
+the sequencer comes back up                                     refused   10: the sequencer is in its grace period
+an hour later, the last second of its grace                     refused   10: the sequencer is in its grace period
+a second after that                                      2,000.12345678    0: OK
+
+try_price(): (True, 2000123456780000000000)   price(): 2000123456780000000000
+
+Chainlink's ETH / USD feed on a fork of Sepolia, at block 12269680:
+round 18446744073709589801, an answer of 158770801564 with 8 decimals,
+updated 2712 seconds before the block
+
+ETH/USD through the guard, allowing a day's age          1,587.70801564    0: OK
+the same, allowing a second less than its age                   refused    6: it's stale
+
+Every answer was what it should be (7.5 s).

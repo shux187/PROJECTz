@@ -112,17 +112,17 @@ a second after that                                      2,000.12345678    0: OK
 
 try_price(): (True, 2000123456780000000000)   price(): 2000123456780000000000
 
-Chainlink's ETH / USD feed on a fork of Sepolia, at block 12237747:
-round 18446744073709589645, an answer of 165817180000 with 8 decimals,
-updated 1812 seconds before the block
+Chainlink's ETH / USD feed on a fork of Sepolia, at block 12269680:
+round 18446744073709589801, an answer of 158770801564 with 8 decimals,
+updated 2712 seconds before the block
 
-ETH/USD through the guard, allowing a day's age          1,658.17180000    0: OK
+ETH/USD through the guard, allowing a day's age          1,587.70801564    0: OK
 the same, allowing a second less than its age                   refused    6: it's stale
 
-Every answer was what it should be (10.5 s).
+Every answer was what it should be (7.5 s).
 ```
 
-The code after each answer is what `check()` gives. The fork reads whatever the feed answers at the time, so its price, its age and the block will differ when you run it.
+The code after each answer is what `check()` gives. The same run is kept in [docs/demo.txt](docs/demo.txt). The fork reads whatever the feed answers at the time, so its price, its age and the block will differ when you run it.
 
 ## API documentation
 

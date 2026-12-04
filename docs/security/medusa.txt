@@ -2,7 +2,7 @@ $ medusa fuzz --config medusa.json
 ⇾ Reading the configuration file at: medusa.json
 ⇾ Compiling targets with crytic-compile
 ⇾ Running command:
-/home/runner/.local/bin/crytic-compile harness/GuardProperties.sol --export-format solc --solc-args --evm-version prague --optimize
+~/.local/bin/crytic-compile harness/GuardProperties.sol --export-format solc --solc-args --evm-version prague --optimize
 ⇾ Finished compiling targets in 0s
 ⇾ artifacts: Medusa is running against a new set of build artifacts
 ⇾ Running with a timeout of 300 seconds
@@ -12,24 +12,25 @@ $ medusa fuzz --config medusa.json
 ⇾ Fuzzing with 4 workers
 ⇾ [NOT STARTED] Assertion Test: GuardProperties.IS_TEST()
 ⇾ [NOT STARTED] Assertion Test: GuardProperties.check_theGuardAnswersAsSpecified((uint80,int256,uint256,uint256,uint80,uint8,bool,bool,int256,uint256,bool),uint256)
-⇾ [NOT STARTED] Assertion Test: GuardProperties.fuzz_anAnswerNearNow(uint80,int256,uint32,uint8,uint8,uint32,uint8)
+⇾ [NOT STARTED] Assertion Test: GuardProperties.fuzz_anAnswerNearNow(uint80,uint256,uint16,uint8,uint16,uint8)
 ⇾ fuzz: elapsed:       0s, calls:          0 (     0/sec), seq/s:      0, branches:     35, corpus:     0, failures: 0/0, gas/s:            0
-⇾ fuzz: elapsed:       3s, calls:      16415 (  5465/sec), seq/s:    545, branches:    417, corpus:    23, failures: 0/1639, gas/s:    600137587
-⇾ fuzz: elapsed:       6s, calls:      35041 (  6194/sec), seq/s:    619, branches:    417, corpus:    23, failures: 0/3502, gas/s:    701399098
-⇾ fuzz: elapsed:       9s, calls:      53709 (  6186/sec), seq/s:    618, branches:    417, corpus:    23, failures: 0/5368, gas/s:    702921611
-⇾ fuzz: elapsed:      12s, calls:      72189 (  6151/sec), seq/s:    615, branches:    417, corpus:    23, failures: 0/7217, gas/s:    698652743
-⇾ fuzz: elapsed:      15s, calls:      90733 (  6176/sec), seq/s:    617, branches:    417, corpus:    23, failures: 0/9072, gas/s:    700415341
-⇾ fuzz: elapsed:      18s, calls:     109184 (  6131/sec), seq/s:    613, branches:    417, corpus:    23, failures: 0/10917, gas/s:    699829600
-⇾ fuzz: elapsed:      21s, calls:     127749 (  6174/sec), seq/s:    617, branches:    417, corpus:    23, failures: 0/12774, gas/s:    699822594
-⇾ fuzz: elapsed:      24s, calls:     146202 (  6134/sec), seq/s:    613, branches:    417, corpus:    23, failures: 0/14619, gas/s:    694893960
-⇾ fuzz: elapsed:      27s, calls:     164726 (  6163/sec), seq/s:    616, branches:    417, corpus:    23, failures: 0/16471, gas/s:    701995702
-⇾ fuzz: elapsed:      30s, calls:     183397 (  6215/sec), seq/s:    621, branches:    417, corpus:    23, failures: 0/18338, gas/s:    707399512
-⇾ fuzz: elapsed:      33s, calls:     201949 (  6166/sec), seq/s:    616, branches:    417, corpus:    23, failures: 0/20194, gas/s:    704011843
+⇾ fuzz: elapsed:       3s, calls:      18033 (  6006/sec), seq/s:    600, branches:    497, corpus:    26, failures: 0/1802, gas/s:    575260986
+⇾ fuzz: elapsed:       6s, calls:      36123 (  6028/sec), seq/s:    602, branches:    497, corpus:    26, failures: 0/3611, gas/s:    572112343
+⇾ fuzz: elapsed:       9s, calls:      52351 (  5401/sec), seq/s:    540, branches:    497, corpus:    26, failures: 0/5234, gas/s:    511857545
+⇾ fuzz: elapsed:      12s, calls:      70708 (  6098/sec), seq/s:    609, branches:    497, corpus:    26, failures: 0/7069, gas/s:    571191861
+⇾ fuzz: elapsed:      15s, calls:      89074 (  6059/sec), seq/s:    605, branches:    497, corpus:    26, failures: 0/8905, gas/s:    569911980
+⇾ fuzz: elapsed:      18s, calls:     107368 (  6094/sec), seq/s:    609, branches:    497, corpus:    26, failures: 0/10735, gas/s:    575043573
+⇾ fuzz: elapsed:      21s, calls:     126147 (  6249/sec), seq/s:    625, branches:    497, corpus:    26, failures: 0/12614, gas/s:    587080423
+⇾ fuzz: elapsed:      24s, calls:     145097 (  6299/sec), seq/s:    629, branches:    497, corpus:    26, failures: 0/14508, gas/s:    595097927
+⇾ fuzz: elapsed:      27s, calls:     163770 (  6222/sec), seq/s:    622, branches:    497, corpus:    26, failures: 0/16375, gas/s:    587029352
+⇾ fuzz: elapsed:      30s, calls:     182966 (  6393/sec), seq/s:    639, branches:    497, corpus:    26, failures: 0/18294, gas/s:    598495001
+⇾ fuzz: elapsed:      33s, calls:     202032 (  6305/sec), seq/s:    630, branches:    497, corpus:    26, failures: 0/20201, gas/s:    598877312
 ⇾ Transaction test limit reached, halting now...
 ⇾ Fuzzer stopped, test results follow below ...
 ⇾ [PASSED] Assertion Test: GuardProperties.IS_TEST()
 ⇾ [PASSED] Assertion Test: GuardProperties.check_theGuardAnswersAsSpecified((uint80,int256,uint256,uint256,uint80,uint8,bool,bool,int256,uint256,bool),uint256)
-⇾ [PASSED] Assertion Test: GuardProperties.fuzz_anAnswerNearNow(uint80,int256,uint32,uint8,uint8,uint32,uint8)
+⇾ [PASSED] Assertion Test: GuardProperties.fuzz_anAnswerNearNow(uint80,uint256,uint16,uint8,uint16,uint8)
 ⇾ Test summary: 3 test(s) passed, 0 test(s) failed
 ⇾ lcov report(s) saved to: medusa-corpus/coverage/lcov.info
+took 33 s
 exit status: 0
