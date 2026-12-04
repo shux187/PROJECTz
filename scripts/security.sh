@@ -114,8 +114,10 @@ PY
 fi
 
 # Known vulnerabilities in what the project is built from: forge-std, a git submodule, at the
-# commit it's pinned to.
-run osv-scanner osv-scanner scan source --recursive .
+# commit it's pinned to. There's no lockfile: OSV-Scanner reads the commits from git's own
+# records, which takes --include-git-root, and a clone with its submodules. It looks up this
+# project's own commit too, which OSV knows nothing of.
+run osv-scanner osv-scanner scan source --recursive --include-git-root .
 # Every commit on this branch, then the files as they are now.
 run gitleaks-history gitleaks git . --no-banner --redact --log-opts=HEAD
 run gitleaks gitleaks dir . --no-banner --redact

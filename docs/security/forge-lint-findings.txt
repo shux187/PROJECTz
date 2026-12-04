@@ -1,0 +1,9 @@
+forge lint 1.8.6 on src/, written by scripts/security.sh.
+
+arbitrary-send-eth (warning) src/FairRaffle.sol:295: ETH is sent to a user-controlled destination; restrict the destination or the caller
+block-timestamp (warning) src/FairRaffle.sol:140: usage of `block.timestamp` in a comparison may be manipulated by validators
+block-timestamp (warning) src/FairRaffle.sol:160: usage of `block.timestamp` in a comparison may be manipulated by validators
+block-timestamp (warning) src/FairRaffle.sol:210: usage of `block.timestamp` in a comparison may be manipulated by validators
+reentrancy-events (warning) src/FairRaffle.sol:180: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+reentrancy-events (warning) src/MockCoordinator.sol:59: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+return-bomb (warning) src/MockCoordinator.sol:58: external call with a gas limit may copy unbounded return data

@@ -1,0 +1,3 @@
+Wake 4.22.2's detectors on src/, written by scripts/security.sh.
+
+reentrancy (warning, low confidence) src/MockCoordinator.sol:58: Possible reentrancy in `MockCoordinator.fulfillWords(uint256,uint256[])`
