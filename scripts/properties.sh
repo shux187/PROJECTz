@@ -7,7 +7,7 @@
 #   reach    runs Echidna on the canary in GuardReach.sol, failing unless the fuzz inputs reach
 #            every one of the guard's eleven verdicts;
 #   mutants  plants five bugs in copies of the guard, with scripts/mutants.py, and fails unless
-#            hevm finds each one. It takes about an hour, so it only runs when asked for.
+#            hevm finds each one. It takes about 40 minutes, so it only runs when asked for.
 #
 #   bash scripts/properties.sh [hevm] [echidna] [medusa] [reach] [mutants]
 #

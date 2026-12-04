@@ -1,7 +1,7 @@
 """Properties of the guard over random answers, with Hypothesis: every price it takes is the
 answer scaled exactly to eighteen decimals, within its bounds and age, and it refuses the rest.
 Each property's random cases are drawn so both of its outcomes are common, and the module fails
-unless each outcome came up."""
+unless each outcome of each property that ran came up."""
 
 import boa
 import pytest
@@ -9,8 +9,12 @@ from conftest import NO_BOUND, OK, OUT_OF_BOUNDS, STALE, deploy_guard, mock_feed
 from hypothesis import event, given, settings
 from hypothesis import strategies as st
 
-# How often each property's outcomes came up, checked when the module's tests are done.
-SEEN = {"taken": 0, "out of bounds": 0, "fresh": 0, "stale": 0}
+# How often each property's outcomes came up, checked when the module's tests are done. A property
+# that didn't run, as when tests are picked with -k, has no outcomes and isn't checked.
+SEEN = {
+    "bounds": {"taken": 0, "out of bounds": 0},
+    "age": {"fresh": 0, "stale": 0},
+}
 
 
 @pytest.fixture(scope="module")
@@ -20,7 +24,13 @@ def setup():
     sequencer.set_answer(0, now() - 86400)
     feeds = [mock_feed(d) for d in range(19)]
     yield sequencer, feeds
-    missing = [outcome for outcome, count in SEEN.items() if count == 0]
+    missing = [
+        outcome
+        for outcomes in SEEN.values()
+        if any(outcomes.values())
+        for outcome, count in outcomes.items()
+        if count == 0
+    ]
     assert not missing, f"no random case came out as {missing}"
 
 
@@ -42,11 +52,11 @@ def test_a_price_is_the_answer_scaled_exactly_within_its_bounds(setup, decimals,
         feed.set_answer(answer, now())
         guard = deploy_guard(feed, sequencer, min_price=low, max_price=high)
         if low <= scaled <= high:
-            SEEN["taken"] += 1
+            SEEN["bounds"]["taken"] += 1
             event("taken")
             assert guard.check() == (scaled, OK)
         else:
-            SEEN["out of bounds"] += 1
+            SEEN["bounds"]["out of bounds"] += 1
             event("out of bounds")
             assert guard.check() == (0, OUT_OF_BOUNDS)
 
@@ -60,6 +70,6 @@ def test_an_answer_is_taken_only_within_its_age(setup, age, max_age):
         feed.set_answer(100000000, now() - age)
         guard = deploy_guard(feed, sequencer, max_age=max_age, max_price=NO_BOUND)
         fresh = age <= max_age
-        SEEN["fresh" if fresh else "stale"] += 1
+        SEEN["age"]["fresh" if fresh else "stale"] += 1
         event("fresh" if fresh else "stale")
         assert guard.check() == ((10**18, OK) if fresh else (0, STALE))

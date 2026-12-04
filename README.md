@@ -168,7 +168,7 @@ uv run pytest --cov=        # coverage of the Vyper contracts, failing below 85%
 uv run python scripts/demo.py
 uv run python scripts/harness.py --check
 bash scripts/properties.sh  # hevm, Echidna, Medusa and the canary, on Linux or in WSL
-bash scripts/properties.sh mutants  # the planted bugs, about an hour
+bash scripts/properties.sh mutants  # the planted bugs, about 40 minutes
 bash scripts/security.sh    # the compiler's checks, the guard's calls, pip-audit, OSV-Scanner and gitleaks
 ```
 

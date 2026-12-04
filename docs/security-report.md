@@ -31,7 +31,7 @@ The price a protocol acts on. A lending market, a vault or an exchange that read
 
 Line coverage of the two contracts, with every test, is 98% (97.87%), in [coverage.txt](security/coverage.txt): all of the mock's lines, and all of the guard's but two. Those two, lines 117 and 134, declare the buffers `raw_call` fills, and the compiler gives them no instructions of their own to count. CI fails below 85%.
 
-The tools' outputs are in [docs/security/](security/). They come from CI run [47339911942](https://github.com/shux187/projects/actions/runs/47339911942) on commit fbb1162, which passed every job, except [mutants.txt](security/mutants.txt). The planted bugs take about an hour, so they aren't in CI: they were run from a fresh clone of the same commit, in Ubuntu under WSL, with the versions CI pins. The example's run with the fork, in [demo.txt](demo.txt), was made on Windows from the same commit.
+The tools' outputs are in [docs/security/](security/). They come from CI run [47339911942](https://github.com/shux187/projects/actions/runs/47339911942) on commit fbb1162, which passed every job, except [mutants.txt](security/mutants.txt). The planted bugs take about 40 minutes, so they aren't in CI: they were run from a fresh clone of the same commit, in Ubuntu under WSL, with the versions CI pins. The example's run with the fork, in [demo.txt](demo.txt), was made on Windows from the same commit.
 
 ## Findings and what was done
 
@@ -102,7 +102,7 @@ A proof that can't fail proves nothing, so five bugs are planted in turn, each a
 | The decimals' check, `>` made `>=` | Gives a feed of 18 decimals, which the planted bug refuses | 450 s |
 | The round's check, `<` made `<=` | Gives an answer computed in its own round, which the planted bug takes as unfinished | 501 s |
 
-`scripts/mutants.py` compiles each planted bug from a copy of the contract, and nothing of them is kept in the repository. `bash scripts/properties.sh mutants` runs them, which takes about 38 minutes.
+`scripts/mutants.py` compiles each planted bug from a copy of the contract, and nothing of them is kept in the repository. `bash scripts/properties.sh mutants` runs them, which takes about 40 minutes.
 
 `scripts/harness.py` writes the bytecode into `harness/GuardCode.sol`, and CI fails if it doesn't match the contract.
 
