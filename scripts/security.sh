@@ -82,10 +82,10 @@ print(f"   {len(lines)} finding(s)")
 PY
 fi
 
-# Foundry's own linter, on the contracts in src/. It exits with success whatever it finds, so a
-# run that failed is one that printed nothing it could read.
+# Foundry's own linter, with every lint, on the contracts in src/. By default it leaves out the
+# informational and gas lints. It exits with success whatever it finds.
 echo "== forge lint"
-forge lint src --json > "$WORK/lint.json" 2> "$WORK/lint.log"
+forge lint src --severity high med low info gas --json > "$WORK/lint.json" 2> "$WORK/lint.log"
 status=$?
 if [ "$status" != 0 ]; then
   echo "forge lint failed, with exit status $status:"
@@ -107,7 +107,7 @@ for raw in open(report, encoding="utf-8"):
     span = next((s for s in spans if s.get("is_primary")), spans[0])
     lines.append(f'{code} ({d.get("level")}) {span.get("file_name")}:{span.get("line_start")}: {d["message"]}')
 with open(out, "w", encoding="utf-8", newline="\n") as f:
-    f.write("forge lint 1.8.6 on src/, written by scripts/security.sh.\n\n")
+    f.write("forge lint 1.8.6, with every lint, on src/, written by scripts/security.sh.\n\n")
     f.write("\n".join(sorted(lines)) + "\n" if lines else "No findings.\n")
 print(f"   {len(lines)} finding(s)")
 PY
