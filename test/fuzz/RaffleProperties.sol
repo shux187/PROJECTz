@@ -43,7 +43,8 @@ contract Player {
 /// one move, a purchase, a draw, VRF's answer, a late or forged answer, a cancellation, a
 /// withdrawal or a refund, checks what it did, and then that the books balance: the raffle holds
 /// exactly what it owes, which is the pot, the prizes not withdrawn and the refunds not taken, each
-/// as the harness reckons it on its own.
+/// as the harness reckons it on its own. One more checks the mapping from words to tickets at the
+/// edges of the biased tail.
 ///   echidna test/fuzz/RaffleProperties.sol --contract RaffleProperties --config echidna.yaml
 ///   medusa fuzz --config medusa.json
 contract RaffleProperties {
@@ -219,6 +220,28 @@ contract RaffleProperties {
         checkTheBooks();
     }
 
+    /// @notice The mapping from a word to a ticket, at the edges of the biased tail, for any number
+    /// of tickets. The last word below the tail keeps its residue, and the tail's first and last
+    /// words are hashed again, so each picks what its hash picks. With no tail, even the largest
+    /// word keeps its residue. A random word almost never lands at a tail's edge, so the harness
+    /// builds these words from the number of tickets.
+    function tailEdges(uint256 tickets) external view {
+        if (tickets == 0) return;
+        uint256 top = type(uint256).max;
+        uint256 remainder = (top % tickets + 1) % tickets;
+        if (remainder == 0) {
+            assert(raffle.pickWinner(top, tickets) == top % tickets);
+            return;
+        }
+        uint256 limit;
+        unchecked {
+            limit = 0 - remainder;
+        }
+        assert(raffle.pickWinner(limit - 1, tickets) == (limit - 1) % tickets);
+        assert(raffle.pickWinner(limit, tickets) == raffle.pickWinner(hashOf(limit), tickets));
+        assert(raffle.pickWinner(top, tickets) == raffle.pickWinner(hashOf(top), tickets));
+    }
+
     /// @notice The books balance, and each player's prizes are what the harness worked out.
     function checkTheBooks() internal view {
         uint256 prizes = 0;
@@ -234,6 +257,11 @@ contract RaffleProperties {
         // A round draws exactly while it waits for a request, and every draw asked for one word.
         assert((raffle.status() == FairRaffle.Status.Drawing) == (raffle.pendingRequest() != 0));
         assert(coordinator.lastRequestId() == requests);
+    }
+
+    /// @notice The word a word in the tail is hashed to, as the raffle hashes it.
+    function hashOf(uint256 word) internal pure returns (uint256) {
+        return uint256(keccak256(abi.encode(word)));
     }
 
     /// @notice The later of a time and now, so the harness never moves time backwards.
