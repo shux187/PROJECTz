@@ -1,0 +1,52 @@
+$ medusa fuzz --config medusa.json
+⇾ Reading the configuration file at: medusa.json
+⇾ Compiling targets with crytic-compile
+⇾ Running command:
+~/.local/bin/crytic-compile test/fuzz/RaffleProperties.sol --export-format solc --solc-args --evm-version prague --optimize
+⇾ Finished compiling targets in 1s
+⇾ artifacts: Medusa is running against a new set of build artifacts
+⇾ Running with a timeout of 300 seconds
+⇾ Setting up test chain
+⇾ Finished setting up test chain
+⇾ Creating corpus...
+⇾ Fuzzing with 4 workers
+⇾ [NOT STARTED] Assertion Test: RaffleProperties.draw(uint32)
+⇾ [NOT STARTED] Assertion Test: RaffleProperties.forgedAnswer(uint256,uint256)
+⇾ [NOT STARTED] Assertion Test: RaffleProperties.lateAnswer(uint256,uint256)
+⇾ [NOT STARTED] Assertion Test: RaffleProperties.refund(uint8,uint8)
+⇾ [NOT STARTED] Assertion Test: RaffleProperties.tailEdges(uint256)
+⇾ [NOT STARTED] Assertion Test: RaffleProperties.answer(uint256)
+⇾ [NOT STARTED] Assertion Test: RaffleProperties.enter(uint8,uint8)
+⇾ [NOT STARTED] Assertion Test: RaffleProperties.withdraw(uint8)
+⇾ [NOT STARTED] Assertion Test: RaffleProperties.cancel(uint32)
+⇾ fuzz: elapsed:       0s, calls:          0 (     0/sec), seq/s:      0, branches:     51, corpus:     0, failures: 0/0, gas/s:            0
+⇾ fuzz: elapsed:       3s, calls:      20237 (  6739/sec), seq/s:    133, branches:    949, corpus:    31, failures: 0/402, gas/s:    435493351
+⇾ fuzz: elapsed:       6s, calls:      39595 (  6433/sec), seq/s:    129, branches:    956, corpus:    32, failures: 0/791, gas/s:    419501168
+⇾ fuzz: elapsed:       9s, calls:      57004 (  5799/sec), seq/s:    115, branches:    956, corpus:    32, failures: 0/1138, gas/s:    379205218
+⇾ fuzz: elapsed:      12s, calls:      77206 (  6725/sec), seq/s:    134, branches:    956, corpus:    32, failures: 0/1542, gas/s:    444447185
+⇾ fuzz: elapsed:      15s, calls:      98185 (  6872/sec), seq/s:    137, branches:    956, corpus:    32, failures: 0/1961, gas/s:    440955122
+⇾ fuzz: elapsed:      18s, calls:     118579 (  6769/sec), seq/s:    135, branches:    956, corpus:    32, failures: 0/2369, gas/s:    439503297
+⇾ fuzz: elapsed:      21s, calls:     138921 (  6693/sec), seq/s:    133, branches:    956, corpus:    32, failures: 0/2776, gas/s:    439349206
+⇾ fuzz: elapsed:      24s, calls:     158983 (  6680/sec), seq/s:    133, branches:    956, corpus:    32, failures: 0/3177, gas/s:    439379904
+⇾ fuzz: elapsed:      27s, calls:     179242 (  6747/sec), seq/s:    135, branches:    956, corpus:    32, failures: 0/3583, gas/s:    441392913
+⇾ fuzz: elapsed:      30s, calls:     199466 (  6720/sec), seq/s:    134, branches:    956, corpus:    32, failures: 0/3987, gas/s:    437908077
+⇾ fuzz: elapsed:      33s, calls:     219843 (  6774/sec), seq/s:    135, branches:    956, corpus:    32, failures: 0/4395, gas/s:    439105812
+⇾ fuzz: elapsed:      36s, calls:     240122 (  6735/sec), seq/s:    134, branches:    956, corpus:    32, failures: 0/4800, gas/s:    437394979
+⇾ fuzz: elapsed:      39s, calls:     260377 (  6730/sec), seq/s:    134, branches:    956, corpus:    32, failures: 0/5205, gas/s:    439520647
+⇾ fuzz: elapsed:      42s, calls:     280857 (  6807/sec), seq/s:    136, branches:    956, corpus:    32, failures: 0/5615, gas/s:    443070129
+⇾ fuzz: elapsed:      45s, calls:     301023 (  6720/sec), seq/s:    134, branches:    956, corpus:    32, failures: 0/6018, gas/s:    437810968
+⇾ Transaction test limit reached, halting now...
+⇾ Fuzzer stopped, test results follow below ...
+⇾ [PASSED] Assertion Test: RaffleProperties.answer(uint256)
+⇾ [PASSED] Assertion Test: RaffleProperties.cancel(uint32)
+⇾ [PASSED] Assertion Test: RaffleProperties.draw(uint32)
+⇾ [PASSED] Assertion Test: RaffleProperties.enter(uint8,uint8)
+⇾ [PASSED] Assertion Test: RaffleProperties.forgedAnswer(uint256,uint256)
+⇾ [PASSED] Assertion Test: RaffleProperties.lateAnswer(uint256,uint256)
+⇾ [PASSED] Assertion Test: RaffleProperties.refund(uint8,uint8)
+⇾ [PASSED] Assertion Test: RaffleProperties.tailEdges(uint256)
+⇾ [PASSED] Assertion Test: RaffleProperties.withdraw(uint8)
+⇾ Test summary: 9 test(s) passed, 0 test(s) failed
+⇾ lcov report(s) saved to: medusa-corpus/coverage/lcov.info
+took 46 s
+exit status: 0

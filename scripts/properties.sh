@@ -5,7 +5,7 @@
 #            property it can't fully explore;
 #   echidna  and medusa fuzz the harness in test/fuzz, failing if an assertion breaks;
 #   mutants  plants bugs in copies of the raffle with scripts/mutants.sh, and fails unless each is
-#            caught. It takes about 15 minutes, so it only runs when asked for.
+#            caught. It takes about 25 minutes, so it only runs when asked for.
 #
 #   bash scripts/properties.sh [hevm] [echidna] [medusa] [mutants]
 #

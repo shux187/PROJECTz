@@ -1,0 +1,47 @@
+Bugs planted in copies of src/FairRaffle.sol by scripts/mutants.sh, one at a time, and what
+each check did with each. A check catches a bug when it fails: a test or an assertion breaks,
+or hevm finds a counterexample it replays to confirm. hevm runs each property on its own, for
+up to 300 s.
+
+forged: Anyone, not only the coordinator, can answer a request.
+  forge test: caught, by test_only_the_coordinator_can_fulfil_a_request
+  hevm:       caught, by check_onlyTheCoordinatorCanAnswer
+  Echidna:    caught, by forgedAnswer
+  Medusa:     caught, by forgedAnswer
+  took 167 s
+
+second: The draw can ask VRF again while it waits for an answer.
+  forge test: caught, by test_no_entry_is_taken_while_drawing
+  hevm:       caught, by check_noEntryAndNoSecondRequestWhileDrawing
+  Echidna:    caught, by draw
+  Medusa:     caught, by draw
+  took 245 s
+
+winner: The ticket at the end of each purchase goes to that purchase rather than the next.
+  forge test: caught, by test_a_contract_that_refuses_ether_blocks_nobody_else, test_the_winner_can_always_withdraw
+  hevm:       caught, by check_theWordsTicketHolderWinsThePot
+  Echidna:    missed
+  Medusa:     caught, by answer
+  took 228 s
+
+refund: A refund leaves what was paid owed, so it can be taken again.
+  forge test: caught, by test_an_unanswered_draw_is_cancelled_after_the_timeout_and_refunded
+  hevm:       missed (all 5 properties hold)
+  Echidna:    caught, by refund
+  Medusa:     caught, by refund
+  took 214 s
+
+timeout: A draw can be cancelled as soon as it has been requested.
+  forge test: caught, by test_an_unanswered_draw_is_cancelled_after_the_timeout_and_refunded
+  hevm:       missed (all 5 properties hold)
+  Echidna:    caught, by cancel
+  Medusa:     caught, by cancel
+  took 178 s
+
+tail: The biased tail is one word too short, so its first word is kept.
+  forge test: caught, by test_the_mapping_has_no_modulo_bias
+  hevm:       caught, by check_aWordInTheTailIsHashedAgain; inconclusive for check_theWordsTicketHolderWinsThePot (stopped after 300 s), check_anAnswerTheRaffleDoesntWaitForIsIgnored (no counterexample replayed)
+  Echidna:    caught, by tailEdges
+  Medusa:     caught, by tailEdges
+  took 531 s
+

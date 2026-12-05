@@ -1,0 +1,76 @@
+Warning: optimizer settings and `viaIR` have been disabled for accurate coverage reports.
+If you encounter "stack too deep" errors, consider using `--ir-minimum` which enables `viaIR` with minimum optimization resolving most of the errors.
+See more: https://book.getfoundry.sh/guides/best-practices/stack-too-deep
+Compiling 29 files with Solc 0.8.34
+Solc 0.8.34 finished in 886.49ms
+Compiler run successful!
+Analysing contracts...
+Running tests...
+
+Ran 19 tests for test/FairRaffle.t.sol:FairRaffleTest
+[PASS] testFuzz_a_word_picks_a_ticket_without_bias(uint256,uint256) (runs: 5000, μ: 9070, ~: 9079)
+[PASS] testFuzz_with_no_tail_every_word_picks_its_own_residue(uint256,uint8) (runs: 5000, μ: 7937, ~: 7937)
+[PASS] test_a_bad_set_up_is_refused() (gas: 3342393)
+[PASS] test_a_contract_that_refuses_ether_blocks_nobody_else() (gas: 1688504)
+[PASS] test_a_draw_before_it_is_due_is_refused() (gas: 463408)
+[PASS] test_a_round_with_nobody_in_it_starts_again() (gas: 232038)
+[PASS] test_an_answer_during_the_request_is_ignored() (gas: 2685609)
+[PASS] test_an_answer_the_round_doesnt_wait_for_is_ignored() (gas: 663569)
+[PASS] test_an_unanswered_draw_is_cancelled_after_the_timeout_and_refunded() (gas: 1026350)
+[PASS] test_no_entry_is_taken_while_drawing() (gas: 528638)
+[PASS] test_no_tickets_is_refused_by_the_mapping() (gas: 9554)
+[PASS] test_only_the_coordinator_can_fulfil_a_request() (gas: 580396)
+[PASS] test_the_answer_fits_its_gas_with_the_most_entries() (gas: 10744286)
+[PASS] test_the_mapping_has_no_modulo_bias() (gas: 32058)
+[PASS] test_the_request_is_what_VRF_v2_5_expects() (gas: 478775)
+[PASS] test_the_rounds_purchases_can_be_read() (gas: 315470)
+[PASS] test_the_winner_can_always_withdraw() (gas: 2202758)
+[PASS] test_the_winner_is_the_holder_of_the_ticket_the_word_picks() (gas: 6675347)
+[PASS] test_wrong_payments_are_refused() (gas: 692989)
+Suite result: ok. 19 passed; 0 failed; 0 skipped; finished in 487.98ms (486.08ms CPU time)
+
+Ran 3 tests for test/Statistics.t.sol:StatisticsTest
+[PASS] test_draws_over_ten_thousand_words_are_uniform_by_chi_squared() (gas: 2419443414)
+[PASS] test_the_chi_squared_test_rejects_a_biased_mapping() (gas: 13027522)
+[PASS] test_winners_over_a_thousand_rounds_are_uniform_by_chi_squared() (gas: 802654901)
+Suite result: ok. 3 passed; 0 failed; 0 skipped; finished in 7.94s (7.94s CPU time)
+
+Ran 1 test for test/Invariants.t.sol:InvariantsTest
+[PASS]
+InvariantsTest invariants:
+[PASS] invariant_a_draw_waits_for_one_request
+[PASS] invariant_each_prize_goes_to_the_ticket_the_word_picked
+[PASS] invariant_tickets_and_prizes_always_balance
+ InvariantsTest invariants (runs: 512, calls: 76800, reverts: 0)
+
+╭----------+------------+-------+---------+----------╮
+| Contract | Selector   | Calls | Reverts | Discards |
++====================================================+
+| Handler  | answer     | 10811 | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | cancel     | 10959 | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | draw       | 11058 | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | enter      | 10983 | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | lateAnswer | 11117 | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | refund     | 11030 | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | withdraw   | 10842 | 0       | 0        |
+╰----------+------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 26.50s (26.49s CPU time)
+
+Ran 3 test suites in 26.50s (34.93s CPU time): 23 tests passed, 0 failed, 0 skipped (23 total tests)
+
+╭-------------------------+-------------------+-------------------+-----------------+-----------------╮
+| File                    | % Lines           | % Statements      | % Branches      | % Funcs         |
++=====================================================================================================+
+| src/FairRaffle.sol      | 100.00% (115/115) | 100.00% (140/140) | 100.00% (32/32) | 100.00% (13/13) |
+|-------------------------+-------------------+-------------------+-----------------+-----------------|
+| src/MockCoordinator.sol | 100.00% (14/14)   | 93.33% (14/15)    | 0.00% (0/1)     | 100.00% (3/3)   |
+|-------------------------+-------------------+-------------------+-----------------+-----------------|
+| Total                   | 100.00% (129/129) | 99.35% (154/155)  | 96.97% (32/33)  | 100.00% (16/16) |
+╰-------------------------+-------------------+-------------------+-----------------+-----------------╯

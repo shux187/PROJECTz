@@ -1,0 +1,8 @@
+$ osv-scanner scan source --recursive --include-git-root .
+Scanning dir .
+Starting filesystem walk for root: /
+Scanned .git file and found 2 packages
+End status: 62 dirs visited, 599 inodes visited, 1 Extract calls, 10.76914ms elapsed, 10.769381ms wall time
+
+No issues found
+exit status: 0

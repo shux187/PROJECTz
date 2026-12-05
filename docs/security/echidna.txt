@@ -1,0 +1,67 @@
+$ echidna test/fuzz/RaffleProperties.sol --contract RaffleProperties --config echidna.yaml
+[2026-12-05 11:24:32.42] Compiling `test/fuzz/RaffleProperties.sol`... WARNING: slither not found. Echidna uses Slither (https://github.com/crytic/slither) to perform source analysis, which makes fuzzing more effective. You should install it with 'pip3 install slither-analyzer --user'
+Done! (0.74798509s)
+Analyzing contract: test/fuzz/RaffleProperties.sol:RaffleProperties
+[2026-12-05 11:24:33.24] [Worker 0] Starting FuzzerAgent 0
+[2026-12-05 11:24:33.24] [Worker 1] Starting FuzzerAgent 1
+[2026-12-05 11:24:33.31] [Worker 0] New coverage: 5880 instr, 4 contracts, 1 seqs in corpus (tailEdges)
+[2026-12-05 11:24:33.31] [Worker 1] New coverage: 5880 instr, 4 contracts, 2 seqs in corpus (cancel)
+[2026-12-05 11:24:33.37] [Worker 1] New coverage: 9738 instr, 4 contracts, 3 seqs in corpus (cancel)
+[2026-12-05 11:24:33.47] [Worker 0] New coverage: 9985 instr, 4 contracts, 4 seqs in corpus (withdraw)
+[2026-12-05 11:24:33.53] [Worker 1] New coverage: 10069 instr, 4 contracts, 5 seqs in corpus (tailEdges)
+[2026-12-05 11:24:33.58] [Worker 0] New coverage: 11346 instr, 4 contracts, 6 seqs in corpus (refund)
+[2026-12-05 11:24:33.59] [Worker 1] New coverage: 11375 instr, 4 contracts, 7 seqs in corpus (withdraw)
+[2026-12-05 11:24:33.69] [Worker 0] New coverage: 11378 instr, 4 contracts, 8 seqs in corpus (draw)
+[2026-12-05 11:24:35.54] [Worker 0] New coverage: 11381 instr, 4 contracts, 9 seqs in corpus (refund)
+[2026-12-05 11:24:36.24] [status] tests: 0/10, fuzzing: 5300/100000, values: [], cov: 11381, corpus: 9, gas/s: 2960157572
+[2026-12-05 11:24:36.82] [Worker 1] New coverage: 11386 instr, 4 contracts, 10 seqs in corpus (cancel)
+[2026-12-05 11:24:37.95] [Worker 1] New coverage: 11390 instr, 4 contracts, 11 seqs in corpus (cancel)
+[2026-12-05 11:24:39.25] [status] tests: 0/10, fuzzing: 10650/100000, values: [], cov: 11390, corpus: 11, gas/s: 2653432425
+[2026-12-05 11:24:39.29] [Worker 1] New coverage: 11393 instr, 4 contracts, 12 seqs in corpus (answer)
+[2026-12-05 11:24:39.62] [Worker 1] New coverage: 11396 instr, 4 contracts, 13 seqs in corpus (cancel)
+[2026-12-05 11:24:41.18] [Worker 1] New coverage: 11399 instr, 4 contracts, 14 seqs in corpus (tailEdges)
+[2026-12-05 11:24:42.26] [status] tests: 0/10, fuzzing: 16400/100000, values: [], cov: 11399, corpus: 14, gas/s: 2878294268
+[2026-12-05 11:24:45.27] [status] tests: 0/10, fuzzing: 21100/100000, values: [], cov: 11399, corpus: 14, gas/s: 2400574028
+[2026-12-05 11:24:46.00] [Worker 1] New coverage: 11402 instr, 4 contracts, 15 seqs in corpus (lateAnswer)
+[2026-12-05 11:24:46.24] [Worker 1] New coverage: 11504 instr, 4 contracts, 16 seqs in corpus (withdraw)
+[2026-12-05 11:24:46.52] [Worker 0] New coverage: 11507 instr, 4 contracts, 17 seqs in corpus (cancel)
+[2026-12-05 11:24:47.40] [Worker 0] New coverage: 11512 instr, 4 contracts, 18 seqs in corpus (draw)
+[2026-12-05 11:24:48.28] [status] tests: 0/10, fuzzing: 26800/100000, values: [], cov: 11512, corpus: 18, gas/s: 2767059197
+[2026-12-05 11:24:49.46] [Worker 1] New coverage: 11515 instr, 4 contracts, 19 seqs in corpus (cancel)
+[2026-12-05 11:24:49.98] [Worker 1] New coverage: 11537 instr, 4 contracts, 20 seqs in corpus (withdraw)
+[2026-12-05 11:24:51.28] [status] tests: 0/10, fuzzing: 32600/100000, values: [], cov: 11537, corpus: 20, gas/s: 2908085643
+[2026-12-05 11:24:54.29] [status] tests: 0/10, fuzzing: 38350/100000, values: [], cov: 11537, corpus: 20, gas/s: 2921908398
+[2026-12-05 11:24:57.29] [status] tests: 0/10, fuzzing: 44050/100000, values: [], cov: 11537, corpus: 20, gas/s: 2940972973
+[2026-12-05 11:25:00.30] [status] tests: 0/10, fuzzing: 49850/100000, values: [], cov: 11537, corpus: 20, gas/s: 2745870515
+[2026-12-05 11:25:03.30] [status] tests: 0/10, fuzzing: 55700/100000, values: [], cov: 11537, corpus: 20, gas/s: 2883392794
+[2026-12-05 11:25:06.32] [status] tests: 0/10, fuzzing: 61400/100000, values: [], cov: 11537, corpus: 20, gas/s: 2714833703
+[2026-12-05 11:25:07.98] [Worker 0] New coverage: 11537 instr, 4 contracts, 21 seqs in corpus (enter)
+[2026-12-05 11:25:09.32] [status] tests: 0/10, fuzzing: 67050/100000, values: [], cov: 11537, corpus: 21, gas/s: 2718188539
+[2026-12-05 11:25:12.34] [status] tests: 0/10, fuzzing: 72750/100000, values: [], cov: 11537, corpus: 21, gas/s: 2705931440
+[2026-12-05 11:25:15.34] [status] tests: 0/10, fuzzing: 78350/100000, values: [], cov: 11537, corpus: 21, gas/s: 2752753761
+[2026-12-05 11:25:16.77] [Worker 1] New coverage: 11540 instr, 4 contracts, 22 seqs in corpus (enter)
+[2026-12-05 11:25:18.35] [status] tests: 0/10, fuzzing: 84050/100000, values: [], cov: 11540, corpus: 22, gas/s: 2655850739
+[2026-12-05 11:25:21.36] [status] tests: 0/10, fuzzing: 89900/100000, values: [], cov: 11540, corpus: 22, gas/s: 2526284136
+[2026-12-05 11:25:24.36] [status] tests: 0/10, fuzzing: 95700/100000, values: [], cov: 11540, corpus: 22, gas/s: 2676215613
+[2026-12-05 11:25:26.02] [Worker 1] Test limit reached. Stopping.
+[2026-12-05 11:25:26.75] [Worker 0] Test limit reached. Stopping.
+[2026-12-05 11:25:26.75] [status] tests: 0/10, fuzzing: 100000/100000, values: [], cov: 11540, corpus: 22, gas/s: 2831826277
+answer(uint256): passing
+cancel(uint32): passing
+tailEdges(uint256): passing
+forgedAnswer(uint256,uint256): passing
+enter(uint8,uint8): passing
+lateAnswer(uint256,uint256): passing
+withdraw(uint8): passing
+refund(uint8,uint8): passing
+draw(uint32): passing
+AssertionFailed(..): passing
+
+Unique instructions: 11540
+Unique codehashes: 4
+Corpus size: 22
+Seed: 711557280502047940
+Total calls: 100000
+
+took 54 s
+exit status: 0

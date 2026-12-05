@@ -156,7 +156,7 @@ forge test                      # unit, fuzz, invariant and statistical tests
 bash scripts/coverage.sh        # coverage, failing below 95% of the raffle's lines
 forge script script/Demo.s.sol  # the demo on a local chain
 bash scripts/properties.sh      # hevm, Echidna and Medusa, on Linux or in WSL
-bash scripts/properties.sh mutants  # the planted bugs, about 15 minutes
+bash scripts/properties.sh mutants  # the planted bugs, about 25 minutes
 bash scripts/security.sh        # Slither, Wake, forge lint, OSV-Scanner and gitleaks
 ```
 
@@ -164,7 +164,7 @@ bash scripts/security.sh        # Slither, Wake, forge lint, OSV-Scanner and git
 - **Invariants** ([test/Invariants.t.sol](test/Invariants.t.sol)): a handler buys tickets, draws, answers, answers late, cancels, withdraws and refunds at random, and keeps its own books. Tickets and prizes always balance, each prize goes to the ticket its word picked, and a draw waits for exactly one request.
 - **Statistics** ([test/Statistics.t.sol](test/Statistics.t.sol)): Pearson's chi-squared test, at a significance of 0.001, finds ten thousand words uniform over 2, 3, 4, 7, 10 and 100 tickets, with three seeds each, and a thousand whole rounds uniform over four players. It also rejects a mapping biased by one word in fifty, so it can fail.
 - **The compiled bytecode** ([test/symbolic/](test/symbolic)): hevm proves, for every input, that the holder of the ticket any word picks wins the whole pot; that only the coordinator can answer; that an answer the raffle doesn't wait for changes nothing; that no entry and no second request is taken while drawing, at any time and with any payment under 100 ether; and that a word in the biased tail is hashed again, for any number of tickets. That a word below the tail keeps its residue is left to the fuzz tests, over random numbers of tickets and every power of two: hevm couldn't finish that property, as [the security report](docs/security-report.md) explains.
-- **Fuzzing** ([test/fuzz/](test/fuzz)): Echidna and Medusa run sequences of purchases, draws, answers, late and forged answers, cancellations, withdrawals and refunds, and after each move check that it was taken or refused exactly when it should be, and that the books balance.
+- **Fuzzing** ([test/fuzz/](test/fuzz)): Echidna and Medusa run sequences of purchases, draws, answers, late and forged answers, cancellations, withdrawals and refunds, and after each move check that it was taken or refused exactly when it should be, and that the books balance. They also check the mapping at both edges of the biased tail, with words built from any number of tickets.
 - **Planted bugs** ([scripts/mutants.sh](scripts/mutants.sh)): six bugs, planted one at a time, show which checks catch each.
 - **The demo** runs in CI on a local chain, failing unless every outcome is what it says.
 

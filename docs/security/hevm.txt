@@ -1,0 +1,75 @@
+$ timeout --kill-after=30 1200 bash scripts/symbolic.sh
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+   ╭▸ src/MockCoordinator.sol:59:9
+   │
+59 │         emit RandomWordsFulfilled(requestId, success);
+   │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[return-bomb]: external call with a gas limit may copy unbounded return data
+   ╭▸ src/MockCoordinator.sol:58:22
+   │
+58 │         (success,) = r.consumer.call{gas: r.callbackGasLimit}(call);
+   │                      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+   │
+   ╰ help: https://getfoundry.sh/forge/linting/return-bomb
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/FairRaffle.sol:140:13
+    │
+140 │         if (block.timestamp >= roundEnds) revert RoundOver(block.timestamp, roundEnds);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/FairRaffle.sol:160:13
+    │
+160 │         if (block.timestamp < roundEnds) revert TooEarly(block.timestamp, roundEnds);
+    │             ━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[reentrancy-events]: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+    ╭▸ src/FairRaffle.sol:180:9
+    │
+180 │         emit DrawRequested(round, requestId);
+    │         ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/reentrancy-events
+
+warning[block-timestamp]: usage of `block.timestamp` in a comparison may be manipulated by validators
+    ╭▸ src/FairRaffle.sol:210:13
+    │
+210 │         if (block.timestamp < due) revert NotTimedOut(block.timestamp, due);
+    │             ━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/block-timestamp
+
+warning[arbitrary-send-eth]: ETH is sent to a user-controlled destination; restrict the destination or the caller
+    ╭▸ src/FairRaffle.sol:295:22
+    │
+295 │         (bool ok,) = to.call{value: amount}("");
+    │                      ━━━━━━━━━━━━━━━━━━━━━━━━━━
+    │
+    ╰ help: https://getfoundry.sh/forge/linting/arbitrary-send-eth
+
+Checking 5 function(s) in contract test/symbolic/RaffleSymbolic.sol:RaffleSymbolic
+[RUNNING] check_anAnswerTheRaffleDoesntWaitForIsIgnored(uint256,uint256,bool)
+   [PASS] check_anAnswerTheRaffleDoesntWaitForIsIgnored
+
+[RUNNING] check_onlyTheCoordinatorCanAnswer(address,uint256,uint256)
+   [PASS] check_onlyTheCoordinatorCanAnswer
+
+[RUNNING] check_aWordInTheTailIsHashedAgain(uint256,uint256)
+   [PASS] check_aWordInTheTailIsHashedAgain
+
+[RUNNING] check_noEntryAndNoSecondRequestWhileDrawing(uint256,uint256,uint256)
+   [PASS] check_noEntryAndNoSecondRequestWhileDrawing
+
+[RUNNING] check_theWordsTicketHolderWinsThePot(uint256)
+   [PASS] check_theWordsTicketHolderWinsThePot
+
+took 6 s
+exit status: 0
