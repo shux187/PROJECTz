@@ -1,4 +1,3 @@
-# Vyper, titanoboa and the rest are pinned and locked (uv.lock) when the project is built.
 [project]
 name = "streaming-payroll"
 version = "0.0.0"
@@ -8,10 +7,16 @@ license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.12"
 authors = [{ name = "shux187" }]
-dependencies = []
+dependencies = [
+    "titanoboa==0.2.8",
+    "vyper==0.4.3",
+]
 
 [tool.uv]
 package = false
+# titanoboa 0.2.8 pins mkdocs-material 9.5.41, a documentation site generator it never imports,
+# which brings advisories with it (docs/security-report.md, D-1). These take the fixed releases.
+override-dependencies = ["mkdocs-material>=9.7.7", "pymdown-extensions>=11.0.1"]
 
 [tool.ruff]
 line-length = 100
@@ -19,3 +24,24 @@ target-version = "py312"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.170.24",
+    "pip-audit>=2.10.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.6",
+]
+
+# titanoboa's plugin reports coverage of the Vyper contracts themselves, line by line, and only
+# the payroll's is counted: the mock token is a test fixture. Branch figures aren't used, as a
+# line that calls an internal function is followed by that function's lines, so the plugin never
+# sees an if's fall-through taken.
+[tool.coverage.run]
+plugins = ["boa.coverage"]
+
+[tool.coverage.report]
+include = ["contracts/StreamingPayroll.vy"]
+show_missing = true
+fail_under = 95

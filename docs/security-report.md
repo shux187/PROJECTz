@@ -1,0 +1,144 @@
+# Security analysis: StreamingPayroll
+
+The security analysis of the `StreamingPayroll` contract for its first release, `p93-v1.0.0`, made from 2026-11-29 to ⟨END_DATE⟩ with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
+
+Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contract has no dependencies: it's Vyper 0.4.3 alone, and the tests use titanoboa.
+
+## What's at risk
+
+The pay the payroll holds: what each employer has paid in, and what each worker has earned. So the threats are:
+
+- **A worker paid more than they've earned,** or more than their stream holds, which would pay them out of other streams' funds: pay rounded up, a cliff ignored, pay past the moment the funds run out, or a withdrawal counted twice.
+- **A worker's earned pay taken away,** by the employer cancelling, or anyone else.
+- **An employer losing more than their workers earned,** or not getting the rest back when they cancel.
+- **Someone else acting on a stream:** withdrawing a worker's pay, or cancelling or topping up an employer's stream.
+- **The payroll holding less than it owes,** from a token that delivers less than it's sent, answers false, or calls back into the payroll.
+- **A worker stopping the employer cancelling,** by being someone the token won't pay.
+- **An overflow,** wrapping a huge rate, sum or time into a small one.
+
+## Summary
+
+| Tool | What it does | Result |
+|---|---|---|
+| titanoboa, pytest and Hypothesis | Pay to the second, cliffs, later starts, cancelling at every stage, funds that run out, top ups one at a time and in batches, who may do what, every refusal, hostile tokens, a model of what a stream earns at any time, and a stateful model of the whole payroll | 47 tests pass, on Python 3.12 and 3.13 |
+| `scripts/mutants.py` | Plants 18 bugs in copies of the payroll, one at a time, and runs the tests against each | All 18 found |
+| hevm 0.58.0, with Bitwuzla 0.9.1 | Proves properties of the compiled bytecode, for every opening time, delay, cliff and later time, for four streams from the least rate and funds to the most | Three of six proved. It can't settle the other three, findings H-2 and H-3, which the fuzzers and the Python tests check instead |
+| Echidna 2.4.0 | Runs a stateful model of two employers paying two workers against the compiled bytecode, checking every stream after each call. A canary shows the run reaches every state it must | ⟨ECHIDNA_RESULT⟩ |
+| Medusa 1.5.1 | Runs the same model again, with its own strategies | ⟨MEDUSA_RESULT⟩ |
+| anvil and cast 1.8.6 | Measures the gas each transaction uses, from its receipt | The figures in [gas.txt](gas.txt), which CI checks |
+| The Vyper 0.4.3 compiler | Its own type and range checks, on both contracts | No warnings |
+| `scripts/calls.py` | Counts the call and create instructions in the payroll's runtime bytecode | Four: two `STATICCALL` and two `CALL`, all to the token, and no other |
+| pip-audit 2.10.1 | Known vulnerabilities in every locked dependency, the Vyper compiler and titanoboa included | None in this project, after the fix and the two accepted below |
+| OSV-Scanner 2.7.1 | The same, from OSV's database, which has GitHub's advisories as well as PyPI's | None in this project, after the same two accepted below |
+| gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch up to the one the outputs come from | ⟨GITLEAKS_RESULT⟩ |
+| Slither 0.11.6 | Static analysis | **Not run.** Its Vyper support can't read Vyper 0.4.3, as finding S-1 explains |
+
+Line coverage of the payroll, with every test, is 100%, all 88 of its lines, in [coverage.txt](security/coverage.txt). CI fails below 95%.
+
+The tools' outputs are in [docs/security/](security/). They come from CI run ⟨RUN⟩ on commit ⟨COMMIT⟩, which passed every job, except [mutants.txt](security/mutants.txt), which takes about ten minutes and was run on Windows from the same commit, as were the example's run with the fork, in [demo.txt](demo.txt), and [scripts/on_base.py](../scripts/on_base.py)'s, in the README.
+
+## Findings and what was done
+
+| ID | Source | Finding | What was done |
+|---|---|---|---|
+| G-1 | titanoboa | The gas titanoboa reports for a call isn't what a transaction would use. Its environment keeps the storage and accounts a call touched warm for the next, so a batch top up appeared to cost 14,436 gas, and a second withdrawal 7,387 | **Fixed.** The gas figures come from transactions' receipts on a local anvil chain, measured by `scripts/gas.sh`, and CI fails if they change without [gas.txt](gas.txt) |
+| H-1 | hevm | With a stream's rate or funds unknown, hevm couldn't settle the payroll's arithmetic, which has the solver multiply and divide unknowns. Its solver answered "unknown" after 300 seconds a query, a run of the properties went on for over five hours without a result, and an unknown rate led it to a jump it couldn't follow | **Changed.** Each property takes one of four streams, from the least rate and funds there can be to the most, and leaves the times, delay and cliff unknown. The Hypothesis tests, Echidna and Medusa try rates and funds of every size |
+| H-2 | hevm | Even so, hevm can't settle two properties: that a stream earns what `expected()` says at any time, where the solver answers "unknown" comparing two ways of working it out, and that every unit goes to the worker or back to the employer over a withdrawal, a cancel and another withdrawal, which it didn't settle in ten minutes. [hevm-unproven.txt](security/hevm-unproven.txt) records the runs | **Left to the fuzzers.** Both are kept as `unproven_` properties, for a later hevm to try, and CI doesn't run them. Echidna and Medusa check both after every call of the stateful model, and the Hypothesis tests compare what a stream earns with a model in whole numbers |
+| H-3 | hevm | With the caller unknown, hevm meets a jump in the payroll's bytecode it can't follow, "Unexpected symbolic arguments to opcode: JUMP", so it can't explore `unproven_noOneElseCanActOnAStream` | **Left to the fuzzers and the tests.** Echidna and Medusa have someone other than the employer or worker try to act on a stream throughout the stateful run, and the Python tests check who may do what |
+| S-1 | Slither | Slither 0.11.6 crashes on Vyper 0.4.3. Its compile step, crytic-compile 0.4.2, reads the compiler's source map as text, and Vyper 0.4 gives an object | **Not run.** The compiler's own checks run instead, and hevm, Echidna and Medusa check the compiled bytecode itself |
+| D-1 | pip-audit | Three advisories in documentation tools: one in mkdocs-material 9.5.41, a cross-site scripting bug in a docs site's search, and two in pymdown-extensions 10.21.3, a file disclosure and a slow regular expression in rendering Markdown. titanoboa 0.2.8 pins mkdocs-material, which it never imports, and that pins pymdown-extensions | **Fixed.** `pyproject.toml` overrides both to their fixed releases, mkdocs-material 9.8.2 and pymdown-extensions 13.1.2, and every test passes with them |
+| D-2 | pip-audit, OSV-Scanner | Two advisories against the Vyper compiler with no fixed version: PYSEC-2023-142, a re-entrancy lock bug, and PYSEC-2025-33, the success of calls to the ecrecover and identity precompiles going unchecked, which OSV-Scanner names by its other ID, GHSA-vgf2-gvx8-xwc3 | **Accepted, as not applying.** The first is in named locks in Vyper 0.2.15 to 0.3.0 only, and 0.4.3's `@nonreentrant` is one lock for the whole contract. For the second, the payroll's runtime bytecode has exactly four call instructions, as [calls.txt](security/calls.txt) records: two `STATICCALL`s, which read its own balance of the token before and after a deposit, and two `CALL`s, the token's `transferFrom` and `transfer`. It copies memory with `MCOPY` instead of the identity precompile, and never recovers a signature. pip-audit and OSV-Scanner ignore both by ID, with the reason, in `scripts/security.sh` and `osv-scanner.toml` |
+| C-1 | Coverage | titanoboa's coverage plugin matches its own file with a forward slash, so on Windows it measures nothing | **Worked around.** It's measured on Linux, in CI, where it works. Only line coverage is reported: the plugin's branch figures can't be relied on, as it never sees an `if` fall through to a line it has already counted |
+
+Every finding was fixed or explained, and the tests were run again afterwards. All pass.
+
+## The independent review
+
+⟨REVIEW⟩
+
+## How the payroll keeps its promises
+
+- **What's earned is worked out, not added up.** `_earned()` compares the seconds since the start with how long the funds last, rounded up, before it multiplies: past that, the stream has earned all its funds, and before it, the product of the rate and the seconds is less than the funds times 10^18, so it can't overflow. Rounding happens once, on the total, so it never builds up, and always down, so a stream never pays more than its rate says.
+- **The bounds keep every sum in range.** A stream holds at most 2^128 − 1 units, so its funds times 10^18 fit in 256 bits, and a start or cliff is at most 2^64 − 1 seconds, so adding them can't overflow. A batch of 100 such amounts can't overflow either. Vyper checks every operation anyway, and reverts rather than wrapping.
+- **Cancelling pays nobody but the employer.** The worker's earned pay stays in the payroll, recorded as the stream's funds, for them to withdraw when they like. So a worker the token won't pay can't stop the employer cancelling, and nothing the employer does takes back pay that's been earned.
+- **Only the employer and the worker.** Only a stream's employer can top it up or cancel it, and only its worker can withdraw from it, which is checked before anything else.
+- **Effects before calls, and a lock.** Every function that changes a stream records the change before it calls the token, and each holds the payroll's re-entrancy lock, kept in transient storage. A token that calls back in is refused.
+- **The token must deliver what's sent.** A deposit's amount is checked against the payroll's balance before and after, so a token that takes a fee is refused, and the payroll never holds less than it owes. A token that answers false is refused, and one that answers nothing is taken as having succeeded, as it would have reverted otherwise.
+- **No owner.** Nothing can be paused, changed or taken by anyone but an employer and their workers, and only as the streams allow.
+
+## The compiled bytecode
+
+`harness/PayrollHarness.sol` deploys the payroll's bytecode, as the pinned Vyper compiles it, with a plain ERC-20 token. Its reference model, `expected()`, works out what a stream has earned from the specification, its own way: nothing before the cliff, then the rate times the seconds since the start, over 10^18 and rounded down, up to the funds.
+
+`harness/PayrollProofs.sol` holds six properties of it. hevm proves three, for every opening time, delay, cliff and later time, for each of four streams: the least rate there is, 10^-18 of a unit a second, with the least funds; 3,000 units of a 6-decimal token a month; a unit a second with the most a stream can hold; and the most rate there is. Each also shows that opening such a stream is never refused.
+
+- A withdrawal pays the worker exactly what `withdrawable()` said, and leaves nothing more to withdraw.
+- Cancelling goes through, returns to the employer exactly what the worker hasn't earned, as `earned()` said, and keeps the rest in the stream for the worker.
+- A batch that names one stream twice and another once adds exactly each amount to its stream, for any amounts, and takes exactly their total from the employer, or, if either stream would hold too much, is refused whole.
+
+hevm can't settle the other three, findings H-2 and H-3: that a stream earns what `expected()` says, that every unit goes to the worker or back to the employer, and that no one else can act on a stream. They're kept as `unproven_` properties, and the fuzzers and the Python tests check each. The proofs' output is in [hevm.txt](security/hevm.txt), and the runs of all six in [hevm-unproven.txt](security/hevm-unproven.txt).
+
+`scripts/harness.py` writes the bytecode into `harness/PayrollCode.sol`, and CI fails if it doesn't match the contract.
+
+## Fuzzing
+
+`harness/PayrollFuzz.sol` is a stateful model of the payroll: two employers pay two workers in up to eight streams, while the fuzzer moves the clock on, up to 30 days at a time. Each call opens a stream, tops one up, tops up a batch of one to four of an employer's streams, which may name one more than once, withdraws, cancels, or has someone other than the employer or the worker try to act on a stream. It asserts that the payroll did exactly what the model says, to the unit: who was paid what, and what was refused. Then it checks every stream: that what it has earned is what `expected()` gives, never goes down, and lies between what's been withdrawn and what's been funded; that its terms are stored as they were opened; that it runs out at the first second its funds are all earned; and that the payroll holds exactly what it owes, which is all that's been paid in less all that's been paid out.
+
+The fuzzer's rates are of four kinds: up to a million units a second, under one, any at all, and one that pays the funds out over up to a year. Its funds are up to 10^24 units, or, one time in eight, close to the most a stream can hold, so that top ups are refused for being too much.
+
+| Tool | Calls | Result |
+|---|---|---|
+| Echidna 2.4.0 | ⟨E_CALLS⟩, in sequences of up to 30 calls | ⟨E_RESULT⟩ |
+| Medusa 1.5.1 | ⟨M_CALLS⟩, with 4 workers and its own corpus | ⟨M_RESULT⟩ |
+| Echidna 2.4.0, on the canary, `PayrollReach` | ⟨R_CALLS⟩ | ⟨R_RESULT⟩ |
+| Hypothesis | In the Python tests: 300 examples of what a stream earns, and 60 runs of up to 40 steps of the stateful model | No property broken |
+
+The canary asserts, for each of eleven states, that the run never reached it: a stream that starts later, a worker paid, pay held back by a cliff, a stream run dry, a top up of a dry stream, a batch of three or more, a stream cancelled partway, a top up or cancel refused because the stream is cancelled, a top up refused for being too much, a batch refused, and someone other than the employer or worker refused. Each assertion must break, or the run would prove little about that state. The outputs are in [echidna.txt](security/echidna.txt), [medusa.txt](security/medusa.txt) and [reach.txt](security/reach.txt).
+
+## Planted bugs
+
+Tests that pass prove little unless they'd fail on a bug, so `scripts/mutants.py` plants 18, one at a time, in copies of the payroll, and runs the tests against each. Every one was found, as [mutants.txt](security/mutants.txt) records, with the first test to fail:
+
+| Bug planted | Found by |
+|---|---|
+| Pays from the start, through the cliff | `test_nothing_is_earned_before_the_cliff` |
+| Rounds what's earned up | `test_a_worker_earns_exactly_the_seconds_elapsed` |
+| Rounds how long the funds last down | `test_funds_last_until_runs_out_and_no_longer` |
+| Works out what's earned past the funds running out | `test_funds_last_until_runs_out_and_no_longer` |
+| Returns to the employer, on cancelling, what the worker has earned | `test_a_worker_the_token_blocks_can_t_stop_the_employer_cancelling` |
+| Lets a stream be cancelled again | `test_a_stream_can_t_be_cancelled_twice` |
+| Lets anyone withdraw a worker's pay | `test_only_the_worker_can_withdraw` |
+| Lets anyone cancel a stream | `test_only_the_employer_can_cancel` |
+| Lets anyone top up a stream | `test_a_batch_with_someone_else_s_stream_changes_nothing` |
+| Lets a cancelled stream be topped up | `test_a_cancelled_stream_can_t_be_topped_up` |
+| Refuses a top up to exactly the most a stream can hold | `test_a_top_up_must_add_something_and_not_too_much` |
+| Lets a stream start in the past | `test_opening_refuses`, with a start in the past |
+| Takes only a batch's first amount | `test_a_whole_payroll_is_topped_up_with_one_transfer` |
+| Records only the latest withdrawal | `test_rounding_never_builds_up` |
+| Accepts a token that delivers less than it's sent | `test_a_token_that_takes_a_fee_is_refused` |
+| Ignores a token's refusal to pay out | `test_a_token_that_returns_false_is_refused` |
+| Drops the lock on `withdraw` | `test_a_token_that_calls_back_in_is_kept_out` |
+| Says a cancelled stream runs out when its funds would have | `test_cancelling_before_the_start_returns_everything` |
+
+The copies are made in a temporary directory, and nothing of them is kept in the repository.
+
+## What isn't covered
+
+- **Slither isn't run,** as finding S-1 explains.
+- **Three of hevm's six properties aren't proved,** as findings H-2 and H-3 explain. The fuzzers and the Python tests check them, which shows they held in every case tried, not in every case.
+- **CodeQL is skipped** while the repository is private.
+- **The token is trusted.** The tests use a plain token and five hostile ones, and the fork uses Circle's test USDC, but a token that can freeze accounts or be paused, as USDC can, can stop a worker being paid, and that's outside what the payroll can check.
+- **No deployment.** The payroll runs on Base Sepolia's state only on a fork, in the example, and on Base's nodes only by `eth_call`. It hasn't been deployed to a network.
+
+## Running the analysis
+
+```bash
+uv run pytest --cov=                     # the tests, with coverage of the payroll
+uv run python scripts/mutants.py         # the tests against the 18 planted bugs
+uv run python scripts/harness.py --check # the harness has the current bytecode
+bash scripts/gas.sh --check              # the gas figures, with anvil and cast
+bash scripts/properties.sh               # hevm, Echidna, Medusa and the canary, on Linux or in WSL
+bash scripts/security.sh                 # the compiler's checks, the payroll's calls, pip-audit, OSV-Scanner and gitleaks
+```
+
+Each writes its output to [docs/security/](security/), without this machine's paths. CI runs all of it but the planted bugs on every change.

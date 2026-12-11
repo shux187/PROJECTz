@@ -1,0 +1,12 @@
+# Echidna's settings for the canary in harness/PayrollReach.sol, run by scripts/properties.sh reach.
+# Each of its eleven assertions must break, which shows the stateful run reaches every state they
+# name. A broken assertion needn't be shrunk, as only whether it breaks matters.
+testMode: assertion
+testLimit: 50000
+seqLen: 30
+shrinkLimit: 0
+maxTimeDelay: 2592000
+maxBlockDelay: 216000
+cryticArgs:
+  - "--solc-args"
+  - "--evm-version prague --optimize"

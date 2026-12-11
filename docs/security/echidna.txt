@@ -1,0 +1,128 @@
+$ echidna harness/PayrollFuzz.sol --contract PayrollFuzz --config echidna.yaml
+[2026-12-05 19:55:07.15] Compiling `harness/PayrollFuzz.sol`... Done! (4.589065361s)
+Analyzing contract: harness/PayrollFuzz.sol:PayrollFuzz
+[2026-12-05 19:55:11.96] Running slither on `harness/PayrollFuzz.sol`... Done! (6.554276518s)
+[2026-12-05 19:55:18.57] [Worker 1] Starting FuzzerAgent 1
+[2026-12-05 19:55:18.57] [Worker 3] Starting FuzzerAgent 3
+[2026-12-05 19:55:18.57] [Worker 0] Starting FuzzerAgent 0
+[2026-12-05 19:55:18.57] [Worker 2] Starting FuzzerAgent 2
+[2026-12-05 19:55:19.23] [Worker 1] New coverage: 10028 instr, 5 contracts, 1 seqs in corpus (fuzz_open)
+[2026-12-05 19:55:19.26] [Worker 3] New coverage: 10028 instr, 5 contracts, 2 seqs in corpus (fuzz_open)
+[2026-12-05 19:55:19.29] [Worker 0] New coverage: 10038 instr, 5 contracts, 3 seqs in corpus (fuzz_cancel)
+[2026-12-05 19:55:19.55] [Worker 2] New coverage: 10038 instr, 5 contracts, 4 seqs in corpus (fuzz_topUpMany)
+[2026-12-05 19:55:19.55] [Worker 1] New coverage: 10038 instr, 5 contracts, 5 seqs in corpus (fuzz_open)
+[2026-12-05 19:55:21.38] [Worker 2] New coverage: 10048 instr, 5 contracts, 6 seqs in corpus (fuzz_cancel)
+[2026-12-05 19:55:21.57] [status] tests: 0/7, fuzzing: 840/100000, values: [], cov: 10055, corpus: 6, gas/s: 98449225
+[2026-12-05 19:55:21.67] [Worker 1] New coverage: 10055 instr, 5 contracts, 7 seqs in corpus (fuzz_theWrongPerson)
+[2026-12-05 19:55:23.32] [Worker 1] New coverage: 10060 instr, 5 contracts, 8 seqs in corpus (fuzz_open)
+[2026-12-05 19:55:24.58] [status] tests: 0/7, fuzzing: 1650/100000, values: [], cov: 10060, corpus: 8, gas/s: 93680328
+[2026-12-05 19:55:27.58] [status] tests: 0/7, fuzzing: 2430/100000, values: [], cov: 10060, corpus: 8, gas/s: 93153267
+[2026-12-05 19:55:27.85] [Worker 3] New coverage: 10063 instr, 5 contracts, 9 seqs in corpus (fuzz_open)
+[2026-12-05 19:55:30.58] [status] tests: 0/7, fuzzing: 3420/100000, values: [], cov: 10063, corpus: 9, gas/s: 129518849
+[2026-12-05 19:55:33.58] [status] tests: 0/7, fuzzing: 4560/100000, values: [], cov: 10063, corpus: 9, gas/s: 132520803
+[2026-12-05 19:55:36.59] [status] tests: 0/7, fuzzing: 5970/100000, values: [], cov: 10063, corpus: 9, gas/s: 166551026
+[2026-12-05 19:55:39.59] [status] tests: 0/7, fuzzing: 7230/100000, values: [], cov: 10063, corpus: 9, gas/s: 138996678
+[2026-12-05 19:55:42.59] [status] tests: 0/7, fuzzing: 8340/100000, values: [], cov: 10063, corpus: 9, gas/s: 143128735
+[2026-12-05 19:55:45.59] [status] tests: 0/7, fuzzing: 9660/100000, values: [], cov: 10063, corpus: 9, gas/s: 162061038
+[2026-12-05 19:55:48.60] [status] tests: 0/7, fuzzing: 10860/100000, values: [], cov: 10063, corpus: 9, gas/s: 155670003
+[2026-12-05 19:55:51.61] [status] tests: 0/7, fuzzing: 12090/100000, values: [], cov: 10063, corpus: 9, gas/s: 152147957
+[2026-12-05 19:55:54.61] [status] tests: 0/7, fuzzing: 13290/100000, values: [], cov: 10063, corpus: 9, gas/s: 136844583
+[2026-12-05 19:55:57.61] [status] tests: 0/7, fuzzing: 14460/100000, values: [], cov: 10063, corpus: 9, gas/s: 148227186
+[2026-12-05 19:56:00.62] [status] tests: 0/7, fuzzing: 15600/100000, values: [], cov: 10063, corpus: 9, gas/s: 140948040
+[2026-12-05 19:56:03.62] [status] tests: 0/7, fuzzing: 16620/100000, values: [], cov: 10063, corpus: 9, gas/s: 128995671
+[2026-12-05 19:56:06.62] [status] tests: 0/7, fuzzing: 17430/100000, values: [], cov: 10063, corpus: 9, gas/s: 110819089
+[2026-12-05 19:56:09.63] [status] tests: 0/7, fuzzing: 18330/100000, values: [], cov: 10063, corpus: 9, gas/s: 109521958
+[2026-12-05 19:56:12.63] [status] tests: 0/7, fuzzing: 18930/100000, values: [], cov: 10063, corpus: 9, gas/s: 69871053
+[2026-12-05 19:56:15.64] [status] tests: 0/7, fuzzing: 19530/100000, values: [], cov: 10063, corpus: 9, gas/s: 68480040
+[2026-12-05 19:56:18.64] [status] tests: 0/7, fuzzing: 20340/100000, values: [], cov: 10063, corpus: 9, gas/s: 91645538
+[2026-12-05 19:56:21.65] [status] tests: 0/7, fuzzing: 20910/100000, values: [], cov: 10063, corpus: 9, gas/s: 70077609
+[2026-12-05 19:56:24.68] [status] tests: 0/7, fuzzing: 21360/100000, values: [], cov: 10063, corpus: 9, gas/s: 58541945
+[2026-12-05 19:56:27.68] [status] tests: 0/7, fuzzing: 21840/100000, values: [], cov: 10063, corpus: 9, gas/s: 63655603
+[2026-12-05 19:56:30.69] [status] tests: 0/7, fuzzing: 22380/100000, values: [], cov: 10063, corpus: 9, gas/s: 75792773
+[2026-12-05 19:56:33.69] [status] tests: 0/7, fuzzing: 23130/100000, values: [], cov: 10063, corpus: 9, gas/s: 91297820
+[2026-12-05 19:56:36.70] [status] tests: 0/7, fuzzing: 24210/100000, values: [], cov: 10063, corpus: 9, gas/s: 127241920
+[2026-12-05 19:56:39.71] [status] tests: 0/7, fuzzing: 25260/100000, values: [], cov: 10063, corpus: 9, gas/s: 135661357
+[2026-12-05 19:56:42.71] [status] tests: 0/7, fuzzing: 26040/100000, values: [], cov: 10063, corpus: 9, gas/s: 96679797
+[2026-12-05 19:56:45.72] [status] tests: 0/7, fuzzing: 27300/100000, values: [], cov: 10063, corpus: 9, gas/s: 149669664
+[2026-12-05 19:56:48.72] [status] tests: 0/7, fuzzing: 28800/100000, values: [], cov: 10063, corpus: 9, gas/s: 176971366
+[2026-12-05 19:56:51.73] [status] tests: 0/7, fuzzing: 30150/100000, values: [], cov: 10063, corpus: 9, gas/s: 156393904
+[2026-12-05 19:56:54.73] [status] tests: 0/7, fuzzing: 31200/100000, values: [], cov: 10063, corpus: 9, gas/s: 139208967
+[2026-12-05 19:56:57.73] [status] tests: 0/7, fuzzing: 32340/100000, values: [], cov: 10063, corpus: 9, gas/s: 141102407
+[2026-12-05 19:57:00.73] [status] tests: 0/7, fuzzing: 33630/100000, values: [], cov: 10063, corpus: 9, gas/s: 157143856
+[2026-12-05 19:57:03.74] [status] tests: 0/7, fuzzing: 34320/100000, values: [], cov: 10063, corpus: 9, gas/s: 84585336
+[2026-12-05 19:57:06.75] [status] tests: 0/7, fuzzing: 35370/100000, values: [], cov: 10063, corpus: 9, gas/s: 130854654
+[2026-12-05 19:57:09.75] [status] tests: 0/7, fuzzing: 36630/100000, values: [], cov: 10063, corpus: 9, gas/s: 157223960
+[2026-12-05 19:57:12.75] [status] tests: 0/7, fuzzing: 37590/100000, values: [], cov: 10063, corpus: 9, gas/s: 129645771
+[2026-12-05 19:57:15.75] [status] tests: 0/7, fuzzing: 38700/100000, values: [], cov: 10063, corpus: 9, gas/s: 142088218
+[2026-12-05 19:57:18.76] [status] tests: 0/7, fuzzing: 40020/100000, values: [], cov: 10063, corpus: 9, gas/s: 167088210
+[2026-12-05 19:57:21.76] [status] tests: 0/7, fuzzing: 41040/100000, values: [], cov: 10063, corpus: 9, gas/s: 117230546
+[2026-12-05 19:57:24.77] [status] tests: 0/7, fuzzing: 42000/100000, values: [], cov: 10063, corpus: 9, gas/s: 114124895
+[2026-12-05 19:57:27.77] [status] tests: 0/7, fuzzing: 43170/100000, values: [], cov: 10063, corpus: 9, gas/s: 137707848
+[2026-12-05 19:57:30.77] [status] tests: 0/7, fuzzing: 44280/100000, values: [], cov: 10063, corpus: 9, gas/s: 138573215
+[2026-12-05 19:57:33.77] [status] tests: 0/7, fuzzing: 45570/100000, values: [], cov: 10063, corpus: 9, gas/s: 156100704
+[2026-12-05 19:57:36.78] [status] tests: 0/7, fuzzing: 46860/100000, values: [], cov: 10063, corpus: 9, gas/s: 151669547
+[2026-12-05 19:57:39.78] [status] tests: 0/7, fuzzing: 48330/100000, values: [], cov: 10063, corpus: 9, gas/s: 173034106
+[2026-12-05 19:57:42.78] [status] tests: 0/7, fuzzing: 49740/100000, values: [], cov: 10063, corpus: 9, gas/s: 167314379
+[2026-12-05 19:57:45.79] [status] tests: 0/7, fuzzing: 51060/100000, values: [], cov: 10063, corpus: 9, gas/s: 172457940
+[2026-12-05 19:57:48.79] [status] tests: 0/7, fuzzing: 52380/100000, values: [], cov: 10063, corpus: 9, gas/s: 159263443
+[2026-12-05 19:57:51.79] [status] tests: 0/7, fuzzing: 53670/100000, values: [], cov: 10063, corpus: 9, gas/s: 156948520
+[2026-12-05 19:57:54.80] [status] tests: 0/7, fuzzing: 54750/100000, values: [], cov: 10063, corpus: 9, gas/s: 139704206
+[2026-12-05 19:57:57.80] [status] tests: 0/7, fuzzing: 56160/100000, values: [], cov: 10063, corpus: 9, gas/s: 165972446
+[2026-12-05 19:58:00.80] [status] tests: 0/7, fuzzing: 57450/100000, values: [], cov: 10063, corpus: 9, gas/s: 160479101
+[2026-12-05 19:58:03.80] [status] tests: 0/7, fuzzing: 58710/100000, values: [], cov: 10063, corpus: 9, gas/s: 151319826
+[2026-12-05 19:58:06.81] [status] tests: 0/7, fuzzing: 60000/100000, values: [], cov: 10063, corpus: 9, gas/s: 155300669
+[2026-12-05 19:58:09.81] [status] tests: 0/7, fuzzing: 61320/100000, values: [], cov: 10063, corpus: 9, gas/s: 166482274
+[2026-12-05 19:58:12.81] [status] tests: 0/7, fuzzing: 62760/100000, values: [], cov: 10063, corpus: 9, gas/s: 172819820
+[2026-12-05 19:58:15.81] [status] tests: 0/7, fuzzing: 64260/100000, values: [], cov: 10063, corpus: 9, gas/s: 187097024
+[2026-12-05 19:58:18.82] [status] tests: 0/7, fuzzing: 65760/100000, values: [], cov: 10063, corpus: 9, gas/s: 176588964
+[2026-12-05 19:58:21.82] [status] tests: 0/7, fuzzing: 67050/100000, values: [], cov: 10063, corpus: 9, gas/s: 150217046
+[2026-12-05 19:58:24.82] [status] tests: 0/7, fuzzing: 68580/100000, values: [], cov: 10063, corpus: 9, gas/s: 173283555
+[2026-12-05 19:58:27.82] [status] tests: 0/7, fuzzing: 69840/100000, values: [], cov: 10063, corpus: 9, gas/s: 156283930
+[2026-12-05 19:58:30.83] [status] tests: 0/7, fuzzing: 71250/100000, values: [], cov: 10063, corpus: 9, gas/s: 180102027
+[2026-12-05 19:58:33.83] [status] tests: 0/7, fuzzing: 72630/100000, values: [], cov: 10063, corpus: 9, gas/s: 170075237
+[2026-12-05 19:58:36.84] [status] tests: 0/7, fuzzing: 74100/100000, values: [], cov: 10063, corpus: 9, gas/s: 183305851
+[2026-12-05 19:58:39.84] [status] tests: 0/7, fuzzing: 75570/100000, values: [], cov: 10063, corpus: 9, gas/s: 186932741
+[2026-12-05 19:58:42.84] [status] tests: 0/7, fuzzing: 76830/100000, values: [], cov: 10063, corpus: 9, gas/s: 154062060
+[2026-12-05 19:58:45.85] [status] tests: 0/7, fuzzing: 78450/100000, values: [], cov: 10063, corpus: 9, gas/s: 185380674
+[2026-12-05 19:58:48.85] [status] tests: 0/7, fuzzing: 80100/100000, values: [], cov: 10063, corpus: 9, gas/s: 191370917
+[2026-12-05 19:58:51.85] [status] tests: 0/7, fuzzing: 81540/100000, values: [], cov: 10063, corpus: 9, gas/s: 170589631
+[2026-12-05 19:58:54.85] [status] tests: 0/7, fuzzing: 82770/100000, values: [], cov: 10063, corpus: 9, gas/s: 160189369
+[2026-12-05 19:58:57.85] [status] tests: 0/7, fuzzing: 84120/100000, values: [], cov: 10063, corpus: 9, gas/s: 156389122
+[2026-12-05 19:59:00.86] [status] tests: 0/7, fuzzing: 85500/100000, values: [], cov: 10063, corpus: 9, gas/s: 163322804
+[2026-12-05 19:59:03.86] [status] tests: 0/7, fuzzing: 86730/100000, values: [], cov: 10063, corpus: 9, gas/s: 158210922
+[2026-12-05 19:59:06.87] [status] tests: 0/7, fuzzing: 88080/100000, values: [], cov: 10063, corpus: 9, gas/s: 158170461
+[2026-12-05 19:59:09.87] [status] tests: 0/7, fuzzing: 88830/100000, values: [], cov: 10063, corpus: 9, gas/s: 98359587
+[2026-12-05 19:59:12.87] [status] tests: 0/7, fuzzing: 89580/100000, values: [], cov: 10063, corpus: 9, gas/s: 91476808
+[2026-12-05 19:59:15.90] [status] tests: 0/7, fuzzing: 90450/100000, values: [], cov: 10063, corpus: 9, gas/s: 98562330
+[2026-12-05 19:59:18.91] [status] tests: 0/7, fuzzing: 91230/100000, values: [], cov: 10063, corpus: 9, gas/s: 95845791
+[2026-12-05 19:59:21.91] [status] tests: 0/7, fuzzing: 92010/100000, values: [], cov: 10063, corpus: 9, gas/s: 100705450
+[2026-12-05 19:59:24.91] [status] tests: 0/7, fuzzing: 92790/100000, values: [], cov: 10063, corpus: 9, gas/s: 94888941
+[2026-12-05 19:59:27.91] [status] tests: 0/7, fuzzing: 93600/100000, values: [], cov: 10063, corpus: 9, gas/s: 93978179
+[2026-12-05 19:59:30.92] [status] tests: 0/7, fuzzing: 94440/100000, values: [], cov: 10063, corpus: 9, gas/s: 94056064
+[2026-12-05 19:59:33.92] [status] tests: 0/7, fuzzing: 95280/100000, values: [], cov: 10063, corpus: 9, gas/s: 108637886
+[2026-12-05 19:59:36.93] [status] tests: 0/7, fuzzing: 96480/100000, values: [], cov: 10063, corpus: 9, gas/s: 158050690
+[2026-12-05 19:59:39.93] [status] tests: 0/7, fuzzing: 97710/100000, values: [], cov: 10063, corpus: 9, gas/s: 147100394
+[2026-12-05 19:59:40.33] [Worker 0] Test limit reached. Stopping.
+[2026-12-05 19:59:42.17] [Worker 2] Test limit reached. Stopping.
+[2026-12-05 19:59:42.93] [status] tests: 0/7, fuzzing: 98880/100000, values: [], cov: 10063, corpus: 9, gas/s: 146252005
+[2026-12-05 19:59:45.13] [Worker 3] Test limit reached. Stopping.
+[2026-12-05 19:59:45.93] [status] tests: 0/7, fuzzing: 99480/100000, values: [], cov: 10063, corpus: 9, gas/s: 71219370
+[2026-12-05 19:59:48.94] [status] tests: 0/7, fuzzing: 99840/100000, values: [], cov: 10063, corpus: 9, gas/s: 49006268
+[2026-12-05 19:59:50.84] [Worker 1] Test limit reached. Stopping.
+[2026-12-05 19:59:50.84] [status] tests: 0/7, fuzzing: 100080/100000, values: [], cov: 10063, corpus: 9, gas/s: 43336843
+fuzz_open(uint8,uint8,uint256,uint256,uint32,uint32,uint8): passing
+fuzz_theWrongPerson(uint256,uint8,uint8): passing
+fuzz_withdraw(uint256): passing
+fuzz_cancel(uint256): passing
+fuzz_topUpMany(uint8,uint256,uint8,uint256): passing
+fuzz_topUp(uint256,uint256,uint8): passing
+AssertionFailed(..): passing
+
+Unique instructions: 10063
+Unique codehashes: 5
+Corpus size: 9
+Seed: 7357963919625559691
+Total calls: 100080
+
+took 284 s
+exit status: 0

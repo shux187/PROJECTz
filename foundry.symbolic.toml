@@ -1,0 +1,18 @@
+# Foundry's config, only for building the Solidity harness in harness/, which hevm runs. It isn't
+# named foundry.toml, so Slither and crytic-compile don't take the project for a Foundry one, and
+# scripts/properties.sh points Foundry at it with FOUNDRY_CONFIG. The payroll itself is Vyper, and
+# reaches the harness as its compiled initcode, in harness/PayrollCode.sol.
+[profile.default]
+src = "harness"
+test = "harness"
+out = "out"
+cache_path = "cache_forge"
+libs = []
+solc_version = "0.8.34"
+evm_version = "prague"
+optimizer = true
+optimizer_runs = 200
+# hevm reads the contracts' ASTs and storage layouts from the build output.
+ast = true
+extra_output = ["storageLayout", "metadata"]
+dynamic_test_linking = false

@@ -1,0 +1,12 @@
+# Echidna's settings for the stateful harness in harness/PayrollFuzz.sol, run by
+# scripts/properties.sh. A sequence opens streams and works on them, with up to 30 days between
+# calls, so that streams reach their cliffs and run dry within one.
+testMode: assertion
+testLimit: 100000
+seqLen: 30
+shrinkLimit: 2500
+maxTimeDelay: 2592000
+maxBlockDelay: 216000
+cryticArgs:
+  - "--solc-args"
+  - "--evm-version prague --optimize"

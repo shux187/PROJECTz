@@ -4,24 +4,24 @@ A Vyper contract that pays a test token by the second, cancellable at any time, 
 
 ## To build
 
-- [ ] Streams with a rate, a start and an optional cliff.
-- [ ] Withdrawals at any time, for exactly the seconds elapsed.
-- [ ] Cancelling that pays what's earned and returns the rest.
-- [ ] Batched top-ups for a whole payroll.
+- [x] Streams with a rate, a start and an optional cliff.
+- [x] Withdrawals at any time, for exactly the seconds elapsed.
+- [x] Cancelling that keeps what's earned for the worker and returns the rest.
+- [x] Batched top-ups for a whole payroll.
 
 ## Files
 
-- [ ] `contracts/StreamingPayroll.vy`: Streams of a token from an employer to its workers
+- [x] `contracts/StreamingPayroll.vy`: Streams of a token from an employer to its workers
 
 ## Tests
 
-- [ ] A worker earns exactly the seconds elapsed.
-- [ ] Nothing is earned before the cliff.
-- [ ] Cancelling pays what's earned and returns the rest.
-- [ ] A worker can't withdraw more than is funded.
-- [ ] A top up extends the stream.
-- [ ] Only the employer can cancel.
-- [ ] Tokens held always cover what's earned and unspent.
+- [x] A worker earns exactly the seconds elapsed.
+- [x] Nothing is earned before the cliff.
+- [x] Cancelling keeps what's earned for the worker and returns the rest.
+- [x] A worker can't withdraw more than is funded.
+- [x] A top up extends the stream.
+- [x] Only the employer can cancel.
+- [x] Tokens held always cover what's earned and unspent.
 
 ## Done when
 

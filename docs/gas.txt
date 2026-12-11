@@ -1,0 +1,14 @@
+Gas each transaction used, from its receipt, on a local anvil chain (hardfork prague), for
+contracts/StreamingPayroll.vy compiled with Vyper 0.4.3, with a plain
+ERC-20 test token of 6 decimals. Written by scripts/gas.sh.
+
+deploy the payroll                         1347875
+open a stream                               223239
+open another                                189027
+withdraw, the first time                     95702
+withdraw again, a day later                  61502
+top up a stream                              51850
+top up 1 stream in a batch                   53658
+top up 10 streams in a batch                160833
+top up 100 streams in a batch              1232463
+cancel a stream partway                     101564

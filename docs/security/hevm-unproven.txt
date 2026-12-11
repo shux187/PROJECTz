@@ -1,0 +1,17 @@
+hevm 0.58.0, with Bitwuzla 0.9.1, on each of harness/PayrollProofs.sol's six properties alone, in
+WSL on 2026-12-05, each stopped after 600 seconds:
+
+$ hevm test --root . --prefix check --match NAME --solver bitwuzla --num-solvers 2 --smt-timeout 60 --max-iterations 64
+
+They were all named check_ then. The three hevm couldn't settle are now named unproven_, and
+scripts/properties.sh runs only the three it proved, with the solver's timeout at 300 seconds.
+
+check_aStreamEarnsAsSpecified: not settled: 3x -> SMT solver says: Result unknown by SMT solver, 164 s
+check_aWithdrawalPaysExactlyWhatsWithdrawable: PASS, 91 s
+check_cancellingReturnsExactlyWhatsUnearned: PASS, 95 s
+check_everyUnitGoesToTheWorkerOrBackToTheEmployer: not settled: stopped at 600 s
+check_aBatchAddsExactlyItsAmounts: PASS, 24 s
+check_noOneElseCanActOnAStream: not settled: 1x -> SMT solver says: Result unknown by SMT solver; 26x -> Unexpected symbolic arguments to opcode: JUMP at addr: LitAddr 0x6eecb916B78765D6B277bFf328684Db91f4f6A5D at pc: 23, 105 s
+
+An earlier run of all six together, with the solver's timeout at 300 seconds, ran for 5 hours 18
+minutes without finishing, until it was stopped for using too much memory.
