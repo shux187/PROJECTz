@@ -1,0 +1,12 @@
+$ uv run python scripts/calls.py
+contracts/StreamingPayroll.vy, compiled with Vyper 0.4.3:
+STATICCALL    2
+CALL          2
+DELEGATECALL  0
+CALLCODE      0
+CREATE        0
+CREATE2       0
+SELFDESTRUCT  0
+MCOPY         24
+Four call instructions, two STATICCALL and two CALL, and no other call or create.
+exit status: 0

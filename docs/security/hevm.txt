@@ -1,0 +1,13 @@
+$ hevm test --root . --prefix check --solver bitwuzla --num-solvers 2 --smt-timeout 300 --max-iterations 64
+Checking 3 function(s) in contract harness/PayrollProofs.sol:PayrollProofs
+[RUNNING] check_aBatchAddsExactlyItsAmounts(uint128,uint128,uint128,uint128)
+   [PASS] check_aBatchAddsExactlyItsAmounts
+
+[RUNNING] check_cancellingReturnsExactlyWhatsUnearned(uint8,uint40,uint32,uint64,uint64)
+   [PASS] check_cancellingReturnsExactlyWhatsUnearned
+
+[RUNNING] check_aWithdrawalPaysExactlyWhatsWithdrawable(uint8,uint40,uint32,uint64,uint64)
+   [PASS] check_aWithdrawalPaysExactlyWhatsWithdrawable
+
+took 80 s
+exit status: 0

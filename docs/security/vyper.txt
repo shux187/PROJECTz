@@ -1,0 +1,4 @@
+$ uv run vyper -f method_identifiers contracts/StreamingPayroll.vy contracts/MockToken.vy
+{"open(address,uint256,uint256,uint256,uint256)": "0x78745e1c", "top_up(uint256,uint256)": "0xbed10b72", "top_up_many(uint256[],uint256[])": "0x8089f485", "withdraw(uint256)": "0x2e1a7d4d", "cancel(uint256)": "0x40e58ee5", "earned(uint256)": "0x4d6ed8c4", "withdrawable(uint256)": "0xf11988e0", "runs_out(uint256)": "0xc8409901", "rate_for(uint256,uint256)": "0x2a1841a9", "TOKEN()": "0x82bfefc8", "streams(uint256)": "0x64d60d91", "count()": "0x6661abd"}
+{"transfer(address,uint256)": "0xa9059cbb", "transferFrom(address,address,uint256)": "0x23b872dd", "approve(address,uint256)": "0x95ea7b3", "mint(address,uint256)": "0x40c10f19", "name()": "0x6fdde03", "symbol()": "0x95d89b41", "decimals()": "0x313ce567", "totalSupply()": "0x18160ddd", "balanceOf(address)": "0x70a08231", "allowance(address,address)": "0xdd62ed3e"}
+exit status: 0
