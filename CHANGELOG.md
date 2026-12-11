@@ -2,7 +2,7 @@
 
 All notable changes to Chainlink Provably Fair Raffle are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). Release tags are `p114-vX.Y.Z`.
 
-## [1.0.0] - 2026-12-05
+## [1.0.0] - 2026-12-11
 
 ### Added
 
