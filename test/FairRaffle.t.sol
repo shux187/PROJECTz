@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 pragma solidity 0.8.34;
 
-import {Test} from "forge-std/Test.sol";
+import {Test, Vm} from "forge-std/Test.sol";
 import {FairRaffle} from "../src/FairRaffle.sol";
 import {IRandomness} from "../src/IRandomness.sol";
 import {MockCoordinator} from "../src/MockCoordinator.sol";
@@ -23,6 +23,59 @@ contract AnswersAtOnce is IRandomness {
     function requestRandomWords(RandomWordsRequest calldata) external returns (uint256) {
         FairRaffle(msg.sender).rawFulfillRandomWords(0, new uint256[](1));
         return 7;
+    }
+}
+
+/// @notice A coordinator that refuses every request, as Chainlink's does for a raffle that isn't its
+/// subscription's consumer, with the same error.
+contract RefusesRequests is IRandomness {
+    error InvalidConsumer(uint256 subId, address consumer);
+
+    function requestRandomWords(RandomWordsRequest calldata req) external view returns (uint256) {
+        revert InvalidConsumer(req.subId, msg.sender);
+    }
+}
+
+/// @notice The answer's gas, measured as VRF gives it, in a transaction of its own. setUp fills a
+/// round with the most purchases a raffle can take and starts its draw, so when the test answers it,
+/// the raffle's storage is cold and unchanged since, as it is in VRF's transaction.
+contract TheAnswersGasTest is Test {
+    FairRaffle internal raffle;
+    MockCoordinator internal coordinator;
+    uint256 internal requestId;
+
+    function setUp() public {
+        coordinator = new MockCoordinator();
+        uint256 most = 10_000;
+        raffle = new FairRaffle(coordinator, keccak256("a gas lane"), 42, 3, 200_000, 0.01 ether, 1 days, 1 days, most);
+        assertEq(most, raffle.ENTRIES_CAP());
+        assertEq(200_000, raffle.MIN_CALLBACK_GAS());
+        address alice = makeAddr("alice");
+        address bob = makeAddr("bob");
+        vm.deal(alice, 1_000 ether);
+        vm.deal(bob, 1_000 ether);
+        for (uint256 i = 0; i < most; i++) {
+            uint256 tickets = 1 + i % 5;
+            vm.prank(i % 2 == 0 ? alice : bob);
+            raffle.enter{value: tickets * 0.01 ether}(tickets);
+        }
+        vm.warp(raffle.roundEnds());
+        requestId = raffle.draw();
+    }
+
+    function test_the_least_gas_is_enough_for_the_most_purchases() public {
+        // The largest word is in the biased tail, so it's hashed again, the longest way to a ticket.
+        uint256[] memory words = new uint256[](1);
+        words[0] = type(uint256).max;
+        vm.cool(address(raffle));
+        vm.prank(address(coordinator));
+        raffle.rawFulfillRandomWords{gas: 200_000}(requestId, words);
+        Vm.Gas memory used = vm.lastFrameGas();
+        emit log_named_uint("The answer's gas, with 10,000 purchases", used.gasTotalUsed);
+        // It was drawn, not ignored: the next round has started. It used less than three quarters
+        // of the least gas a raffle can give it.
+        assertEq(raffle.round(), 1);
+        assertLt(used.gasTotalUsed, 150_000);
     }
 }
 
@@ -118,16 +171,22 @@ contract FairRaffleTest is Test {
         assertEq(raffle.round(), 1);
         assertEq(uint256(raffle.status()), uint256(FairRaffle.Status.Open));
         assertEq(raffle.roundEnds(), vm.getBlockTimestamp() + LENGTH);
-        // Each run of tickets maps to its buyer, the first and last of each included.
+        // Each word picks its own ticket, so each run of tickets maps to its buyer, the first and
+        // last of each included: words 0, 1 and 6 are alice's tickets, 2 to 4 bob's, and 5 carol's.
+        address[7] memory holders = [alice, alice, bob, bob, bob, carol, alice];
         for (uint256 word = 0; word < 7; word++) {
             buy(alice, 2);
             buy(bob, 3);
             buy(carol, 1);
             buy(alice, 1);
             uint256 next = drawWhenDue();
-            coordinator.fulfill(next, word);
+            uint256 r = raffle.round();
+            uint256 before = raffle.prizes(holders[word]);
+            vm.expectEmit(address(raffle));
+            emit FairRaffle.Drawn(r, holders[word], word, 7 * PRICE);
+            assertTrue(coordinator.fulfill(next, word));
+            assertEq(raffle.prizes(holders[word]), before + 7 * PRICE);
         }
-        // Words 0, 1 and 6 are alice's tickets, 2 to 4 bob's, and 5 carol's.
         assertEq(raffle.prizes(alice), 3 * 7 * PRICE);
         assertEq(raffle.prizes(bob), (1 + 3) * 7 * PRICE);
         assertEq(raffle.prizes(carol), 7 * PRICE);
@@ -253,8 +312,73 @@ contract FairRaffleTest is Test {
         vm.prank(alice);
         vm.expectRevert(abi.encodeWithSelector(FairRaffle.NotCancelled.selector, 1));
         raffle.refund(1, payable(alice));
-        vm.expectRevert(FairRaffle.NotDrawing.selector);
+        // The next round has nobody in it, so there's nothing to cancel.
+        vm.expectRevert(FairRaffle.NothingToCancel.selector);
         raffle.cancel();
+    }
+
+    function test_a_round_the_coordinator_refuses_to_draw_is_cancelled_after_the_timeout() public {
+        RefusesRequests refuses = new RefusesRequests();
+        FairRaffle other = new FairRaffle(
+            refuses, KEY_HASH, SUBSCRIPTION, CONFIRMATIONS, CALLBACK_GAS, PRICE, LENGTH, TIMEOUT, MAX_ENTRIES
+        );
+        vm.prank(alice);
+        other.enter{value: 2 * PRICE}(2);
+        vm.prank(bob);
+        other.enter{value: PRICE}(1);
+        uint256 ends = other.roundEnds();
+        vm.warp(ends);
+        // The draw fails with the coordinator's own error, and the round stays open.
+        vm.expectRevert(abi.encodeWithSelector(RefusesRequests.InvalidConsumer.selector, SUBSCRIPTION, address(other)));
+        other.draw();
+        assertEq(uint256(other.status()), uint256(FairRaffle.Status.Open));
+        assertEq(other.round(), 0);
+        // A second before the timeout has passed since the round ended, cancelling is refused.
+        uint256 due = ends + TIMEOUT;
+        vm.warp(due - 1);
+        vm.expectRevert(abi.encodeWithSelector(FairRaffle.NotTimedOut.selector, due - 1, due));
+        other.cancel();
+        // At the timeout, anyone cancels it, naming no request, as none was made.
+        vm.warp(due);
+        vm.expectEmit(address(other));
+        emit FairRaffle.Cancelled(0, 0);
+        vm.expectEmit(address(other));
+        emit FairRaffle.Opened(1, due + LENGTH);
+        other.cancel();
+        assertTrue(other.cancelled(0));
+        // Each player takes back what they paid, and the raffle owes nothing.
+        uint256 aliceBefore = alice.balance;
+        vm.prank(alice);
+        other.refund(0, payable(alice));
+        assertEq(alice.balance, aliceBefore + 2 * PRICE);
+        vm.prank(bob);
+        other.refund(0, payable(bob));
+        assertEq(other.owed(), 0);
+        assertEq(address(other).balance, 0);
+    }
+
+    function test_an_undrawn_round_is_cancelled_only_with_tickets_and_after_the_timeout() public {
+        // With nobody in it, a round has nothing to cancel, however long ago it ended.
+        vm.warp(raffle.roundEnds() + TIMEOUT + 30 days);
+        vm.expectRevert(FairRaffle.NothingToCancel.selector);
+        raffle.cancel();
+        // A round with tickets that anyone could draw, but nobody does, can be cancelled once the
+        // timeout has passed since it ended, and not before.
+        assertEq(raffle.draw(), 0);
+        buy(alice, 3);
+        uint256 due = raffle.roundEnds() + TIMEOUT;
+        vm.warp(due - 1);
+        vm.expectRevert(abi.encodeWithSelector(FairRaffle.NotTimedOut.selector, due - 1, due));
+        raffle.cancel();
+        vm.warp(due);
+        raffle.cancel();
+        assertTrue(raffle.cancelled(0));
+        assertEq(raffle.round(), 1);
+        // No word was ever asked for.
+        assertEq(coordinator.lastRequestId(), 0);
+        vm.prank(alice);
+        raffle.refund(0, payable(alice));
+        assertEq(raffle.owed(), 0);
     }
 
     function test_an_answer_the_round_doesnt_wait_for_is_ignored() public {
@@ -294,15 +418,15 @@ contract FairRaffleTest is Test {
         assertEq(other.prizes(alice), 0);
     }
 
-    function test_the_answer_fits_its_gas_with_the_most_entries() public {
+    function test_a_round_takes_no_more_than_its_most_purchases() public {
         for (uint256 i = 0; i < MAX_ENTRIES; i++) {
             buy(i % 2 == 0 ? alice : bob, 1 + i % 5);
         }
         vm.prank(carol);
         vm.expectRevert(abi.encodeWithSelector(FairRaffle.TooManyEntries.selector, MAX_ENTRIES));
         raffle.enter{value: PRICE}(1);
+        // The coordinator gives the answer only the gas the raffle asked for, and it's drawn.
         uint256 id = drawWhenDue();
-        // The coordinator gives the answer only the gas the raffle asked for, and it's enough.
         assertTrue(coordinator.fulfill(id, type(uint256).max - 12345));
         assertEq(raffle.round(), 1);
     }
@@ -331,32 +455,67 @@ contract FairRaffleTest is Test {
         coordinator.fulfill(drawWhenDue(), 0);
     }
 
+    /// @notice The settings a raffle is deployed with, other than its coordinator, gas lane and
+    /// subscription.
+    struct Settings {
+        uint16 confirmations;
+        uint32 gas;
+        uint256 price;
+        uint256 length;
+        uint256 timeout;
+        uint256 entries;
+    }
+
+    function deploy(Settings memory s) internal returns (FairRaffle) {
+        return new FairRaffle(
+            coordinator, KEY_HASH, SUBSCRIPTION, s.confirmations, s.gas, s.price, s.length, s.timeout, s.entries
+        );
+    }
+
     function test_a_bad_set_up_is_refused() public {
         IRandomness noCode = IRandomness(makeAddr("not a contract"));
         vm.expectRevert(abi.encodeWithSelector(FairRaffle.BadSetUp.selector, "the coordinator isn't a contract"));
-        new FairRaffle(noCode, KEY_HASH, SUBSCRIPTION, 3, 1, 1, 1, 1, 1);
-        string[6] memory why = [
+        new FairRaffle(noCode, KEY_HASH, SUBSCRIPTION, CONFIRMATIONS, CALLBACK_GAS, PRICE, LENGTH, TIMEOUT, MAX_ENTRIES);
+        // Each setting just past its bound is refused.
+        Settings[10] memory bad;
+        string[10] memory why = [
             "VRF should wait at least 3 blocks",
-            "the answer needs some gas",
+            "VRF waits at most 200 blocks",
+            "the answer needs at least 200,000 gas",
             "a ticket must cost something",
             "a round must last some time",
-            "VRF must be given some time to answer",
-            "a round must take some entries"
+            "a round lasts at most 30 days",
+            "VRF must be given at least an hour",
+            "the timeout is at most 30 days",
+            "a round must take some entries",
+            "a round takes at most 10,000 purchases"
         ];
-        for (uint256 i = 0; i < 6; i++) {
-            vm.expectRevert(abi.encodeWithSelector(FairRaffle.BadSetUp.selector, why[i]));
-            new FairRaffle(
-                coordinator,
-                KEY_HASH,
-                SUBSCRIPTION,
-                i == 0 ? 2 : 3,
-                i == 1 ? 0 : 1,
-                i == 2 ? 0 : 1,
-                i == 3 ? 0 : 1,
-                i == 4 ? 0 : 1,
-                i == 5 ? 0 : 1
-            );
+        for (uint256 i = 0; i < 10; i++) {
+            bad[i] = Settings(CONFIRMATIONS, CALLBACK_GAS, PRICE, LENGTH, TIMEOUT, MAX_ENTRIES);
         }
+        bad[0].confirmations = 2;
+        bad[1].confirmations = 201;
+        bad[2].gas = 199_999;
+        bad[3].price = 0;
+        bad[4].length = 0;
+        bad[5].length = 30 days + 1;
+        bad[6].timeout = 1 hours - 1;
+        bad[7].timeout = 30 days + 1;
+        bad[8].entries = 0;
+        bad[9].entries = 10_001;
+        for (uint256 i = 0; i < 10; i++) {
+            vm.expectRevert(abi.encodeWithSelector(FairRaffle.BadSetUp.selector, why[i]));
+            deploy(bad[i]);
+        }
+        // Each bound itself is taken.
+        FairRaffle most = deploy(Settings(200, 200_000, 1, 30 days, 30 days, 10_000));
+        assertEq(most.REQUEST_CONFIRMATIONS(), most.MAX_CONFIRMATIONS());
+        assertEq(most.CALLBACK_GAS_LIMIT(), most.MIN_CALLBACK_GAS());
+        assertEq(most.ROUND_LENGTH(), most.MAX_PERIOD());
+        assertEq(most.FULFIL_TIMEOUT(), most.MAX_PERIOD());
+        assertEq(most.MAX_ENTRIES(), most.ENTRIES_CAP());
+        FairRaffle least = deploy(Settings(3, 200_000, 1, 1, 1 hours, 1));
+        assertEq(least.FULFIL_TIMEOUT(), least.MIN_FULFIL_TIMEOUT());
     }
 
     function test_the_mapping_has_no_modulo_bias() public view {

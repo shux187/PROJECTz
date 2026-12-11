@@ -1,19 +1,20 @@
 Slither 0.11.6's detectors on src/FairRaffle.sol, written by scripts/security.sh.
 
-arbitrary-send-eth (High, Medium confidence): FairRaffle._pay(address,uint256) (src/FairRaffle.sol#291-297) sends eth to arbitrary user
-low-level-calls (Informational, High confidence): Low level call in FairRaffle._pay(address,uint256) (src/FairRaffle.sol#291-297):
-naming-convention (Informational, High confidence): Variable FairRaffle.CALLBACK_GAS_LIMIT (src/FairRaffle.sol#68) is not in mixedCase
-naming-convention (Informational, High confidence): Variable FairRaffle.COORDINATOR (src/FairRaffle.sol#64) is not in mixedCase
-naming-convention (Informational, High confidence): Variable FairRaffle.FULFIL_TIMEOUT (src/FairRaffle.sol#71) is not in mixedCase
-naming-convention (Informational, High confidence): Variable FairRaffle.KEY_HASH (src/FairRaffle.sol#65) is not in mixedCase
-naming-convention (Informational, High confidence): Variable FairRaffle.MAX_ENTRIES (src/FairRaffle.sol#72) is not in mixedCase
-naming-convention (Informational, High confidence): Variable FairRaffle.REQUEST_CONFIRMATIONS (src/FairRaffle.sol#67) is not in mixedCase
-naming-convention (Informational, High confidence): Variable FairRaffle.ROUND_LENGTH (src/FairRaffle.sol#70) is not in mixedCase
-naming-convention (Informational, High confidence): Variable FairRaffle.SUBSCRIPTION_ID (src/FairRaffle.sol#66) is not in mixedCase
-naming-convention (Informational, High confidence): Variable FairRaffle.TICKET_PRICE (src/FairRaffle.sol#69) is not in mixedCase
-reentrancy-benign (Low, Medium confidence): Reentrancy in FairRaffle.draw() (src/FairRaffle.sol#158-181):
-reentrancy-events (Low, Medium confidence): Reentrancy in FairRaffle.draw() (src/FairRaffle.sol#158-181):
-timestamp (Low, Medium confidence): FairRaffle.cancel() (src/FairRaffle.sol#207-214) uses timestamp for comparisons
-timestamp (Low, Medium confidence): FairRaffle.draw() (src/FairRaffle.sol#158-181) uses timestamp for comparisons
-timestamp (Low, Medium confidence): FairRaffle.enter(uint256) (src/FairRaffle.sol#138-153) uses timestamp for comparisons
-uninitialized-state (High, High confidence): FairRaffle.entries (src/FairRaffle.sol#88) is never initialized. It is used in:
+arbitrary-send-eth (High, Medium confidence): FairRaffle._pay(address,uint256) (src/FairRaffle.sol#322-328) sends eth to arbitrary user
+cyclomatic-complexity (Informational, High confidence): FairRaffle.constructor(IRandomness,bytes32,uint256,uint16,uint32,uint256,uint256,uint256,uint256) (src/FairRaffle.sol#122-156) has a high cyclomatic complexity (12).
+low-level-calls (Informational, High confidence): Low level call in FairRaffle._pay(address,uint256) (src/FairRaffle.sol#322-328):
+naming-convention (Informational, High confidence): Variable FairRaffle.CALLBACK_GAS_LIMIT (src/FairRaffle.sol#83) is not in mixedCase
+naming-convention (Informational, High confidence): Variable FairRaffle.COORDINATOR (src/FairRaffle.sol#79) is not in mixedCase
+naming-convention (Informational, High confidence): Variable FairRaffle.FULFIL_TIMEOUT (src/FairRaffle.sol#86) is not in mixedCase
+naming-convention (Informational, High confidence): Variable FairRaffle.KEY_HASH (src/FairRaffle.sol#80) is not in mixedCase
+naming-convention (Informational, High confidence): Variable FairRaffle.MAX_ENTRIES (src/FairRaffle.sol#87) is not in mixedCase
+naming-convention (Informational, High confidence): Variable FairRaffle.REQUEST_CONFIRMATIONS (src/FairRaffle.sol#82) is not in mixedCase
+naming-convention (Informational, High confidence): Variable FairRaffle.ROUND_LENGTH (src/FairRaffle.sol#85) is not in mixedCase
+naming-convention (Informational, High confidence): Variable FairRaffle.SUBSCRIPTION_ID (src/FairRaffle.sol#81) is not in mixedCase
+naming-convention (Informational, High confidence): Variable FairRaffle.TICKET_PRICE (src/FairRaffle.sol#84) is not in mixedCase
+reentrancy-benign (Low, Medium confidence): Reentrancy in FairRaffle.draw() (src/FairRaffle.sol#181-204):
+reentrancy-events (Low, Medium confidence): Reentrancy in FairRaffle.draw() (src/FairRaffle.sol#181-204):
+timestamp (Low, Medium confidence): FairRaffle.cancel() (src/FairRaffle.sol#233-245) uses timestamp for comparisons
+timestamp (Low, Medium confidence): FairRaffle.draw() (src/FairRaffle.sol#181-204) uses timestamp for comparisons
+timestamp (Low, Medium confidence): FairRaffle.enter(uint256) (src/FairRaffle.sol#159-174) uses timestamp for comparisons
+uninitialized-state (High, High confidence): FairRaffle.entries (src/FairRaffle.sol#103) is never initialized. It is used in:

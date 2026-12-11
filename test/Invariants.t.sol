@@ -6,8 +6,9 @@ import {FairRaffle} from "../src/FairRaffle.sol";
 import {MockCoordinator} from "../src/MockCoordinator.sol";
 
 /// @notice Drives the raffle at random, for Foundry's invariant tests: players buy tickets, rounds
-/// end and are drawn, VRF answers or doesn't, draws are cancelled, and prizes and refunds are taken.
-/// It keeps its own account of what the raffle owes each player, to check against.
+/// end and are drawn, VRF answers or doesn't, draws and rounds nobody draws are cancelled, and prizes
+/// and refunds are taken. It keeps its own account of what the raffle owes each player, to check
+/// against.
 contract Handler is Test {
     FairRaffle internal raffle;
     MockCoordinator internal coordinator;
@@ -61,9 +62,15 @@ contract Handler is Test {
         pot = 0;
     }
 
+    /// @notice Cancels a draw VRF hasn't answered, once the timeout has passed since its request, or
+    /// a round with tickets nobody has drawn, once the timeout has passed since it ended.
     function cancel(uint256 wait) external {
-        if (raffle.status() != FairRaffle.Status.Drawing) return;
-        vm.warp(raffle.requestedAt() + raffle.FULFIL_TIMEOUT() + bound(wait, 0, 1 days));
+        bool drawing = raffle.status() == FairRaffle.Status.Drawing;
+        (uint256 tickets,) = raffle.currentRound();
+        if (!drawing && tickets == 0) return;
+        uint256 due = (drawing ? raffle.requestedAt() : raffle.roundEnds()) + raffle.FULFIL_TIMEOUT();
+        due += bound(wait, 0, 1 days);
+        if (due > block.timestamp) vm.warp(due);
         uint256 r = raffle.round();
         raffle.cancel();
         cancelledRounds.push(r);
@@ -81,14 +88,17 @@ contract Handler is Test {
         wonBy[player] = 0;
     }
 
+    /// @notice A refund of what a player paid in a cancelled round, by the handler's own reckoning.
+    /// The invariants then check the raffle paid exactly that.
     function refund(uint256 who, uint256 which) external {
         if (cancelledRounds.length == 0) return;
         address player = players[who % 3];
         uint256 r = cancelledRounds[which % cancelledRounds.length];
-        uint256 amount = raffle.paid(r, player);
+        uint256 amount = paidIn[r][player];
         if (amount == 0) return;
         vm.prank(player);
         raffle.refund(r, payable(player));
+        paidIn[r][player] = 0;
         refundableTo[player] -= amount;
     }
 

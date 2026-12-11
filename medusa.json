@@ -18,8 +18,8 @@
     "constructorArgs": {},
     "deployerAddress": "0x30000",
     "senderAddresses": ["0x10000", "0x20000", "0x30000"],
-    "blockNumberDelayMax": 14400,
-    "blockTimestampDelayMax": 172800,
+    "blockNumberDelayMax": 300,
+    "blockTimestampDelayMax": 3600,
     "transactionGasLimit": 12500000,
     "testing": {
       "stopOnFailedTest": true,
@@ -33,7 +33,7 @@
         "panicCodeConfig": {
           "failOnCompilerInsertedPanic": false,
           "failOnAssertion": true,
-          "failOnArithmeticUnderflow": false,
+          "failOnArithmeticUnderflow": true,
           "failOnDivideByZero": false,
           "failOnEnumTypeConversionOutOfBounds": false,
           "failOnIncorrectStorageAccess": false,

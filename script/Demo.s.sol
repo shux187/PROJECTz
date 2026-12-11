@@ -189,6 +189,7 @@ contract Demo is Script, StdCheats {
         uint256 id = drawOnTheFork(vrf, raffle, subId);
         refuseAnotherTag(vrf, owner, subId, confirmations);
         answerOnTheFork(vrf, raffle, id);
+        cancelWhatCantBeDrawn(vrf, subId, confirmations);
     }
 
     /// @notice What the coordinator on the fork requires, read from its own state.
@@ -301,6 +302,41 @@ contract Demo is Script, StdCheats {
                 ": ",
                 names[winner],
                 " wins 0.04 ether."
+            )
+        );
+    }
+
+    /// @notice A raffle the subscription doesn't have as a consumer: Chainlink's coordinator refuses
+    /// its draw, so the round stays open. Once the timeout has passed since it ended, anyone cancels
+    /// it, and its player takes back what they paid.
+    function cancelWhatCantBeDrawn(IVRFCoordinatorV2Plus vrf, uint256 subId, uint16 confirmations) internal {
+        FairRaffle stray = new FairRaffle(
+            IRandomness(address(vrf)), SEPOLIA_KEY_HASH, subId, confirmations, CALLBACK_GAS, PRICE, 1 days, 1 days, 50
+        );
+        address carol = player("carol");
+        buy(stray, carol, 2);
+        vm.warp(stray.roundEnds());
+        try stray.draw() returns (uint256) {
+            revert("a draw for a raffle that isn't a consumer was taken");
+        } catch (bytes memory reason) {
+            require(
+                bytes4(reason) == bytes4(keccak256("InvalidConsumer(uint256,address)")), "refused for another reason"
+            );
+        }
+        require(stray.status() == FairRaffle.Status.Open && stray.round() == 0, "the round didn't stay open");
+        vm.warp(stray.roundEnds() + 1 days - 1);
+        try stray.cancel() {
+            revert("a round was cancelled before its timeout");
+        } catch {}
+        vm.warp(stray.roundEnds() + 1 days);
+        stray.cancel();
+        require(stray.cancelled(0) && stray.round() == 1, "the round wasn't cancelled");
+        refund(stray, carol, 0, 2 * PRICE);
+        say(
+            string.concat(
+                "Another raffle, which isn't the subscription's consumer, can't draw: Chainlink's coordinator ",
+                "refuses its request with InvalidConsumer, and the round stays open. A day after it ended, ",
+                "anyone cancels it, and carol is refunded the 0.02 ether paid for 2 tickets."
             )
         );
     }

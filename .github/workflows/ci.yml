@@ -76,10 +76,12 @@ jobs:
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
         with:
           version: "0.13.6"
-      # Echidna and Medusa compile the harness through crytic-compile, with solc 0.8.34.
-      - name: Install solc and crytic-compile
+      # Echidna and Medusa compile the harness through crytic-compile, with solc 0.8.34. Echidna also
+      # reads the harness with Slither, which makes its fuzzing more effective.
+      - name: Install solc, crytic-compile and Slither
         run: |
           uv tool install crytic-compile==0.4.2
+          uv tool install slither-analyzer==0.11.6
           uv tool install solc-select==1.2.0
           solc-select install 0.8.34
           solc-select use 0.8.34

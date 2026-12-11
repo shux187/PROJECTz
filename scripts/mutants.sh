@@ -82,15 +82,25 @@ join() {
   printf '%s\n' "$result"
 }
 
-# The names of the failing tests in forge's output, on stdin.
+# The names of the failing tests in forge's output, on stdin. Each test's result starts a line with
+# [PASS] or [FAIL...]. Its name comes before its figures, "(gas: ...)" or "(runs: ...)", on the same
+# line for a unit or fuzz test, whose counterexample may hold brackets, and after the sequence of
+# calls for a contract's only invariant. Where a contract has several, each ends its own line.
 forge_verdict() {
   python3 -c '
 import re, sys
 text = sys.stdin.read()
-failed = sorted(set(re.findall(r"\[FAIL[^\]]*\] (\w+)\(", text)))
-passed = len(re.findall(r"\[PASS\]", text))
+failed, passed = set(), 0
+for block in re.split(r"(?m)^(?=\[(?:PASS|FAIL))", text):
+    name = re.search(r"(\w+)\([^()]*\) \((?:gas|runs):", block) or re.match(r"[^\n]*\] (\w+)[ \t]*(?:\n|$)", block)
+    if not name:
+        continue
+    if block.startswith("[FAIL"):
+        failed.add(name.group(1))
+    elif block.startswith("[PASS"):
+        passed += 1
 if failed:
-    print("caught, by " + ", ".join(failed))
+    print("caught, by " + ", ".join(sorted(failed)))
 elif passed:
     print(f"missed (all {passed} tests pass)")
 else:
@@ -132,8 +142,10 @@ MUTANTS=(
   'second|The draw can ask VRF again while it waits for an answer.|/function draw()/,/TooEarly/ s/if (status != Status.Open) revert NotOpen();//'
   'winner|The ticket at the end of each purchase goes to that purchase rather than the next.|s/if (list\[mid\].end > ticket)/if (list[mid].end >= ticket)/'
   'refund|A refund leaves what was paid owed, so it can be taken again.|/function refund(/,/_pay/ s/paid\[cancelledRound\]\[msg.sender\] = 0;//'
-  'timeout|A draw can be cancelled as soon as it has been requested.|s/uint256 due = requestedAt + FULFIL_TIMEOUT;/uint256 due = requestedAt;/'
-  'tail|The biased tail is one word too short, so its first word is kept.|s/uint256 remainder = (type(uint256).max % tickets + 1) % tickets;/uint256 remainder = type(uint256).max % tickets;/'
+  'timeout|A draw can be cancelled as soon as it has been requested.|s/due = requestedAt + FULFIL_TIMEOUT;/due = requestedAt;/'
+  'undrawn|A round nobody has drawn can be cancelled as soon as it ends, before anyone has had the timeout to draw it.|s/due = roundEnds + FULFIL_TIMEOUT;/due = roundEnds;/'
+  'books|A payment leaves what it paid in what the raffle owes.|s/owed -= amount;//'
+  'tail|The biased tail is taken as (2**256 - 1) % tickets words, not 2**256 % tickets, so its first word is kept.|s/uint256 remainder = (type(uint256).max % tickets + 1) % tickets;/uint256 remainder = type(uint256).max % tickets;/'
 )
 wanted=("$@")
 

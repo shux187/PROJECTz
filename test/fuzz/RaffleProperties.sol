@@ -165,16 +165,33 @@ contract RaffleProperties {
         checkTheBooks();
     }
 
-    /// @notice A cancellation: refused unless the round is drawing and VRF has had its time. Then
-    /// the round's players can take back what they paid, and the next round starts.
+    /// @notice A cancellation: refused for an open round with no tickets, and until the timeout has
+    /// passed since the draw's request, or since the round ended if nobody has drawn it. Then the
+    /// round's players can take back what they paid, and the next round starts. The harness moves
+    /// time itself, to just before the timeout to see a cancellation refused, or past it.
     function cancel(uint32 wait) external {
         bool drawing = raffle.status() == FairRaffle.Status.Drawing;
-        uint256 due = raffle.requestedAt() + raffle.FULFIL_TIMEOUT();
-        if (!drawing || (wait % 4 == 0 && block.timestamp < due)) {
+        (uint256 tickets,) = raffle.currentRound();
+        if (!drawing && tickets == 0) {
             try raffle.cancel() {
                 assert(false);
             } catch {}
             return;
+        }
+        uint256 due = (drawing ? raffle.requestedAt() : raffle.roundEnds()) + raffle.FULFIL_TIMEOUT();
+        if (wait % 4 == 0) {
+            uint256 early = due - 1 - uint256(wait) % 1 hours;
+            uint256 time = block.timestamp;
+            if (early > time) {
+                VM.warp(early);
+                time = early;
+            }
+            if (time < due) {
+                try raffle.cancel() {
+                    assert(false);
+                } catch {}
+                return;
+            }
         }
         VM.warp(later(due) + uint256(wait) % 2 days);
         uint256 round = raffle.round();
@@ -205,14 +222,16 @@ contract RaffleProperties {
         checkTheBooks();
     }
 
-    /// @notice A refund pays back what a player paid in a cancelled round, once.
+    /// @notice A refund pays back what a player paid in a cancelled round, by the harness's own
+    /// reckoning, once. The books then show the raffle paid exactly that.
     function refund(uint8 who, uint8 which) external {
         if (cancelledRounds.length == 0) return;
         Player player = players[who % 3];
         uint256 round = cancelledRounds[which % cancelledRounds.length];
-        uint256 amount = raffle.paid(round, address(player));
+        uint256 amount = paidIn[round][address(player)];
         try player.refund(round) {
             assert(amount > 0 && raffle.paid(round, address(player)) == 0);
+            paidIn[round][address(player)] = 0;
             refundable[address(player)] -= amount;
         } catch {
             assert(amount == 0);

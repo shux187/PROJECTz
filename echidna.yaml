@@ -1,11 +1,12 @@
 # Echidna's settings for the harness in test/fuzz/, run by scripts/properties.sh. Sequences of up to
-# 50 calls, with up to two days between them, so rounds end, draws time out and new rounds start.
+# 50 calls, with up to an hour between them, so most purchases land in an open round. The harness
+# moves time on itself when it draws or cancels, so rounds end, draws time out and new rounds start.
 testMode: assertion
 testLimit: 100000
 seqLen: 50
 shrinkLimit: 2500
-maxTimeDelay: 172800
-maxBlockDelay: 14400
+maxTimeDelay: 3600
+maxBlockDelay: 300
 cryticArgs:
   - "--solc-args"
   - "--evm-version prague --optimize"

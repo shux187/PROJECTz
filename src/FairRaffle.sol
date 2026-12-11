@@ -8,9 +8,10 @@ import {IRandomness} from "./IRandomness.sol";
 /// network's native token during a round. Once the round has ended, anyone can start the draw,
 /// which asks VRF for a random word, and nobody can enter until it's answered. The word picks a
 /// ticket with no modulo bias, and the whole pot is credited to the ticket's holder, who
-/// withdraws it. If VRF never answers, the round can be cancelled after a timeout, and each
-/// player takes back what they paid. Nothing is ever pushed to a player, so nobody can stop
-/// anyone else being paid, or the next round starting. There's no owner.
+/// withdraws it. A round that can't be drawn can be cancelled after a timeout, whether VRF never
+/// answers its draw or the coordinator refuses to take it, and each player takes back what they
+/// paid. Nothing is ever pushed to a player, so nobody can stop anyone else being paid, or the
+/// next round starting. There's no owner, and the settings are checked when it's deployed.
 /// @dev It follows Chainlink's VRF security advice: no input is taken once randomness has been
 /// requested, randomness is never re-requested, the answer's callback can't revert for a
 /// request it's waiting for, and only the coordinator can answer.
@@ -34,7 +35,7 @@ contract FairRaffle {
     error NoTickets();
     error WrongPayment(uint256 sent, uint256 cost);
     error TooManyEntries(uint256 max);
-    error NotDrawing();
+    error NothingToCancel();
     error NotTimedOut(uint256 time, uint256 due);
     error NotCancelled(uint256 round);
     error NothingToPay();
@@ -51,7 +52,8 @@ contract FairRaffle {
     event DrawRequested(uint256 indexed round, uint256 requestId);
     /// @notice The word picked a ticket, and its holder won the pot.
     event Drawn(uint256 indexed round, address indexed winner, uint256 ticket, uint256 prize);
-    /// @notice VRF didn't answer in time, so the round was cancelled, and its players refunded.
+    /// @notice A round was cancelled, as VRF didn't answer its draw in time, or it wasn't drawn in
+    /// time, so its players can take back what they paid. The request is 0 if it wasn't drawn.
     event Cancelled(uint256 indexed round, uint256 requestId);
     /// @notice A prize, or a refund, was paid.
     event Paid(address indexed account, address indexed to, uint256 amount);
@@ -60,6 +62,19 @@ contract FairRaffle {
     /// the hash, as Chainlink's VRFV2PlusClient defines it.
     // forge-lint: disable-next-line(unsafe-typecast)
     bytes4 public constant EXTRA_ARGS_V1_TAG = bytes4(keccak256("VRF ExtraArgsV1"));
+    /// @notice The most blocks VRF v2.5's coordinator waits before answering: it refuses more.
+    uint16 public constant MAX_CONFIRMATIONS = 200;
+    /// @notice The least gas the answer can be given. A test shows it's enough for a round of
+    /// ENTRIES_CAP purchases, with the raffle's storage cold, as it is when VRF answers.
+    uint32 public constant MIN_CALLBACK_GAS = 200_000;
+    /// @notice The most purchases a round can be set to take. The draw's binary search over them
+    /// takes as many steps as the logarithm of their number, so even this many fit its gas.
+    uint256 public constant ENTRIES_CAP = 10_000;
+    /// @notice The shortest timeout. VRF answers within minutes, so this leaves it plenty of time.
+    uint256 public constant MIN_FULFIL_TIMEOUT = 1 hours;
+    /// @notice The longest a round can take entries, and the longest timeout, so no pot is held for
+    /// long before it can be won or refunded, whatever VRF does.
+    uint256 public constant MAX_PERIOD = 30 days;
 
     IRandomness public immutable COORDINATOR;
     bytes32 public immutable KEY_HASH;
@@ -96,12 +111,14 @@ contract FairRaffle {
     /// @param coordinator Chainlink's VRF v2.5 coordinator, or a mock in tests.
     /// @param keyHash The gas lane to request randomness on.
     /// @param subscriptionId The VRF subscription that pays for requests, with this raffle as a consumer.
-    /// @param requestConfirmations How many blocks VRF waits before answering, at least 3.
-    /// @param callbackGasLimit The gas VRF gives its answer, enough for a draw of MAX_ENTRIES entries.
+    /// @param requestConfirmations How many blocks VRF waits before answering, from 3 to 200.
+    /// @param callbackGasLimit The gas VRF gives its answer, at least MIN_CALLBACK_GAS. The coordinator
+    /// refuses a request for more than its own maximum.
     /// @param ticketPrice What a ticket costs, in wei.
-    /// @param roundLength How long a round takes entries, in seconds.
-    /// @param fulfilTimeout How long after a draw is requested it may be cancelled, in seconds.
-    /// @param maxEntries The most purchases of tickets in a round, which bounds the draw's search.
+    /// @param roundLength How long a round takes entries, in seconds, up to 30 days.
+    /// @param fulfilTimeout How long after a draw is requested it can be cancelled, and how long after
+    /// a round ends it can be cancelled if nobody has drawn it, in seconds: from an hour to 30 days.
+    /// @param maxEntries The most purchases of tickets in a round, up to ENTRIES_CAP.
     constructor(
         IRandomness coordinator,
         bytes32 keyHash,
@@ -117,11 +134,15 @@ contract FairRaffle {
             revert BadSetUp("the coordinator isn't a contract");
         }
         if (requestConfirmations < 3) revert BadSetUp("VRF should wait at least 3 blocks");
-        if (callbackGasLimit == 0) revert BadSetUp("the answer needs some gas");
+        if (requestConfirmations > MAX_CONFIRMATIONS) revert BadSetUp("VRF waits at most 200 blocks");
+        if (callbackGasLimit < MIN_CALLBACK_GAS) revert BadSetUp("the answer needs at least 200,000 gas");
         if (ticketPrice == 0) revert BadSetUp("a ticket must cost something");
         if (roundLength == 0) revert BadSetUp("a round must last some time");
-        if (fulfilTimeout == 0) revert BadSetUp("VRF must be given some time to answer");
+        if (roundLength > MAX_PERIOD) revert BadSetUp("a round lasts at most 30 days");
+        if (fulfilTimeout < MIN_FULFIL_TIMEOUT) revert BadSetUp("VRF must be given at least an hour");
+        if (fulfilTimeout > MAX_PERIOD) revert BadSetUp("the timeout is at most 30 days");
         if (maxEntries == 0) revert BadSetUp("a round must take some entries");
+        if (maxEntries > ENTRIES_CAP) revert BadSetUp("a round takes at most 10,000 purchases");
         COORDINATOR = coordinator;
         KEY_HASH = keyHash;
         SUBSCRIPTION_ID = subscriptionId;
@@ -153,7 +174,9 @@ contract FairRaffle {
     }
 
     /// @notice Starts the draw once the round has ended, asking VRF for a word. Anyone can call it.
-    /// A round that ended with nobody in it just starts again.
+    /// A round that ended with nobody in it just starts again. If the coordinator refuses the
+    /// request, as it does for a raffle that isn't its subscription's consumer, the draw reverts, and
+    /// the round stays open until it's drawn or cancelled.
     /// @return requestId The request VRF will answer, or 0 if the round started again.
     function draw() external returns (uint256 requestId) {
         if (status != Status.Open) revert NotOpen();
@@ -201,12 +224,20 @@ contract FairRaffle {
         _nextRound();
     }
 
-    /// @notice Cancels a draw VRF hasn't answered within the timeout, so the round's players can
-    /// take back what they paid. Anyone can call it. Randomness is never asked for again: a second
-    /// request would let whoever could delay the first choose between two outcomes.
+    /// @notice Cancels a round that hasn't been drawn in time, so its players can take back what
+    /// they paid. Anyone can call it. A drawing round can be cancelled once VRF has had the timeout
+    /// to answer, and an open round with tickets once the timeout has passed since it ended, as when
+    /// the coordinator refuses its draw. That round's word was never asked for, so nobody knows who
+    /// would have won. Randomness is never asked for again: a second request would let whoever could
+    /// delay the first choose between two outcomes.
     function cancel() external {
-        if (status != Status.Drawing) revert NotDrawing();
-        uint256 due = requestedAt + FULFIL_TIMEOUT;
+        uint256 due;
+        if (status == Status.Drawing) {
+            due = requestedAt + FULFIL_TIMEOUT;
+        } else {
+            if (entries[round].length == 0) revert NothingToCancel();
+            due = roundEnds + FULFIL_TIMEOUT;
+        }
         if (block.timestamp < due) revert NotTimedOut(block.timestamp, due);
         cancelled[round] = true;
         emit Cancelled(round, pendingRequest);
