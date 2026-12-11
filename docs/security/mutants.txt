@@ -8,40 +8,54 @@ forged: Anyone, not only the coordinator, can answer a request.
   hevm:       caught, by check_onlyTheCoordinatorCanAnswer
   Echidna:    caught, by forgedAnswer
   Medusa:     caught, by forgedAnswer
-  took 167 s
+  took 146 s
 
 second: The draw can ask VRF again while it waits for an answer.
   forge test: caught, by test_no_entry_is_taken_while_drawing
   hevm:       caught, by check_noEntryAndNoSecondRequestWhileDrawing
   Echidna:    caught, by draw
   Medusa:     caught, by draw
-  took 245 s
+  took 159 s
 
 winner: The ticket at the end of each purchase goes to that purchase rather than the next.
-  forge test: caught, by test_a_contract_that_refuses_ether_blocks_nobody_else, test_the_winner_can_always_withdraw
+  forge test: caught, by invariant_each_prize_goes_to_the_ticket_the_word_picked, test_a_contract_that_refuses_ether_blocks_nobody_else, test_the_winner_can_always_withdraw, test_the_winner_is_the_holder_of_the_ticket_the_word_picks
   hevm:       caught, by check_theWordsTicketHolderWinsThePot
-  Echidna:    missed
+  Echidna:    caught, by answer
   Medusa:     caught, by answer
-  took 228 s
+  took 157 s
 
 refund: A refund leaves what was paid owed, so it can be taken again.
   forge test: caught, by test_an_unanswered_draw_is_cancelled_after_the_timeout_and_refunded
   hevm:       missed (all 5 properties hold)
   Echidna:    caught, by refund
   Medusa:     caught, by refund
-  took 214 s
+  took 124 s
 
 timeout: A draw can be cancelled as soon as it has been requested.
   forge test: caught, by test_an_unanswered_draw_is_cancelled_after_the_timeout_and_refunded
   hevm:       missed (all 5 properties hold)
   Echidna:    caught, by cancel
   Medusa:     caught, by cancel
-  took 178 s
+  took 125 s
 
-tail: The biased tail is one word too short, so its first word is kept.
-  forge test: caught, by test_the_mapping_has_no_modulo_bias
+undrawn: A round nobody has drawn can be cancelled as soon as it ends, before anyone has had the timeout to draw it.
+  forge test: caught, by test_a_round_the_coordinator_refuses_to_draw_is_cancelled_after_the_timeout, test_an_undrawn_round_is_cancelled_only_with_tickets_and_after_the_timeout
+  hevm:       missed (all 5 properties hold)
+  Echidna:    caught, by cancel
+  Medusa:     caught, by cancel
+  took 112 s
+
+books: A payment leaves what it paid in what the raffle owes.
+  forge test: caught, by invariant_tickets_and_prizes_always_balance, test_a_contract_that_refuses_ether_blocks_nobody_else, test_a_round_the_coordinator_refuses_to_draw_is_cancelled_after_the_timeout, test_an_unanswered_draw_is_cancelled_after_the_timeout_and_refunded, test_an_undrawn_round_is_cancelled_only_with_tickets_and_after_the_timeout, test_the_winner_can_always_withdraw
+  hevm:       missed (all 5 properties hold)
+  Echidna:    caught, by refund, withdraw
+  Medusa:     caught, by refund, withdraw
+  took 136 s
+
+tail: The biased tail is taken as (2**256 - 1) % tickets words, not 2**256 % tickets, so its first word is kept.
+  forge test: caught, by testFuzz_a_word_picks_a_ticket_without_bias, testFuzz_with_no_tail_every_word_picks_its_own_residue, test_the_mapping_has_no_modulo_bias
   hevm:       caught, by check_aWordInTheTailIsHashedAgain; inconclusive for check_theWordsTicketHolderWinsThePot (stopped after 300 s), check_anAnswerTheRaffleDoesntWaitForIsIgnored (no counterexample replayed)
   Echidna:    caught, by tailEdges
   Medusa:     caught, by tailEdges
-  took 531 s
+  took 422 s
 

@@ -1,6 +1,6 @@
 # Security analysis: FairRaffle
 
-The security analysis of the `FairRaffle` contract for its first release, `p114-v1.0.0`, made from 2026-11-29 to 2026-12-05 with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
+The security analysis of the `FairRaffle` contract for its first release, `p114-v1.0.0`, made from 2026-11-29 to 2026-12-11 with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
 Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contract has no dependencies. The tests and the demo use forge-std v1.17.0, a git submodule.
 
@@ -20,21 +20,21 @@ The pot, and the fairness of the draw. Players pay into a round trusting that ea
 
 | Tool | What it does | Result |
 |---|---|---|
-| Foundry 1.8.6: unit and fuzz tests | Each rule of a round, the request VRF v2.5 expects, the winner at both ends of every purchase, hostile winners, answers the round doesn't wait for, the gas of an answer with the most entries, and the mapping over every word and number of tickets | All 19 pass, with each fuzz test run 5,000 times in CI |
-| Foundry 1.8.6: invariant tests | A handler that buys, draws, answers, answers late, cancels, withdraws and refunds at random, and keeps its own books | All three hold, over 512 runs of 150 calls each, 76,800 calls in all, none of them reverting |
+| Foundry 1.8.6: unit and fuzz tests | Each rule of a round, the request VRF v2.5 expects, the winner at both ends of every purchase, hostile winners, answers the round doesn't wait for, rounds the coordinator refuses to draw, the settings' bounds, the gas of an answer with the most purchases and the raffle's storage cold, and the mapping over every word and number of tickets | All 22 pass, with each fuzz test run 5,000 times in CI |
+| Foundry 1.8.6: invariant tests | A handler that buys, draws, answers, answers late, cancels drawing rounds and rounds nobody has drawn, withdraws and refunds at random, and keeps its own books | All three hold, over 512 runs of 150 calls each, 76,800 calls in all, none of them reverting |
 | Foundry 1.8.6: statistical tests | Pearson's chi-squared test of ten thousand words over six numbers of tickets, with three seeds each, and of a thousand whole rounds | All three pass: 18 sets of ten thousand words and a thousand whole rounds are uniform, and the biased mapping is rejected |
-| hevm 0.58.0, with Bitwuzla 0.9.1 | Proves five properties on the compiled bytecode, for every input | All five proved, in 6 seconds. A sixth couldn't be, as finding H-1 explains |
-| Echidna 2.4.0 | Fuzzes whole lifetimes of rounds, checking after every move that it was taken or refused exactly when it should be, and that the books balance, and the mapping at the biased tail's edges | 100,000 calls, and no assertion broken |
-| Medusa 1.5.1 | Fuzzes the same harness again, with its own strategies | 301,023 calls, and no assertion broken |
+| hevm 0.58.0, with Bitwuzla 0.9.1 | Proves five properties on the compiled bytecode, for every input | All five proved, in 7 seconds. A sixth couldn't be, as finding H-1 explains |
+| Echidna 2.4.0 | Fuzzes whole lifetimes of rounds, checking after every move that it was taken or refused exactly when it should be, and that the books balance, and the mapping at the biased tail's edges | 100,000 calls, and no assertion broken, with Slither's analysis of the harness |
+| Medusa 1.5.1 | Fuzzes the same harness again, with its own strategies | 313,679 calls, and no assertion broken |
 | Slither 0.11.6 | Static analysis, with every detector, of the raffle | 18 findings, each reviewed below. None called for a change, once a 19th was fixed (S-8) |
 | Wake 4.22.2 | Static analysis, with every detector, of `src/` | One finding, in the test coordinator |
 | forge lint 1.8.6 | Foundry's own linter, with every lint, on `src/` | Seven warnings, of the same kinds as Slither's and Wake's, and four notes |
 | OSV-Scanner 2.7.1 | Known vulnerabilities in forge-std, at the commit it's pinned to | None, once it could see the commit (D-1) |
-| gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch | None, in all 14 commits up to the one the outputs come from, and in the files, after one public value was allowed (G-1) |
+| gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch | None, in all 16 commits up to the one the outputs come from, and in the files, after one public value was allowed (G-1) |
 
-Coverage of the raffle, with every test, is 100%: all 115 of its lines, 140 statements, 32 branches and 13 functions, in [coverage.txt](security/coverage.txt). CI fails below 95% of its lines.
+Coverage of the raffle, with every test, is 100%: all 122 of its lines, 150 statements, 38 branches and 13 functions, in [coverage.txt](security/coverage.txt). CI fails below 95% of its lines.
 
-The tools' outputs are in [docs/security/](security/). They come from CI run [47514289371](https://github.com/shux187/projects/actions/runs/47514289371) on commit 59a28fb, which passed every job, except [mutants.txt](security/mutants.txt). The planted bugs aren't in CI: they were run from a fresh clone of the same commit, in Ubuntu under WSL, with the versions CI pins. The demo's run on the fork, in [demo.txt](demo.txt), was made in Ubuntu from the same contract and script.
+The tools' outputs are in [docs/security/](security/). They come from CI run [48759912361](https://github.com/shux187/projects/actions/runs/48759912361) on commit 1797992, which passed every job, except [mutants.txt](security/mutants.txt). The planted bugs aren't in CI: they were run from a fresh clone of the same commit, in Ubuntu under WSL, with the versions CI pins. The demo's run on the fork, in [demo.txt](demo.txt), was made in Ubuntu from the same contract and script.
 
 ## Findings and what was done
 
@@ -72,7 +72,7 @@ An agent with no part in writing the raffle reviewed it on commit 20624fc, readi
 | T-1 | Low | The test of the winner at each purchase's edges counted each player's wins. A bug moving every edge by one ticket leaves the counts the same, so the test couldn't fail on one, though this report said it checked the edges | **Fixed.** It checks, for each word, the winner and ticket the `Drawn` event names, and that the winner's prizes grew by the pot |
 | T-2 | Low | The test of the answer's gas ran in the same transaction as the purchases, so the raffle's storage was warm, as it isn't when VRF answers | **Fixed.** A test of its own fills a round with 10,000 purchases in its set-up, then answers in a transaction of its own, with the raffle's storage made cold and the least gas a raffle can ask for, 200,000. The answer uses 134,510 gas, and the test fails at 150,000 |
 | T-3 | Low | `scripts/mutants.sh` read forge's output with a pattern that stops at the first `]`, so it would miss a failing fuzz test, whose counterexample has brackets | **Fixed.** It reads each test's result whole, and takes the test's name from it. It was checked against forge's output for a failing unit test, fuzz test and invariant, alone and beside other invariants |
-| T-4 | Info | Echidna missed the winner bug, and this report's reason for it was a guess. With up to two days between calls and rounds of one, most purchases came after their round had ended | **Changed.** Echidna and Medusa wait up to an hour between calls, and the harness moves time on itself when it draws or cancels |
+| T-4 | Info | Echidna missed the winner bug, and this report's reason for it was a guess. With up to two days between calls and rounds of one, most purchases came after their round had ended | **Changed.** Echidna and Medusa wait up to an hour between calls, and the harness moves time on itself when it draws or cancels. Echidna now catches the winner bug |
 | T-5 | Info | The fuzz harness and hevm take any revert as a refusal. No planted bug touched `_pay`, `owed`, the refusal of the zero address or `enter`'s `NotOpen`. The harness's reckoning of a refund could underflow, which Medusa wasn't set to count as a failure. Echidna ran without Slither | **Changed.** The harness reckons a refund from what it recorded for that player and round. Medusa now fails a call that underflows or overflows, and CI installs Slither, which Echidna uses. A new planted bug leaves a payment in what the raffle owes (`books`). Without `enter`'s `NotOpen`, an entry while drawing would still be refused, by `RoundOver`, as a round draws only once it has ended, so only the error would change, which a unit test checks. The fuzzers never pay the zero address, so a bug there is left to its unit test. Each refusal's error, with its values, is checked by the unit tests |
 | T-6 | Info | The statistical tests can't see a modulo bias, which is one word in 2\*\*256, so the README's claim of no bias rests on the other tests | **Documented.** The README says the unit tests, the fuzz tests and hevm check the mapping, and what the statistical tests can't show |
 
@@ -102,22 +102,24 @@ It also noted three things about fairness and VRF, all now in the README's secur
 - `check_noEntryAndNoSecondRequestWhileDrawing`: at any time, with any number of tickets and any payment under 100 ether, an entry and a second draw are both refused, and the coordinator has had only the one request.
 - `check_aWordInTheTailIsHashedAgain`: for any number of tickets and any word in the biased tail, the word is never kept: it's hashed again, and a hash below the tail picks the hash's residue.
 
-It took 6 seconds, with two Bitwuzla solvers. Finding H-1 explains why the sixth property, that a word below the tail keeps its residue, isn't among them.
+It took 7 seconds, with two Bitwuzla solvers. Finding H-1 explains why the sixth property, that a word below the tail keeps its residue, isn't among them.
 
-A check that can't fail proves nothing, so six bugs are planted in turn, each in a copy of the raffle, and the tests, hevm, Echidna and Medusa are run against each, as [mutants.txt](security/mutants.txt) records:
+A check that can't fail proves nothing, so eight bugs are planted in turn, each in a copy of the raffle, and the tests, hevm, Echidna and Medusa are run against each, as [mutants.txt](security/mutants.txt) records:
 
 | Bug | What it does | forge test | hevm | Echidna | Medusa |
 |---|---|---|---|---|---|
 | `forged` | Anyone, not only the coordinator, can answer a request | Caught, by `test_only_the_coordinator_can_fulfil_a_request` | Caught, by `check_onlyTheCoordinatorCanAnswer` | Caught, by `forgedAnswer` | Caught, by `forgedAnswer` |
 | `second` | The draw can ask VRF again while it waits for an answer | Caught, by `test_no_entry_is_taken_while_drawing` | Caught, by `check_noEntryAndNoSecondRequestWhileDrawing` | Caught, by `draw` | Caught, by `draw` |
-| `winner` | The ticket at the end of each purchase goes to that purchase rather than the next | Caught, by `test_the_winner_can_always_withdraw` and `test_a_contract_that_refuses_ether_blocks_nobody_else` | Caught, by `check_theWordsTicketHolderWinsThePot` | Missed | Caught, by `answer` |
+| `winner` | The ticket at the end of each purchase goes to that purchase rather than the next | Caught, by `test_the_winner_is_the_holder_of_the_ticket_the_word_picks`, the invariant `invariant_each_prize_goes_to_the_ticket_the_word_picked`, and two more tests | Caught, by `check_theWordsTicketHolderWinsThePot` | Caught, by `answer` | Caught, by `answer` |
 | `refund` | A refund leaves what was paid owed, so it can be taken again | Caught, by `test_an_unanswered_draw_is_cancelled_after_the_timeout_and_refunded` | Missed | Caught, by `refund` | Caught, by `refund` |
 | `timeout` | A draw can be cancelled as soon as it has been requested | Caught, by `test_an_unanswered_draw_is_cancelled_after_the_timeout_and_refunded` | Missed | Caught, by `cancel` | Caught, by `cancel` |
-| `tail` | The biased tail is one word too short, so its first word is kept | Caught, by `test_the_mapping_has_no_modulo_bias` | Caught, by `check_aWordInTheTailIsHashedAgain` | Caught, by `tailEdges` | Caught, by `tailEdges` |
+| `undrawn` | A round nobody has drawn can be cancelled as soon as it ends, before anyone has had the timeout to draw it | Caught, by `test_an_undrawn_round_is_cancelled_only_with_tickets_and_after_the_timeout` and `test_a_round_the_coordinator_refuses_to_draw_is_cancelled_after_the_timeout` | Missed | Caught, by `cancel` | Caught, by `cancel` |
+| `books` | A payment leaves what it paid in what the raffle owes | Caught, by the invariant `invariant_tickets_and_prizes_always_balance`, and five unit tests | Missed | Caught, by `refund` and `withdraw` | Caught, by `refund` and `withdraw` |
+| `tail` | The biased tail is reckoned as `(2**256 - 1) % tickets` words, not `2**256 % tickets`: one too few, so its first word is kept, or, when the number of tickets divides `2**256`, a tail where there should be none | Caught, by `test_the_mapping_has_no_modulo_bias` and both fuzz tests of the mapping | Caught, by `check_aWordInTheTailIsHashedAgain` | Caught, by `tailEdges` | Caught, by `tailEdges` |
 
-Every bug is caught by the tests and by at least one of hevm, Echidna and Medusa. hevm misses the refund and timeout bugs because none of its properties is about them: each starts from a draw in progress, and checks the answer, the mapping, entries or requests, while refunds and cancellations are left to the unit tests and the fuzzers. Echidna misses the winner bug, which shows only when a word picks the first ticket of a purchase after the round's first. On the tail bug, two of hevm's other properties were inconclusive, and neither counts as a catch: `check_theWordsTicketHolderWinsThePot` was stopped at its 300 seconds, as finding H-3 explains, and `check_anAnswerTheRaffleDoesntWaitForIsIgnored` gave only a counterexample that didn't replay. The fuzzers caught the tail bug only once the harness checked the tail's edges (F-1).
+Every bug is caught by the tests, by Echidna and by Medusa. hevm misses the refund, timeout, undrawn and books bugs because none of its properties is about them: each starts from a draw in progress, and checks the answer, the mapping, entries or requests, while refunds, cancellations and the books are left to the unit tests, the invariants and the fuzzers. On the tail bug, two of hevm's other properties were inconclusive, and neither counts as a catch: `check_theWordsTicketHolderWinsThePot` was stopped at its 300 seconds, as finding H-3 explains, and `check_anAnswerTheRaffleDoesntWaitForIsIgnored` gave only a counterexample that didn't replay. The fuzzers caught the tail bug only once the harness checked the tail's edges (F-1). In the run before the independent review's changes, Echidna missed the winner bug, and the script named only two tests that caught it, and one that caught the tail bug, as it didn't read a failing fuzz test or invariant (T-3), and the test of each purchase's edges only counted wins (T-1).
 
-The run took 26 minutes, from a fresh clone of commit 59a28fb, in Ubuntu 26.04 under WSL. It's the third: the first got no result from hevm (H-2), and the second stopped at its two-hour limit (H-3).
+The run took 24 minutes, from a fresh clone of commit 1797992, in Ubuntu 26.04 under WSL. Of the earlier runs, the first got no result from hevm (H-2), the second stopped at its two-hour limit (H-3), and the third, on commit 59a28fb, came before the independent review's changes.
 
 ## Fuzzing
 
@@ -136,10 +138,10 @@ One more function makes no move. It checks the mapping from words to tickets at 
 
 | Tool | Calls | Result |
 |---|---|---|
-| Echidna 2.4.0 | 100,000, in sequences of up to 50 | No assertion broken, with 11,540 instructions reached |
-| Medusa 1.5.1 | 301,023, with 4 workers | No assertion broken |
+| Echidna 2.4.0 | 100,000, in sequences of up to 50 | No assertion broken, with 11,869 instructions reached |
+| Medusa 1.5.1 | 313,679, with 4 workers | No assertion broken |
 
-The outputs are in [echidna.txt](security/echidna.txt) and [medusa.txt](security/medusa.txt).
+Echidna, which now has Slither's analysis of the harness, warns that three of its assertions were never reached. Each is an `assert(false)` that only a bug can reach: a draw taken that should have been refused, a draw refused that should have been taken, and a ticket with no holder. The outputs are in [echidna.txt](security/echidna.txt) and [medusa.txt](security/medusa.txt).
 
 ## What isn't covered
 
@@ -154,7 +156,7 @@ The outputs are in [echidna.txt](security/echidna.txt) and [medusa.txt](security
 forge test                          # unit, fuzz, invariant and statistical tests
 bash scripts/coverage.sh            # coverage, failing below 95% of the raffle's lines
 bash scripts/properties.sh          # hevm, Echidna and Medusa, on Linux or in WSL
-bash scripts/properties.sh mutants  # the six planted bugs
+bash scripts/properties.sh mutants  # the eight planted bugs
 bash scripts/security.sh            # Slither, Wake, forge lint, OSV-Scanner and gitleaks
 ```
 
