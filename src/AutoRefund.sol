@@ -44,6 +44,13 @@ contract AutoRefund is IReceiver {
     /// @notice The gas a payout's call may use. A payer or payee whose contract needs more, or
     /// reverts, has the payout kept for it to withdraw.
     uint256 public constant PAYOUT_GAS = 50_000;
+    /// @notice The metadata KeystoneForwarder passes: the workflow's ID, encoded name and owner, and
+    /// the report's ID.
+    uint256 public constant METADATA_LENGTH = 64;
+    /// @notice The metadata other tools pass, without the report's ID.
+    uint256 public constant SHORT_METADATA_LENGTH = 62;
+    /// @notice A refund's report: a payment's number and its shipment, 32 bytes each.
+    uint256 public constant REPORT_LENGTH = 64;
 
     /// @notice Chainlink's forwarder, the only address that can deliver reports.
     address public immutable forwarder;
@@ -195,12 +202,12 @@ contract AutoRefund is IReceiver {
     /// @param report abi.encode(uint256 id, bytes32 shipment): the payment and its shipment.
     function onReport(bytes calldata metadata, bytes calldata report) external {
         if (msg.sender != forwarder) revert NotForwarder(msg.sender);
-        // KeystoneForwarder passes 64 bytes, with the report's ID last, and other tools 62.
-        if (metadata.length != 62 && metadata.length != 64) revert BadMetadata(metadata.length);
+        uint256 length = metadata.length;
+        if (length != METADATA_LENGTH && length != SHORT_METADATA_LENGTH) revert BadMetadata(length);
         bytes10 name = bytes10(metadata[32:42]);
-        address owner = address(bytes20(metadata[42:62]));
+        address owner = address(bytes20(metadata[42:SHORT_METADATA_LENGTH]));
         if (owner != workflowOwner || name != workflowName) revert WrongWorkflow(owner, name);
-        if (report.length != 64) revert BadReport(report.length);
+        if (report.length != REPORT_LENGTH) revert BadReport(report.length);
         (uint256 id, bytes32 shipment) = abi.decode(report, (uint256, bytes32));
         Payment storage payment = _payments[id];
         if (shipment == bytes32(0) || shipment != payment.shipment) revert WrongShipment(id, shipment);

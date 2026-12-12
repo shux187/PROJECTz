@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"math"
 	"math/big"
 	"os"
 	"strings"
@@ -32,8 +33,12 @@ import (
 	consensusmock "github.com/smartcontractkit/cre-sdk-go/internal_testing/capabilities/consensus/mock"
 )
 
-// The workflow's name, as the escrow is told it.
-const e2eName = "p115-auto-refund"
+const (
+	// e2eName is the workflow's name, as the escrow is told it.
+	e2eName = "p115-auto-refund"
+	// e2eTimestamp is the time in each report's header, as the DON would set it.
+	e2eTimestamp = 1_765_500_000
+)
 
 // local is a local chain, anvil, whose accounts are unlocked, so transactions are sent with
 // eth_sendTransaction, and no key is needed.
@@ -182,7 +187,7 @@ func header(executionID common.Hash, owner common.Address) []byte {
 	hash := sha256.Sum256([]byte(e2eName))
 	h := []byte{1}
 	h = append(h, executionID.Bytes()...)
-	h = binary.BigEndian.AppendUint32(h, uint32(time.Now().Unix()))
+	h = binary.BigEndian.AppendUint32(h, e2eTimestamp)
 	h = binary.BigEndian.AppendUint32(h, 1) // the DON's ID
 	h = binary.BigEndian.AppendUint32(h, 1) // its config's version
 	h = append(h, crypto.Keccak256([]byte("p115 workflow, version 1"))...)
@@ -357,14 +362,25 @@ func (l *local) run(t *testing.T, config *Config, forwarder *contract, owner, tr
 		TxHash:      log.TxHash.Bytes(),
 		BlockHash:   log.BlockHash.Bytes(),
 		BlockNumber: pb.NewBigIntFromInt(new(big.Int).SetUint64(log.BlockNumber)),
-		TxIndex:     uint32(log.TxIndex),
-		Index:       uint32(log.Index),
+		TxIndex:     toUint32(t, log.TxIndex),
+		Index:       toUint32(t, log.Index),
 		Removed:     log.Removed,
 	})
 	if err != nil {
 		t.Fatal(err)
 	}
 	return outcome
+}
+
+// toUint32 converts a log's index, which fits in 32 bits on any real chain, failing the test if it
+// doesn't.
+func toUint32(t *testing.T, n uint) uint32 {
+	t.Helper()
+	if n <= math.MaxUint32 {
+		return uint32(n)
+	}
+	t.Fatalf("index %d doesn't fit in 32 bits", n)
+	return 0
 }
 
 // describe says what the workflow did, in a line.

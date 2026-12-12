@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Solidity 0.8.34](https://img.shields.io/badge/solidity-0.8.34-363636)](foundry.toml)
 [![Foundry 1.8.6](https://img.shields.io/badge/foundry-1.8.6-orange)](foundry.toml)
-[![Go 1.27.4](https://img.shields.io/badge/go-1.27.4-00ADD8)](workflow/go.mod)
+[![Go 1.27.5](https://img.shields.io/badge/go-1.27.5-00ADD8)](workflow/go.mod)
 [![CRE Go SDK 1.23.0](https://img.shields.io/badge/cre--sdk--go-1.23.0-375BD2)](workflow/go.mod)
 
 ## Features
@@ -21,7 +21,7 @@
 - **The payer isn't stuck if the workflow stops.** The payer can claim a refund once the carrier records a failure, and confirm a delivery to release the payment. The payee can claim it once the carrier records the delivery.
 - **A workflow that checks what it's told.** Its config is checked when it starts: a chain Chainlink names, two different contracts, and a gas limit within bounds. It refuses a log that isn't a `DeliveryFailed` event of the tracker's, and skips one removed by a reorganisation. If the escrow refuses its report because the payment was settled after the block it read, it reads the escrow again, and skips it.
 - **One encoding, checked on both sides.** [testdata/vectors.json](testdata/vectors.json), computed with Foundry's `cast` and Python, holds a report's payload, header and metadata, the event's topic and the view's selector. The escrow's tests and the workflow's both check them, and the workflow's tests check them with the CRE SDK's own parser of reports.
-- **Gas measured.** Through the tests' forwarder, a refund takes 97,655 gas. The least gas the forwarder routes a report with, by the real one's rules, is enough for the costliest refund, to a payer whose wallet burns the gas it's given.
+- **Gas measured.** Through the tests' forwarder, a refund takes 97,646 gas. The least gas the forwarder routes a report with, by the real one's rules, is enough for the costliest refund, to a payer whose wallet burns the gas it's given.
 
 ## Architecture
 
@@ -58,7 +58,7 @@ A payment is **open** from `pay` until it's settled. It's **refunded** by the wo
 |---|---|---|
 | Contracts | Solidity, for the Prague EVM, with the optimizer at 200 runs | 0.8.34 |
 | Build, tests, coverage, linting and the demo | Foundry's forge, with forge-std | 1.8.6, 1.17.0 |
-| Workflow | Go, with Chainlink's CRE Go SDK, its EVM capability, and go-ethereum | 1.27.4, 1.23.0, 0.10.0, 1.17.2 |
+| Workflow | Go, with Chainlink's CRE Go SDK, its EVM capability, and go-ethereum | 1.27.5, 1.23.0, 0.10.0, 1.17.2 |
 | Reports' route | Chainlink's KeystoneForwarder, and on test networks its MockKeystoneForwarder | 1.0.0 |
 | End to end | anvil, from Foundry | 1.8.6 |
 | Symbolic execution | hevm with Bitwuzla | 0.58.0, 0.9.1 |
@@ -71,7 +71,7 @@ The CRE Go SDK and its EVM capability are MIT-licensed. CRE's TypeScript SDK isn
 
 ## Prerequisites
 
-- [Foundry](https://getfoundry.sh) 1.8.6, git for the forge-std submodule, and [Go](https://go.dev/dl/) 1.27.4.
+- [Foundry](https://getfoundry.sh) 1.8.6, git for the forge-std submodule, and [Go](https://go.dev/dl/) 1.27.5.
 - For the property tools: hevm, Bitwuzla, Echidna, Medusa, solc 0.8.34 and crytic-compile; for the static analysis: Slither, Wake, golangci-lint, gosec, govulncheck, OSV-Scanner and gitleaks, as in CI. They run on Linux, or in WSL.
 - For the fork demo: a Sepolia RPC endpoint. The demo only reads from it.
 - To deploy the workflow: a CRE account with access to deploy workflows, and the CRE CLI. This project was built without one, as [Known limitations](#known-limitations) explains. Use a test network, never Mainnet with real value.
