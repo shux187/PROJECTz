@@ -1,0 +1,17 @@
+forge lint 1.8.6, with every lint, on src/, written by scripts/security.sh.
+
+inline-assembly (note) src/AutoRefund.sol:300: inline assembly declared `memory-safe`
+low-level-calls (note) src/AutoRefund.sol:224: low-level call bypasses type checking
+screaming-snake-case-immutable (note) src/AutoRefund.sol:56: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/AutoRefund.sol:58: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/AutoRefund.sol:60: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/AutoRefund.sol:63: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/DeliveryTracker.sol:15: immutable name is not `SCREAMING_SNAKE_CASE`
+
+Turned off in the code, on the line given, with the reason beside it:
+missing-zero-check src/AutoRefund.sol:136
+unsafe-typecast src/AutoRefund.sol:163
+unsafe-typecast src/AutoRefund.sol:270
+reentrancy-events src/AutoRefund.sol:308
+missing-events-access-control src/DeliveryTracker.sol:41
+missing-events-access-control src/DeliveryTracker.sol:52

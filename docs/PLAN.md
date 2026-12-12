@@ -8,7 +8,7 @@ Chainlink's Runtime Environment (CRE) replaced Automation and Functions in 2026,
 
 - [x] Payments held until delivery is confirmed, by the payer or by the carrier's record.
 - [x] A failure event a workflow watches for: the carrier's DeliveryTracker emits DeliveryFailed.
-- [ ] A CRE workflow, in Go, that refunds a failed delivery's payment by itself, through Chainlink's forwarder.
+- [x] A CRE workflow, in Go, that refunds a failed delivery's payment by itself, through Chainlink's forwarder.
 - [x] A refund made once, however often a report for it is delivered.
 - [x] Checks that a forged or replayed report can't trigger one.
 
@@ -18,7 +18,7 @@ Chainlink's Runtime Environment (CRE) replaced Automation and Functions in 2026,
 - [x] `src/IDeliveryTracker.sol` and `src/DeliveryTracker.sol`: The carrier's record of each delivery
 - [x] `src/AutoRefund.sol`: Payments that refund themselves when delivery fails
 - [x] `test/mocks/MockForwarder.sol`: A stand-in for Chainlink's KeystoneForwarder that checks no signatures
-- [ ] `workflow/workflow.go` and `workflow/main.go`: The CRE workflow, built to WebAssembly
+- [x] `workflow/workflow.go` and `workflow/main.go`: The CRE workflow, built to WebAssembly
 
 ## Tests
 
@@ -29,12 +29,12 @@ Chainlink's Runtime Environment (CRE) replaced Automation and Functions in 2026,
 - [x] A confirmed payment can't be refunded.
 - [x] Only the forwarder can deliver a report.
 - [x] Payments and refunds always balance.
-- [ ] The workflow reports a refund only for a failure the escrow says is due.
-- [ ] End to end on a local chain, the workflow refunds a failed delivery by itself.
+- [x] The workflow reports a refund only for a failure the escrow says is due.
+- [x] End to end on a local chain, the workflow refunds a failed delivery by itself.
 
 ## Done when
 
 - [ ] Tests pass locally and in CI, with coverage reported.
-- [ ] The language's security tools run, with each finding reviewed in `docs/security-report.md`.
-- [ ] All 16 README sections are complete, with real output in Usage.
+- [x] The language's security tools run, with each finding reviewed in `docs/security-report.md`.
+- [x] All 16 README sections are complete, with real output in Usage.
 - [ ] An independent audit has approved the exact commit.

@@ -147,16 +147,16 @@ The workflow itself, run end to end by [scripts/e2e.sh](scripts/e2e.sh): anvil s
 ```console
 $ bash scripts/e2e.sh
 === RUN   TestEndToEnd
-    e2e_test.go:219: deployed the tracker at 0x5FbDB2315678afecb367f032d93F642f64180aa3, the mock forwarder at 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 and the escrow at 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
-    e2e_test.go:239: alice paid bob for three parcels. The carrier recorded parcels 1 and 3 as failed, parcel 2 as delivered, and a failure for a shipment of no payment of the escrow's. alice took parcel 3's refund herself.
+    e2e_test.go:224: deployed the tracker at 0x5FbDB2315678afecb367f032d93F642f64180aa3, the mock forwarder at 0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512 and the escrow at 0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0
+    e2e_test.go:244: alice paid bob for three parcels. The carrier recorded parcels 1 and 3 as failed, parcel 2 as delivered, and a failure for a shipment of no payment of the escrow's. alice took parcel 3's refund herself.
 === RUN   TestEndToEnd/event_1
-    e2e_test.go:262: DeliveryFailed for shipment 0x1465f478…: refunded payment 1, in transaction 0x1e3b7307…
+    e2e_test.go:267: DeliveryFailed for shipment 0x1465f478…: refunded payment 1, in transaction 0xce194137…
 === RUN   TestEndToEnd/event_2
-    e2e_test.go:262: DeliveryFailed for shipment 0x4d3ab350…: skipped: no open payment of the escrow's is due a refund for this shipment
+    e2e_test.go:267: DeliveryFailed for shipment 0x4d3ab350…: skipped: no open payment of the escrow's is due a refund for this shipment
 === RUN   TestEndToEnd/event_3
-    e2e_test.go:262: DeliveryFailed for shipment 0x371f1912…: skipped: no open payment of the escrow's is due a refund for this shipment
+    e2e_test.go:267: DeliveryFailed for shipment 0x371f1912…: skipped: no open payment of the escrow's is due a refund for this shipment
 === NAME  TestEndToEnd
-    e2e_test.go:289: alice has parcel 1's price back, from the workflow, and parcel 3's, from her own claim. The escrow holds parcel 2's price, for bob to claim.
+    e2e_test.go:294: alice has parcel 1's price back, from the workflow, and parcel 3's, from her own claim. The escrow holds parcel 2's price, for bob to claim.
 --- PASS: TestEndToEnd
     --- PASS: TestEndToEnd/event_1
     --- PASS: TestEndToEnd/event_2

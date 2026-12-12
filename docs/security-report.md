@@ -1,0 +1,65 @@
+# Security analysis: AutoRefund and its CRE workflow
+
+The security analysis of the `AutoRefund` escrow, the `DeliveryTracker` it relies on, and the Chainlink CRE workflow that refunds its payments, for their first release, `p115-v1.0.0`, made on 2026-12-12 with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
+
+Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contracts have no dependencies. The tests and the demo use forge-std v1.17.0, a git submodule. The workflow is built with Chainlink's CRE Go SDK 1.23.0 and its EVM capability 0.10.0, and the end-to-end test with go-ethereum 1.17.2, each pinned in [workflow/go.mod](../workflow/go.mod) and checked by `go.sum`.
+
+## What's at risk
+
+The payments the escrow holds. A payer pays trusting that a failed delivery will be refunded, and the payee ships trusting that a delivered one will be paid. So the threats are:
+
+- **A refund that isn't due:** a report from anyone but Chainlink's forwarder, from a workflow other than the one the escrow was deployed for, or naming a payment whose delivery hasn't failed. A report replayed from another escrow or another chain, or a report for one payment that refunds another.
+- **A payment settled twice:** a refund and a release, two refunds, or a report sent again after its delivery reverted.
+- **Money stuck:** a payer or payee whose wallet refuses payment, or burns its gas, blocking a settlement, or a workflow that stops working with no other way to refund.
+- **Money lost:** a payout that fails and isn't kept for its owner, a withdrawal paid twice, or books that don't balance.
+- **A workflow that misbehaves:** a refund reported for a log that isn't the tracker's `DeliveryFailed`, a report written to the wrong contract or with too little gas, or a failed write taken for a success.
+- **A refund the workflow misses:** a log it wrongly takes for another contract's or event's, a read of the escrow it gets wrong, or a refused report it takes for a refund.
+
+## Summary
+
+| Tool | What it does | Result |
+|---|---|---|
+| Foundry 1.8.6: unit and fuzz tests | The escrow's refunds, releases and claims; forged, malformed and replayed reports; payouts that are refused or burn their gas; reentrancy; the settings and ERC-165; a refund's gas; the tracker; and the shared vectors | All 41 pass, with each fuzz test run 1,000 times, and 5,000 times in CI |
+| Foundry 1.8.6: invariant tests | A handler that pays, records outcomes, sends the workflow's reports and forged ones, confirms, claims and withdraws at random, with contract wallets that refuse payment or burn gas, and keeps its own books | All four hold, over 256 runs of 100 calls, 25,600 calls in all, none reverting, and over 512 runs of 150 in CI |
+| Go 1.27.5: the workflow's tests | The handler, with the CRE SDK's test runtime and a mock of its EVM capability; the config's checks; the trigger; and the shared vectors, read with the SDK's own parser of reports | All 16 pass with the race detector, and the two fuzz targets' seeds, covering 97.9% of the workflow's statements |
+| Go 1.27.5: fuzzing | Every refund's encoding, and the handler on any log and any answer from the escrow | 906,734 and 546,723 runs, for 60 seconds each, and no failing input |
+| End to end, on anvil | The workflow's handler against the contracts on a local chain | It refunds the payment that's due, and skips the two that aren't |
+| hevm 0.58.0, with Bitwuzla 0.9.1 | Proves six properties on the compiled bytecode, for every input | All six proved, in 9 seconds, once three were changed (H-1) |
+| Echidna 2.4.0 | Fuzzes whole histories of payments, checking after every move that it was taken or refused exactly when it should be, and that the books balance | 100,000 calls, and no assertion broken, with Slither's analysis of the harness |
+| Medusa 1.5.1 | Fuzzes the same harness again, with its own strategies | 300,373 calls, and no assertion broken |
+| Slither 0.11.6 | Static analysis, with every detector, of both contracts | Two informational findings, S-1 and S-2 |
+| Wake 4.22.2 | Static analysis, with every detector, of `src/` | None |
+| forge lint 1.8.6 | Foundry's own linter, with every lint, on `src/` | Seven notes, of the same kinds as Slither's and L-1, once L-2 was fixed, and six lints turned off in the code (L-3) |
+| golangci-lint 2.15.0, with gosec | The workflow's code, with the standard linters, gosec among them | None, once G-1 was fixed |
+| gosec 2.30.0 | The workflow's code, on its own | None |
+| govulncheck 1.9.0 | Known vulnerabilities the workflow reaches, in its modules and in Go's standard library | None, once V-1 was fixed |
+| OSV-Scanner 2.7.1 | Known vulnerabilities in forge-std, at the commit it's pinned to, and in the workflow's modules | None, once D-1 and D-2 were fixed |
+| gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch | None, in all 4 commits up to 58f6f91, and in the files |
+
+Coverage of the contracts, with every Foundry test, is 100% of their lines: all 88 of `AutoRefund.sol`'s and 16 of `DeliveryTracker.sol`'s, with 132 of 135 statements, 23 of 26 branches and all 18 functions, in [coverage.txt](security/coverage.txt). CI fails below 95% of either contract's lines.
+
+The tools' outputs are in [docs/security/](security/). They come from runs in Ubuntu under WSL on 2026-12-12, with the versions CI pins: `scripts/security.sh` from a fresh clone of commit 58f6f91, and the tests, the end-to-end test, hevm, Echidna and Medusa from a copy of the same files. The planted bugs' results, in [mutants.txt](security/mutants.txt), come from a fresh clone too.
+
+## Findings and what was done
+
+| ID | Source | Finding | What was done |
+|---|---|---|---|
+| T-1 | Foundry | The tests' first forwarder ran out of gas after a report reached the escrow. It recorded the delivery once the escrow's call returned, a fresh 20,000-gas write, with only 20,000 gas kept back for it and its event, so a test of a report sent with little gas reverted in the forwarder itself | **Fixed.** `MockForwarder` now routes as Chainlink's KeystoneForwarder 1.0.0 does, read from its source in `smartcontractkit/chainlink-evm`: it refuses a transmission with less than 160,000 gas, records the attempt before calling the receiver, so recording its success afterwards is a cheap write to a warm slot, keeps 5,000 gas back, and checks the receiver with ERC-165 as OpenZeppelin's checker does. A test shows the least gas it routes a report with covers the costliest refund |
+| H-1 | hevm | Three properties were only partly explored. Each passed a symbolic payment number to a call that can reach a payout, and the payout's address is read from storage by that number, so it was symbolic, even on paths that can't be taken, and hevm doesn't follow a call to a symbolic address | **Changed.** Where a call can reach a payout, a property's payment number is one of 1, 2, 3 and 7, which no payment has, each concrete on a branch of its own, while the sender, shipment, owner and name stay symbolic. hevm then proved all six properties. The unit tests' fuzzing, the invariants, and Echidna and Medusa try every payment number |
+| S-1 | Slither (Informational), forge lint (note) | `_payOut` uses inline assembly (`assembly`, `inline-assembly`) | **Intended.** It calls the account with a fixed allowance of gas and copies nothing it returns, so a payee can't make a payout cost more than its allowance, as it could by returning a large buffer to a Solidity call |
+| S-2 | Slither (Informational), forge lint (note) | `withdraw` makes a low-level call (`low-level-calls`) | **Intended.** It forwards all the gas, so a contract wallet can take what it's owed, its result is checked, and what's owed is set to zero first |
+| L-1 | forge lint (note) | Five immutables aren't named in capitals (`screaming-snake-case-immutable`) | **Kept.** Their names are their getters, `forwarder()`, `tracker()`, `workflowOwner()`, `workflowName()` and `carrier()`, which the workflow's tests, the demo and the README use |
+| L-2 | forge lint (note) | The lengths of a report's metadata and payload were written as literals, more than once (`literal-instead-of-constant`) | **Fixed.** They're the constants `METADATA_LENGTH`, `SHORT_METADATA_LENGTH` and `REPORT_LENGTH` |
+| L-3 | forge lint | Six lints don't apply where they're raised, and are turned off on those lines, each with the reason beside it: `missing-zero-check` on the forwarder, whose code-length check refuses the zero address; `unsafe-typecast` twice, for a payment's amount after it's checked to fit in 96 bits, and for exactly ten bytes cast to `bytes10`; `reentrancy-events` on `PayoutKept`, which follows the payout's call only when it failed, when everything the account did in it is undone; and `missing-events-access-control` twice in the tracker, whose `statusOf` records outcomes rather than who may act, with each change followed by an event naming the shipment | **Turned off in the code,** and listed in [forge-lint-findings.txt](security/forge-lint-findings.txt), which `scripts/security.sh` writes, so none is hidden |
+| G-1 | golangci-lint (gosec) | Three integer conversions in the end-to-end test could overflow (`G115`): a timestamp to 32 bits, and a log's two indexes | **Fixed.** The report's header takes a fixed timestamp, and the indexes are checked to fit before they're converted |
+| V-1 | govulncheck | GO-2026-7038, excessive memory use in `encoding/json`, in Go 1.27.4's standard library, which the workflow reaches through go-ethereum's `crypto` package | **Fixed.** The workflow is built with Go 1.27.5, which fixes it |
+| D-1 | OSV-Scanner | GHSA-w67g-5rqw-f597, in gorilla/websocket 1.4.2, which go-ethereum's RPC client brings in for the end-to-end test | **Fixed.** `workflow/go.mod` requires 1.5.3, which fixes it |
+| D-2 | OSV-Scanner | Once D-1 was fixed, GO-2026-5506 (GHSA-mh2q-q3fh-2475) and GO-2026-6975 in go.opentelemetry.io/otel 1.40.0, GO-2026-6974 (GHSA-q7gw-24fr-5p69) in its `trace` package, and GO-2026-5024 in golang.org/x/sys 0.40.0. go-ethereum's RPC client brings OpenTelemetry in, and its keccak package x/sys. govulncheck found that the workflow calls none of them | **Fixed anyway.** `workflow/go.mod` requires OpenTelemetry 1.47.0 and x/sys 0.44.0, which fix them all |
+| E-1 | Echidna (warning) | The assertion at line 179 of the harness was never reached | **Expected.** It's the `assert(false)` a report sent straight to the escrow, not through the forwarder, would reach if the escrow took it, so it should never be reached |
+| P-1 | Review of the design | Shipment references are predictable, as they hash the chain, the escrow and the next payment's number. So the carrier could record an outcome for a payment before it's made, which would settle as soon as it's made | **Documented, not refused.** Refusing a payment whose shipment already has an outcome would let one outcome recorded ahead block every payment after it, as payments are numbered in turn, and the carrier can record any outcome anyway. The README says so |
+
+Every finding was fixed or explained, and the tests were run again afterwards. All pass.
+
+## The independent review
+
+An agent with no part in writing the escrow or the workflow reviews them, on the commit the release is made from. Its findings, and what was done about each, are recorded here once it has.

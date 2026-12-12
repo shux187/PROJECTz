@@ -1,0 +1,4 @@
+Slither 0.11.6's detectors on src/AutoRefund.sol and src/DeliveryTracker.sol, written by scripts/security.sh.
+
+assembly (Informational, High confidence): AutoRefund._payOut(address,uint256) (src/AutoRefund.sol#297-310) uses assembly
+low-level-calls (Informational, High confidence): Low level call in AutoRefund.withdraw() (src/AutoRefund.sol#219-226):

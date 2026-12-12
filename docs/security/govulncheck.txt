@@ -1,0 +1,3 @@
+$ govulncheck -tags e2e ./...
+No vulnerabilities found.
+exit status: 0
