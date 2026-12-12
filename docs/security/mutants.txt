@@ -1,0 +1,75 @@
+Bugs planted in copies of src/AutoRefund.sol by scripts/mutants.sh, one at a time, and what
+each check did with each. A check catches a bug when it fails: a test or an assertion breaks,
+or hevm finds a counterexample it replays to confirm. hevm runs each property on its own, for
+up to 300 s.
+
+forwarder: Anyone, not only the forwarder, can deliver a report.
+  forge test: caught, by invariant_eachPaymentIsSettledOnceAsItsOutcomeAllows, testFuzz_onlyTheForwarderCanDeliverAReport
+  hevm:       caught, by check_onlyTheForwarderCanDeliverAReport
+  Echidna:    caught, by forgedReport
+  Medusa:     caught, by forgedReport
+  took 166 s
+
+workflow: A report from any workflow is taken.
+  forge test: caught, by invariant_eachPaymentIsSettledOnceAsItsOutcomeAllows, testFuzz_onlyTheWorkflowsReportsAreTaken, test_aForgedReportRefundsNothing
+  hevm:       caught, by check_onlyTheWorkflowsReportsAreTaken
+  Echidna:    caught, by forgedReport
+  Medusa:     caught, by forgedReport
+  took 178 s
+
+owner: Only the workflow's name is checked, not its owner, though names can collide.
+  forge test: caught, by invariant_eachPaymentIsSettledOnceAsItsOutcomeAllows, test_aForgedReportRefundsNothing
+  hevm:       caught, by check_onlyTheWorkflowsReportsAreTaken
+  Echidna:    caught, by forgedReport
+  Medusa:     caught, by forgedReport
+  took 179 s
+
+shipment: A report's shipment isn't checked against its payment's.
+  forge test: caught, by invariant_eachPaymentIsSettledOnceAsItsOutcomeAllows, testFuzz_aReportRefundsOnlyAnOpenPaymentThatFailed, test_aForgedReportRefundsNothing, test_aReportForAnotherEscrowRefundsNothing
+  hevm:       caught, by check_aReportRefundsOnlyThePaymentThatFailed
+  Echidna:    caught, by forgedReport
+  Medusa:     caught, by forgedReport
+  took 158 s
+
+failure: A refund doesn't need the carrier's record that delivery failed.
+  forge test: caught, by test_aReportBeforeOrWithoutAFailureRefundsNothing, test_aReportThatFailedCanBeDeliveredAgainOnlyWhileItsDue, test_thePayerCanClaimARefundOnceDeliveryFailed
+  hevm:       caught, by check_aReportRefundsOnlyThePaymentThatFailed, check_thePayerIsRefundedOnlyForTheFailure
+  Echidna:    caught, by claimRefund, report
+  Medusa:     caught, by claimRefund, report
+  took 155 s
+
+twice: A refund doesn't check that the payment is still open.
+  forge test: caught, by test_aConfirmedPaymentCantBeRefunded, test_aPayerCantTakeARefundTwiceByReentering, test_aRefundHappensOnlyOnce, test_thePayerCanClaimARefundOnceDeliveryFailed
+  hevm:       caught, by check_aRefundedPaymentIsNeverSettledAgain
+  Echidna:    caught, by claimRefund, report
+  Medusa:     caught, by claimRefund, report
+  took 179 s
+
+release: The payee can take a payment without the carrier's record of its delivery.
+  forge test: caught, by test_thePayeeCanClaimThePaymentOnceDelivered
+  hevm:       caught, by check_onlyTheDeliveredPaymentIsClaimedByThePayee
+  Echidna:    caught, by claimPayment
+  Medusa:     caught, by claimPayment
+  took 135 s
+
+confirm: Anyone, not only the payer, can confirm a delivery.
+  forge test: caught, by testFuzz_aPaymentThatDoesntExistCantBeSettled, test_onlyThePayerCanConfirmDelivery
+  hevm:       missed (all 6 properties hold)
+  Echidna:    caught, by confirmDelivery
+  Medusa:     caught, by confirmDelivery
+  took 137 s
+
+kept: A payout that can't be pushed is lost, not kept for its owner.
+  forge test: caught, by invariant_eachPaymentIsSettledOnceAsItsOutcomeAllows, invariant_noForgedReportIsTaken, invariant_paymentsAndRefundsBalance, invariant_theEscrowHoldsExactlyWhatItOwes, test_aPayeeThatBurnsGasCantStopTheRelease, test_aPayerCantTakeARefundTwiceByReentering, test_aRefundThePayerRefusesIsKeptForThemToWithdraw, test_theLeastGasTheForwarderTakesCoversTheCostliestRefund
+  hevm:       missed (all 6 properties hold)
+  Echidna:    caught, by claimPayment, claimRefund, confirmDelivery, report
+  Medusa:     caught, by claimPayment, report
+  took 198 s
+
+withdraw: A withdrawal leaves what it paid owed, so it can be taken again.
+  forge test: caught, by invariant_eachPaymentIsSettledOnceAsItsOutcomeAllows, test_aRefundThePayerRefusesIsKeptForThemToWithdraw
+  hevm:       missed (all 6 properties hold)
+  Echidna:    caught, by withdraw
+  Medusa:     caught, by withdraw
+  took 154 s
+

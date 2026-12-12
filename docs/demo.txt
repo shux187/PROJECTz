@@ -1,7 +1,7 @@
 $ forge script script/Demo.s.sol
 No files changed, compilation skipped
 Script ran successfully.
-Gas used: 4008550
+Gas used: 4024782
 
 == Logs ==
   The escrow takes reports only through the forwarder, from workflow "p115-auto-refund" (encoded 0x63393634656632316264) of its owner 0x5D37CD7A847B15DE56B8c933A20bec4878903a3d.
@@ -18,6 +18,6 @@ No files changed, compilation skipped
 Script ran successfully.
 
 == Logs ==
-  A fork of Sepolia at block 12323435. At 0xF8344CFd5c43616a4366C34E3EEE75af79a74482 is KeystoneForwarder 1.0.0, and at 0x15fC6ae953E024d975e77382eEeC56A9101f9F88 MockKeystoneForwarder 1.0.0.
-  An escrow taking reports from the mock forwarder: alice pays 0.05 ether, the carrier records the parcel as failed, and the workflow's report goes through Chainlink's mock forwarder, which records it as delivered, with 196440463 gas allowed. alice is refunded.
+  A fork of Sepolia at block 12324826. At 0xF8344CFd5c43616a4366C34E3EEE75af79a74482 is KeystoneForwarder 1.0.0, and at 0x15fC6ae953E024d975e77382eEeC56A9101f9F88 MockKeystoneForwarder 1.0.0.
+  An escrow taking reports from the mock forwarder: alice pays 0.05 ether, the carrier records the parcel as failed, and the workflow's report goes through Chainlink's mock forwarder, which records it as delivered, with 196632159 gas allowed. alice is refunded.
   An escrow taking reports only from the KeystoneForwarder, as a deployed workflow's would: the same report, which the DON hasn't signed, is refused by Chainlink's KeystoneForwarder with InvalidSignatureCount, and through the mock forwarder by the escrow, with NotForwarder. The payment stays open, for the workflow's signed report or alice's own claim.

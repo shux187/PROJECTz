@@ -118,7 +118,7 @@ A real run of [script/Demo.s.sol](script/Demo.s.sol), first on a local chain wit
 $ forge script script/Demo.s.sol
 No files changed, compilation skipped
 Script ran successfully.
-Gas used: 4008550
+Gas used: 4024782
 
 == Logs ==
   The escrow takes reports only through the forwarder, from workflow "p115-auto-refund" (encoded 0x63393634656632316264) of its owner 0x5D37CD7A847B15DE56B8c933A20bec4878903a3d.
@@ -135,8 +135,8 @@ No files changed, compilation skipped
 Script ran successfully.
 
 == Logs ==
-  A fork of Sepolia at block 12323435. At 0xF8344CFd5c43616a4366C34E3EEE75af79a74482 is KeystoneForwarder 1.0.0, and at 0x15fC6ae953E024d975e77382eEeC56A9101f9F88 MockKeystoneForwarder 1.0.0.
-  An escrow taking reports from the mock forwarder: alice pays 0.05 ether, the carrier records the parcel as failed, and the workflow's report goes through Chainlink's mock forwarder, which records it as delivered, with 196440463 gas allowed. alice is refunded.
+  A fork of Sepolia at block 12324826. At 0xF8344CFd5c43616a4366C34E3EEE75af79a74482 is KeystoneForwarder 1.0.0, and at 0x15fC6ae953E024d975e77382eEeC56A9101f9F88 MockKeystoneForwarder 1.0.0.
+  An escrow taking reports from the mock forwarder: alice pays 0.05 ether, the carrier records the parcel as failed, and the workflow's report goes through Chainlink's mock forwarder, which records it as delivered, with 196632159 gas allowed. alice is refunded.
   An escrow taking reports only from the KeystoneForwarder, as a deployed workflow's would: the same report, which the DON hasn't signed, is refused by Chainlink's KeystoneForwarder with InvalidSignatureCount, and through the mock forwarder by the escrow, with NotForwarder. The payment stays open, for the workflow's signed report or alice's own claim.
 ```
 
@@ -216,7 +216,7 @@ bash scripts/security.sh        # every static analyser, and the dependency and 
 - **End to end** ([workflow/e2e_test.go](workflow/e2e_test.go)): the workflow's handler, on anvil, refunds the payment that's due, and skips a payment the payer already took a refund for and a shipment of no payment, as [Usage](#usage) shows.
 - **The compiled bytecode** ([test/symbolic/](test/symbolic)): hevm proves that a report from the workflow is taken exactly when it names the payment that failed with its own shipment, for every shipment; that only the forwarder can deliver a report, and only the workflow's are taken, for every sender, owner and name; that the payer is refunded only for the failure; that a refunded payment is never settled again, by any of four ways; and that only the payee takes the delivered payment, whoever claims it. Where a payout can be reached, a payment's number is one of 1, 2, 3 and 7, as hevm can't follow a payout to an address read with a symbolic number: [the security report](docs/security-report.md) explains, and the fuzz tests try every number.
 - **Fuzzing** ([test/fuzz/](test/fuzz)): Echidna and Medusa run sequences of payments, the carrier's records, the workflow's and forged reports, confirmations, claims and withdrawals, with parties that start and stop refusing payment. After each move they check that it was taken or refused exactly when it should be, and that the escrow holds exactly what it owes, by the harness's own books.
-- **Planted bugs** ([scripts/mutants.sh](scripts/mutants.sh)): ten bugs, planted one at a time, show which checks catch each.
+- **Planted bugs** ([scripts/mutants.sh](scripts/mutants.sh)): ten bugs, planted one at a time, show which checks catch each. The tests, Echidna and Medusa catch all ten, and hevm seven, as [mutants.txt](docs/security/mutants.txt) shows.
 - **The demo** runs in CI on a local chain, and the end-to-end test on anvil, each failing unless every outcome is what it says.
 
 The security analysis, with every tool's output, is in [docs/security-report.md](docs/security-report.md).

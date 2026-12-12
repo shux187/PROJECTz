@@ -35,10 +35,11 @@ The payments the escrow holds. A payer pays trusting that a failed delivery will
 | govulncheck 1.9.0 | Known vulnerabilities the workflow reaches, in its modules and in Go's standard library | None, once V-1 was fixed |
 | OSV-Scanner 2.7.1 | Known vulnerabilities in forge-std, at the commit it's pinned to, and in the workflow's modules | None, once D-1 and D-2 were fixed |
 | gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch | None, in all 4 commits up to 58f6f91, and in the files |
+| Planted bugs | Ten bugs, planted one at a time in a copy of the escrow, each leaving out or breaking one of its checks, and each run against the tests, hevm, Echidna and Medusa | The tests, Echidna and Medusa catch all ten, and hevm seven. The three it misses, anyone confirming a delivery, a payout lost rather than kept, and a withdrawal that can be taken again, break none of its six properties |
 
-Coverage of the contracts, with every Foundry test, is 100% of their lines: all 88 of `AutoRefund.sol`'s and 16 of `DeliveryTracker.sol`'s, with 132 of 135 statements, 23 of 26 branches and all 18 functions, in [coverage.txt](security/coverage.txt). CI fails below 95% of either contract's lines.
+Coverage of the contracts, with every Foundry test, is 100% of their lines: all 89 of `AutoRefund.sol`'s and 16 of `DeliveryTracker.sol`'s, with 133 of 136 statements, 23 of 26 branches and all 18 functions, in [coverage.txt](security/coverage.txt). CI fails below 95% of either contract's lines.
 
-The tools' outputs are in [docs/security/](security/). They come from runs in Ubuntu under WSL on 2026-12-12, with the versions CI pins: `scripts/security.sh` from a fresh clone of commit 58f6f91, and the tests, the end-to-end test, hevm, Echidna and Medusa from a copy of the same files. The planted bugs' results, in [mutants.txt](security/mutants.txt), come from a fresh clone too.
+The tools' outputs are in [docs/security/](security/). They come from runs in Ubuntu under WSL on 2026-12-12, with the versions CI pins: `scripts/security.sh` from a fresh clone of commit 58f6f91, and the tests, the end-to-end test, hevm, Echidna and Medusa from a copy of the same files. The planted bugs' results, in [mutants.txt](security/mutants.txt), come from a fresh clone of commit 23a78f6, whose code is 58f6f91's: it adds only this report and the tools' outputs. CI ran every check again on 23a78f6, in [run 49004891295](https://github.com/shux187/projects/actions/runs/49004891295), and each passed with the same findings. [coverage.txt](security/coverage.txt) comes from that run, with each fuzz test run 5,000 times.
 
 ## Findings and what was done
 

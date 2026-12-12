@@ -2,60 +2,60 @@ Warning: optimizer settings and `viaIR` have been disabled for accurate coverage
 If you encounter "stack too deep" errors, consider using `--ir-minimum` which enables `viaIR` with minimum optimization resolving most of the errors.
 See more: https://book.getfoundry.sh/guides/best-practices/stack-too-deep
 Compiling 35 files with Solc 0.8.34
-Solc 0.8.34 finished in 2.45s
+Solc 0.8.34 finished in 1.14s
 Compiler run successful!
 Analysing contracts...
 Running tests...
+
+Ran 33 tests for test/AutoRefund.t.sol:AutoRefundTest
+[PASS] testFuzz_aPayloadOfAnyOtherLengthIsRefused(bytes) (runs: 5000, μ: 50543, ~: 49931)
+[PASS] testFuzz_aPaymentIsHeldAsMade(uint96,address) (runs: 5000, μ: 195073, ~: 195129)
+[PASS] testFuzz_aPaymentThatDoesntExistCantBeSettled(uint256,address) (runs: 5000, μ: 98240, ~: 98105)
+[PASS] testFuzz_aReportRefundsOnlyAnOpenPaymentThatFailed(uint256,bytes32) (runs: 5000, μ: 755016, ~: 755058)
+[PASS] testFuzz_metadataOfAnyOtherLengthIsRefused(uint8) (runs: 5000, μ: 242852, ~: 242429)
+[PASS] testFuzz_onlyTheForwarderCanDeliverAReport(address,bytes,bytes) (runs: 5000, μ: 294916, ~: 294687)
+[PASS] testFuzz_onlyTheWorkflowsReportsAreTaken(address,bytes10) (runs: 5000, μ: 372721, ~: 373034)
+[PASS] test_aConfirmedPaymentCantBeRefunded() (gas: 465426)
+[PASS] test_aFailedDeliveryIsRefunded() (gas: 414390)
+[PASS] test_aForgedReportRefundsNothing() (gas: 1506938)
+[PASS] test_aPayeeThatBurnsGasCantStopTheRelease() (gas: 912166)
+[PASS] test_aPayerCantTakeARefundTwiceByReentering() (gas: 933865)
+[PASS] test_aPaymentNeedsAPayeeAndAnAmount() (gas: 144471)
+[PASS] test_aRefundHappensOnlyOnce() (gas: 602882)
+[PASS] test_aRefundThePayerRefusesIsKeptForThemToWithdraw() (gas: 1180636)
+[PASS] test_aRefundsReportTakesLittleGas() (gas: 334558)
+[PASS] test_aReportBeforeOrWithoutAFailureRefundsNothing() (gas: 469302)
+[PASS] test_aReportForAnotherEscrowRefundsNothing() (gas: 505355)
+[PASS] test_aReportThatFailedCanBeDeliveredAgainOnlyWhileItsDue() (gas: 494373)
+[PASS] test_aReportWithTooLittleGasIsRefusedAndCanBeSentAgain() (gas: 412629)
+[PASS] test_aShipmentsReferenceNamesItsChainEscrowAndPayment() (gas: 318502)
+[PASS] test_aWorkflowsNameIsEncodedAsCREDoes() (gas: 26905)
+[PASS] test_metadataOf62BytesIsTaken() (gas: 292546)
+[PASS] test_onlyThePayerCanConfirmDelivery() (gas: 255594)
+[PASS] test_reenteringToSettleAnotherPaymentIsHarmless() (gas: 1042530)
+[PASS] test_refundablePaymentNamesOnlyWhatsDue() (gas: 379775)
+[PASS] test_theEscrowKeepsItsSettings() (gas: 56294)
+[PASS] test_theEscrowRefusesBadSettings() (gas: 12470)
+[PASS] test_theEscrowSaysItTakesReports() (gas: 24765)
+[PASS] test_theForwarderDeliversOnlyToReceivers() (gas: 300015)
+[PASS] test_theLeastGasTheForwarderTakesCoversTheCostliestRefund() (gas: 1520765)
+[PASS] test_thePayeeCanClaimThePaymentOnceDelivered() (gas: 375224)
+[PASS] test_thePayerCanClaimARefundOnceDeliveryFailed() (gas: 479535)
+Suite result: ok. 33 passed; 0 failed; 0 skipped; finished in 12.57s (12.57s CPU time)
+
+Ran 4 tests for test/DeliveryTracker.t.sol:DeliveryTrackerTest
+[PASS] testFuzz_onlyTheCarrierCanRecord(address,bytes32) (runs: 5000, μ: 63427, ~: 63793)
+[PASS] test_aShipmentNeedsAReferenceAndTheTrackerACarrier() (gas: 57912)
+[PASS] test_theCarrierRecordsEachOutcomeOnce() (gas: 208609)
+[PASS] test_theFailureEventsTopicIsTheWorkflows() (gas: 306)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 587.94ms (587.36ms CPU time)
 
 Ran 4 tests for test/Vectors.t.sol:VectorsTest
 [PASS] test_eachRefundsPayloadIsTheVectors() (gas: 299079)
 [PASS] test_theNameTopicSelectorAndWorkflowIdAreTheVectors() (gas: 408649)
 [PASS] test_theReportAndItsMetadataAreTheVectors() (gas: 254069)
-[PASS] test_theVectorsReportRefundsItsPayment() (gas: 1996655)
-Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 23.32ms (24.51ms CPU time)
-
-Ran 4 tests for test/DeliveryTracker.t.sol:DeliveryTrackerTest
-[PASS] testFuzz_onlyTheCarrierCanRecord(address,bytes32) (runs: 1000, μ: 63447, ~: 63793)
-[PASS] test_aShipmentNeedsAReferenceAndTheTrackerACarrier() (gas: 57912)
-[PASS] test_theCarrierRecordsEachOutcomeOnce() (gas: 208609)
-[PASS] test_theFailureEventsTopicIsTheWorkflows() (gas: 306)
-Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 398.79ms (398.45ms CPU time)
-
-Ran 33 tests for test/AutoRefund.t.sol:AutoRefundTest
-[PASS] testFuzz_aPayloadOfAnyOtherLengthIsRefused(bytes) (runs: 1000, μ: 50567, ~: 49991)
-[PASS] testFuzz_aPaymentIsHeldAsMade(uint96,address) (runs: 1000, μ: 195048, ~: 195107)
-[PASS] testFuzz_aPaymentThatDoesntExistCantBeSettled(uint256,address) (runs: 1000, μ: 98188, ~: 98061)
-[PASS] testFuzz_aReportRefundsOnlyAnOpenPaymentThatFailed(uint256,bytes32) (runs: 1000, μ: 754958, ~: 754982)
-[PASS] testFuzz_metadataOfAnyOtherLengthIsRefused(uint8) (runs: 1000, μ: 242829, ~: 242429)
-[PASS] testFuzz_onlyTheForwarderCanDeliverAReport(address,bytes,bytes) (runs: 1000, μ: 294783, ~: 294218)
-[PASS] testFuzz_onlyTheWorkflowsReportsAreTaken(address,bytes10) (runs: 1000, μ: 372740, ~: 373024)
-[PASS] test_aConfirmedPaymentCantBeRefunded() (gas: 465394)
-[PASS] test_aFailedDeliveryIsRefunded() (gas: 414334)
-[PASS] test_aForgedReportRefundsNothing() (gas: 1507014)
-[PASS] test_aPayeeThatBurnsGasCantStopTheRelease() (gas: 912100)
-[PASS] test_aPayerCantTakeARefundTwiceByReentering() (gas: 933764)
-[PASS] test_aPaymentNeedsAPayeeAndAnAmount() (gas: 144471)
-[PASS] test_aRefundHappensOnlyOnce() (gas: 602916)
-[PASS] test_aRefundThePayerRefusesIsKeptForThemToWithdraw() (gas: 1180313)
-[PASS] test_aRefundsReportTakesLittleGas() (gas: 334568)
-[PASS] test_aReportBeforeOrWithoutAFailureRefundsNothing() (gas: 469282)
-[PASS] test_aReportForAnotherEscrowRefundsNothing() (gas: 505335)
-[PASS] test_aReportThatFailedCanBeDeliveredAgainOnlyWhileItsDue() (gas: 494373)
-[PASS] test_aReportWithTooLittleGasIsRefusedAndCanBeSentAgain() (gas: 412617)
-[PASS] test_aShipmentsReferenceNamesItsChainEscrowAndPayment() (gas: 318480)
-[PASS] test_aWorkflowsNameIsEncodedAsCREDoes() (gas: 26905)
-[PASS] test_metadataOf62BytesIsTaken() (gas: 292498)
-[PASS] test_onlyThePayerCanConfirmDelivery() (gas: 255528)
-[PASS] test_reenteringToSettleAnotherPaymentIsHarmless() (gas: 1042452)
-[PASS] test_refundablePaymentNamesOnlyWhatsDue() (gas: 379687)
-[PASS] test_theEscrowKeepsItsSettings() (gas: 56317)
-[PASS] test_theEscrowRefusesBadSettings() (gas: 12470)
-[PASS] test_theEscrowSaysItTakesReports() (gas: 24765)
-[PASS] test_theForwarderDeliversOnlyToReceivers() (gas: 300015)
-[PASS] test_theLeastGasTheForwarderTakesCoversTheCostliestRefund() (gas: 1520721)
-[PASS] test_thePayeeCanClaimThePaymentOnceDelivered() (gas: 375114)
-[PASS] test_thePayerCanClaimARefundOnceDeliveryFailed() (gas: 479635)
-Suite result: ok. 33 passed; 0 failed; 0 skipped; finished in 1.65s (7.89s CPU time)
+[PASS] test_theVectorsReportRefundsItsPayment() (gas: 1997130)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 8.27ms (6.71ms CPU time)
 
 Ran 1 test for test/Invariants.t.sol:InvariantsTest
 [PASS]
@@ -64,42 +64,42 @@ InvariantsTest invariants:
 [PASS] invariant_noForgedReportIsTaken
 [PASS] invariant_paymentsAndRefundsBalance
 [PASS] invariant_theEscrowHoldsExactlyWhatItOwes
- InvariantsTest invariants (runs: 256, calls: 25600, reverts: 0)
+ InvariantsTest invariants (runs: 512, calls: 76800, reverts: 0)
 
 ╭----------+-----------------+-------+---------+----------╮
 | Contract | Selector        | Calls | Reverts | Discards |
 +=========================================================+
-| Handler  | changeWallet    | 2593  | 0       | 0        |
+| Handler  | changeWallet    | 7504  | 0       | 0        |
 |----------+-----------------+-------+---------+----------|
-| Handler  | claimPayment    | 2576  | 0       | 0        |
+| Handler  | claimPayment    | 7702  | 0       | 0        |
 |----------+-----------------+-------+---------+----------|
-| Handler  | claimRefund     | 2641  | 0       | 0        |
+| Handler  | claimRefund     | 7777  | 0       | 0        |
 |----------+-----------------+-------+---------+----------|
-| Handler  | confirmDelivery | 2545  | 0       | 0        |
+| Handler  | confirmDelivery | 7692  | 0       | 0        |
 |----------+-----------------+-------+---------+----------|
-| Handler  | forgedReport    | 2574  | 0       | 0        |
+| Handler  | forgedReport    | 7824  | 0       | 0        |
 |----------+-----------------+-------+---------+----------|
-| Handler  | pay             | 2514  | 0       | 0        |
+| Handler  | pay             | 7553  | 0       | 0        |
 |----------+-----------------+-------+---------+----------|
-| Handler  | recordDelivered | 2427  | 0       | 0        |
+| Handler  | recordDelivered | 7755  | 0       | 0        |
 |----------+-----------------+-------+---------+----------|
-| Handler  | recordFailed    | 2536  | 0       | 0        |
+| Handler  | recordFailed    | 7749  | 0       | 0        |
 |----------+-----------------+-------+---------+----------|
-| Handler  | report          | 2598  | 0       | 0        |
+| Handler  | report          | 7635  | 0       | 0        |
 |----------+-----------------+-------+---------+----------|
-| Handler  | withdraw        | 2596  | 0       | 0        |
+| Handler  | withdraw        | 7609  | 0       | 0        |
 ╰----------+-----------------+-------+---------+----------╯
 
-Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 68.11s (68.09s CPU time)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 110.29s (110.28s CPU time)
 
-Ran 4 test suites in 68.12s (70.19s CPU time): 42 tests passed, 0 failed, 0 skipped (42 total tests)
+Ran 4 test suites in 110.29s (123.45s CPU time): 42 tests passed, 0 failed, 0 skipped (42 total tests)
 
 ╭-------------------------+-------------------+------------------+----------------+-----------------╮
 | File                    | % Lines           | % Statements     | % Branches     | % Funcs         |
 +===================================================================================================+
-| src/AutoRefund.sol      | 100.00% (88/88)   | 97.48% (116/119) | 86.36% (19/22) | 100.00% (14/14) |
+| src/AutoRefund.sol      | 100.00% (89/89)   | 97.50% (117/120) | 86.36% (19/22) | 100.00% (14/14) |
 |-------------------------+-------------------+------------------+----------------+-----------------|
 | src/DeliveryTracker.sol | 100.00% (16/16)   | 100.00% (16/16)  | 100.00% (4/4)  | 100.00% (4/4)   |
 |-------------------------+-------------------+------------------+----------------+-----------------|
-| Total                   | 100.00% (104/104) | 97.78% (132/135) | 88.46% (23/26) | 100.00% (18/18) |
+| Total                   | 100.00% (105/105) | 97.79% (133/136) | 88.46% (23/26) | 100.00% (18/18) |
 ╰-------------------------+-------------------+------------------+----------------+-----------------╯

@@ -13,7 +13,7 @@ All notable changes to Chainlink Log-Triggered Auto-Refund are documented here. 
 - Unit, fuzz and invariant tests with Foundry, and the workflow's tests with the SDK's test runtime and Go's fuzzing.
 - Test vectors that the Solidity and Go tests both check, so the escrow and the workflow agree on every byte of a report.
 - An end-to-end test that runs the workflow's handler against the contracts on anvil.
-- hevm properties, an Echidna and Medusa harness, and planted bugs that each check must catch.
+- hevm properties, an Echidna and Medusa harness, and ten planted bugs, each caught by the tests and by Echidna and Medusa, and seven by hevm.
 - A demo on a local chain, and on a fork of Sepolia with Chainlink's own forwarders.
 - CI: the build and tests, coverage, the demo, the workflow's WebAssembly build, fuzzing, the end-to-end test, the property tools, and Slither, Wake, forge lint, golangci-lint, gosec, govulncheck, OSV-Scanner and gitleaks.
 
