@@ -187,9 +187,29 @@ MUTANTS = [
         ],
     ),
     (
-        "reentrant",
-        "drops the lock on withdraw, so a token can call back into it",
+        "reentrant-open",
+        "drops the lock on open, so a token can call back into it, or into another function from it",
+        [("@nonreentrant\ndef open(", "def open(")],
+    ),
+    (
+        "reentrant-top-up",
+        "drops the lock on top_up, so a token can call back into it, or into another function from it",
+        [("@nonreentrant\ndef top_up(", "def top_up(")],
+    ),
+    (
+        "reentrant-top-up-many",
+        "drops the lock on top_up_many, so a token can call back into it, or into another function from it",
+        [("@nonreentrant\ndef top_up_many(", "def top_up_many(")],
+    ),
+    (
+        "reentrant-withdraw",
+        "drops the lock on withdraw, so a token can call back into it, or into another function from it",
         [("@nonreentrant\ndef withdraw(", "def withdraw(")],
+    ),
+    (
+        "reentrant-cancel",
+        "drops the lock on cancel, so a token can call back into it, or into another function from it",
+        [("@nonreentrant\ndef cancel(", "def cancel(")],
     ),
     (
         "runs-out-on",

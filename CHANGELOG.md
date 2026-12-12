@@ -10,7 +10,7 @@ All notable changes to Base Streaming Micro-Payroll are documented here. The for
 - `rate_for()`, which works out a rate from a salary, and `earned()`, `withdrawable()` and `runs_out()`, which say where a stream stands.
 - Tokens that take a fee or answer false refused, tokens that answer nothing accepted, and a re-entrancy lock on every function that moves tokens.
 - `MockToken`, a plain ERC-20 token for the tests and the example.
-- Tests with titanoboa, with hostile tokens, a Hypothesis model of what a stream earns and a stateful model of the whole payroll, line coverage of the payroll, and 18 planted bugs the tests must find, in `scripts/mutants.py`.
+- Tests with titanoboa, with hostile tokens, a Hypothesis model of what a stream earns and a stateful model of the whole payroll, line coverage of the payroll, and 22 planted bugs the tests must find, in `scripts/mutants.py`.
 - A Solidity harness, in `harness/`, that deploys the payroll's compiled bytecode, which hevm proves properties of, and Echidna and Medusa run a stateful model against, with a canary that shows the run reaches every state it must.
 - `scripts/demo.py`, which runs a payroll of three on titanoboa's local EVM, and streams Circle's test USDC on a fork of Base Sepolia.
 - `scripts/gas.sh`, which measures each transaction's gas on a local anvil chain, and `scripts/on_base.py`, which runs the payroll's deployment on Base's nodes by `eth_call`.

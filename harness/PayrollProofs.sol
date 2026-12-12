@@ -15,11 +15,17 @@ import {Actor, IPayroll, PayrollHarness, Stream} from "./PayrollHarness.sol";
 /// can act on a stream, where an unknown caller leads it to a jump it can't follow. They're kept
 /// for a later hevm to try. The Hypothesis tests, Echidna and Medusa check each of them.
 ///
-/// Each holds for every opening time, delay, cliff and later time, for each of four streams, from
-/// the least rate and funds there can be to the most, and a batch's amounts and whoever else calls
-/// are left unknown too. With a stream's rate or funds unknown as well, the payroll's arithmetic
-/// would have the solver multiply and divide unknowns, which it can't settle in any reasonable
-/// time. The Hypothesis tests, Echidna and Medusa try rates and funds of every size.
+/// Each holds for four fixed streams, from the least rate and funds there can be to the most,
+/// opened at any time below 2^40 seconds, after any delay below 2^32 seconds, with any cliff and at
+/// any later time below 2^64 seconds, the widths of their parameters, and a batch's amounts and
+/// whoever else calls are left unknown too. With a stream's rate or funds unknown as well, the
+/// payroll's arithmetic would have the solver multiply and divide unknowns, which it can't settle
+/// in any reasonable time. The Hypothesis tests, Echidna and Medusa try rates and funds of every
+/// size.
+///
+/// The check_ functions hold the payroll to its own views, withdrawable() and earned(): that
+/// earned() follows the specification is the first unproven_ property, so it rests on the
+/// Hypothesis tests, Echidna and Medusa, not on a proof.
 contract PayrollProofs is PayrollHarness {
     Actor internal immutable employer;
     Actor internal immutable worker;

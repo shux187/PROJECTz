@@ -243,20 +243,24 @@ REENTRANT_TOKEN = """
 balanceOf: public(HashMap[address, uint256])
 allowance: public(HashMap[address, HashMap[address, uint256]])
 target: public(address)
-stream_id: public(uint256)
+data: public(Bytes[4096])
 attacking: public(bool)
 tried: public(bool)
 got_in: public(bool)
 
 @external
-def attack(target: address, stream_id: uint256):
+def attack(target: address, data: Bytes[4096]):
     self.target = target
-    self.stream_id = stream_id
+    self.data = data
     self.attacking = True
 
 @external
-def withdraw_from(target: address, stream_id: uint256) -> uint256:
-    return abi_decode(raw_call(target, abi_encode(stream_id, method_id=method_id("withdraw(uint256)")), max_outsize=32), uint256)
+def act(target: address, data: Bytes[4096]):
+    raw_call(target, data)
+
+@external
+def approve_for_itself(spender: address, amount: uint256):
+    self.allowance[self][spender] = amount
 
 @external
 def mint(to: address, amount: uint256):
@@ -267,14 +271,18 @@ def approve(spender: address, amount: uint256) -> bool:
     self.allowance[msg.sender][spender] = amount
     return True
 
+@internal
+def _call_back():
+    if self.attacking:
+        self.attacking = False
+        self.tried = True
+        self.got_in = raw_call(self.target, self.data, revert_on_failure=False)
+
 @external
 def transfer(to: address, amount: uint256) -> bool:
     self.balanceOf[msg.sender] -= amount
     self.balanceOf[to] += amount
-    if self.attacking:
-        self.attacking = False
-        self.tried = True
-        self.got_in = raw_call(self.target, abi_encode(self.stream_id, method_id=method_id("withdraw(uint256)")), revert_on_failure=False)
+    self._call_back()
     return True
 
 @external
@@ -282,6 +290,7 @@ def transferFrom(sender: address, to: address, amount: uint256) -> bool:
     self.allowance[sender][msg.sender] -= amount
     self.balanceOf[sender] -= amount
     self.balanceOf[to] += amount
+    self._call_back()
     return True
 """
 

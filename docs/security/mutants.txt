@@ -1,42 +1,50 @@
 $ uv run python scripts/mutants.py
-The payroll as it is: the tests pass, in 170 s
+The payroll as it is: the tests pass, in 24 s
 
-cliff: found in 19 s, by tests/test_payroll.py::test_nothing_is_earned_before_the_cliff
+cliff: found in 8 s, by tests/test_payroll.py::test_nothing_is_earned_before_the_cliff
   The bug pays from the start, through the cliff.
-round-up: found in 22 s, by tests/test_payroll.py::test_a_worker_earns_exactly_the_seconds_elapsed
+round-up: found in 8 s, by tests/test_payroll.py::test_a_worker_earns_exactly_the_seconds_elapsed
   The bug rounds what's earned up, not down.
-lasts-floor: found in 25 s, by tests/test_payroll.py::test_funds_last_until_runs_out_and_no_longer
+lasts-floor: found in 10 s, by tests/test_payroll.py::test_funds_last_until_runs_out_and_no_longer
   The bug rounds how long the funds last down, so the last unit is paid a second early.
-ran-out-late: found in 30 s, by tests/test_payroll.py::test_funds_last_until_runs_out_and_no_longer
+ran-out-late: found in 10 s, by tests/test_payroll.py::test_funds_last_until_runs_out_and_no_longer
   The bug works out what's earned past the moment the funds run out, so pays more than them.
-cancel-takes-pay: found in 26 s, by tests/test_hostile.py::test_a_worker_the_token_blocks_can_t_stop_the_employer_cancelling
+cancel-takes-pay: found in 7 s, by tests/test_hostile.py::test_a_worker_the_token_blocks_can_t_stop_the_employer_cancelling
   The bug returns to the employer, on cancelling, what the worker has earned but not withdrawn.
-cancel-twice: found in 23 s, by tests/test_payroll.py::test_a_stream_can_t_be_cancelled_twice
+cancel-twice: found in 9 s, by tests/test_payroll.py::test_a_stream_can_t_be_cancelled_twice
   The bug lets a stream be cancelled again.
-anyone-withdraws: found in 28 s, by tests/test_payroll.py::test_only_the_worker_can_withdraw
+anyone-withdraws: found in 9 s, by tests/test_payroll.py::test_only_the_worker_can_withdraw
   The bug lets anyone withdraw a worker's pay, to themselves.
-anyone-cancels: found in 31 s, by tests/test_payroll.py::test_only_the_employer_can_cancel
+anyone-cancels: found in 9 s, by tests/test_payroll.py::test_only_the_employer_can_cancel
   The bug lets anyone cancel a stream, and take back its unearned funds.
-anyone-tops-up: found in 28 s, by tests/test_payroll.py::test_a_batch_with_someone_else_s_stream_changes_nothing
+anyone-tops-up: found in 9 s, by tests/test_payroll.py::test_a_batch_with_someone_else_s_stream_changes_nothing
   The bug lets anyone top up an employer's stream.
-top-up-cancelled: found in 33 s, by tests/test_payroll.py::test_a_cancelled_stream_can_t_be_topped_up
+top-up-cancelled: found in 9 s, by tests/test_payroll.py::test_a_cancelled_stream_can_t_be_topped_up
   The bug lets a cancelled stream be topped up, paying the worker past its end.
-too-full: found in 34 s, by tests/test_payroll.py::test_a_top_up_must_add_something_and_not_too_much
+too-full: found in 9 s, by tests/test_payroll.py::test_a_top_up_must_add_something_and_not_too_much
   The bug refuses a top up to exactly the most a stream can hold.
-backdated: found in 34 s, by tests/test_payroll.py::test_opening_refuses[change5-the start is in the past]
+backdated: found in 10 s, by tests/test_payroll.py::test_opening_refuses[change5-the start is in the past]
   The bug lets a stream start in the past, paying for time before it was opened.
-batch-pull: found in 28 s, by tests/test_payroll.py::test_a_whole_payroll_is_topped_up_with_one_transfer
+batch-pull: found in 9 s, by tests/test_payroll.py::test_a_whole_payroll_is_topped_up_with_one_transfer
   The bug takes only the first amount of a batch, but adds them all.
-withdrawn-reset: found in 26 s, by tests/test_payroll.py::test_rounding_never_builds_up
+withdrawn-reset: found in 9 s, by tests/test_payroll.py::test_rounding_never_builds_up
   The bug records only the latest withdrawal, so a worker can withdraw the same pay again.
-fee-taken: found in 20 s, by tests/test_hostile.py::test_a_token_that_takes_a_fee_is_refused
+fee-taken: found in 7 s, by tests/test_hostile.py::test_a_token_that_takes_a_fee_is_refused
   The bug accepts a token that delivers less than the amount sent.
-false-success: found in 17 s, by tests/test_hostile.py::test_a_token_that_returns_false_is_refused
+false-success: found in 9 s, by tests/test_hostile.py::test_a_token_that_returns_false_is_refused
   The bug ignores a token's refusal to pay out.
-reentrant: found in 18 s, by tests/test_hostile.py::test_a_token_that_calls_back_in_is_kept_out
-  The bug drops the lock on withdraw, so a token can call back into it.
-runs-out-on: found in 24 s, by tests/test_payroll.py::test_cancelling_before_the_start_returns_everything
+reentrant-open: found in 8 s, by tests/test_hostile.py::test_a_token_that_calls_back_in_is_kept_out[withdraw-open]
+  The bug drops the lock on open, so a token can call back into it, or into another function from it.
+reentrant-top-up: found in 8 s, by tests/test_hostile.py::test_a_token_that_calls_back_in_is_kept_out[withdraw-top_up]
+  The bug drops the lock on top_up, so a token can call back into it, or into another function from it.
+reentrant-top-up-many: found in 8 s, by tests/test_hostile.py::test_a_token_that_calls_back_in_is_kept_out[withdraw-top_up_many]
+  The bug drops the lock on top_up_many, so a token can call back into it, or into another function from it.
+reentrant-withdraw: found in 8 s, by tests/test_hostile.py::test_a_token_that_calls_back_in_is_kept_out[withdraw-open]
+  The bug drops the lock on withdraw, so a token can call back into it, or into another function from it.
+reentrant-cancel: found in 8 s, by tests/test_hostile.py::test_a_token_that_calls_back_in_is_kept_out[withdraw-cancel]
+  The bug drops the lock on cancel, so a token can call back into it, or into another function from it.
+runs-out-on: found in 9 s, by tests/test_payroll.py::test_cancelling_before_the_start_returns_everything
   The bug says a cancelled stream runs out when its funds would have, not when it ended.
 
-18 of 18 planted bugs found.
+22 of 22 planted bugs found.
 exit status: 0

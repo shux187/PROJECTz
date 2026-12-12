@@ -2,6 +2,7 @@
 that returns false, one that returns nothing, one with a block list, and one that calls back in."""
 
 import boa
+import pytest
 from conftest import (
     BLOCKING_TOKEN,
     DAY,
@@ -109,17 +110,33 @@ def test_a_worker_the_token_blocks_can_t_stop_the_employer_cancelling():
     assert token.balanceOf(payroll) == 0
 
 
-def test_a_token_that_calls_back_in_is_kept_out():
-    token, payroll, employer, _ = setup(REENTRANT_TOKEN, "ReentrantToken")
-    # The token itself is the worker, so its call back in would pass the worker's check.
-    sid = open_stream(payroll, employer, token.address, RATE, amount=AMOUNT)
+@pytest.mark.parametrize("inner", ["open", "top_up", "top_up_many", "cancel", "withdraw"])
+@pytest.mark.parametrize("outer", ["withdraw", "top_up"])
+def test_a_token_that_calls_back_in_is_kept_out(outer, inner):
+    """The token calls back into the payroll from inside a transfer: one paying out, in withdraw,
+    or one paying in, in top_up. Every function that changes a stream refuses it."""
+    token, payroll, _, _ = setup(REENTRANT_TOKEN, "ReentrantToken")
+    # The token itself is the employer and the worker, so its calls pass every check but the lock.
+    token.mint(token.address, 10**9 * UNITS)
+    token.approve_for_itself(payroll.address, 2**256 - 1)
+    token.act(payroll.address, payroll.open.prepare_calldata(token.address, RATE, 0, 0, AMOUNT))
+    sid = payroll.count()
     boa.env.time_travel(seconds=DAY)
-    token.attack(payroll.address, sid)
-    before = token.balanceOf(employer)
-    with boa.env.prank(employer):
-        payroll.cancel(sid)
+    calls = {
+        "open": payroll.open.prepare_calldata(token.address, RATE, 0, 0, UNITS),
+        "top_up": payroll.top_up.prepare_calldata(sid, UNITS),
+        "top_up_many": payroll.top_up_many.prepare_calldata([sid], [UNITS]),
+        "cancel": payroll.cancel.prepare_calldata(sid),
+        "withdraw": payroll.withdraw.prepare_calldata(sid),
+    }
+    token.attack(payroll.address, calls[inner])
+    token.act(payroll.address, calls[outer])
     assert token.tried() and not token.got_in()
-    assert token.balanceOf(employer) - before == AMOUNT - DAILY
-    # Called on its own, not from inside a transfer, the same withdrawal goes through.
-    assert token.withdraw_from(payroll.address, sid) == DAILY
-    assert token.balanceOf(payroll) == 0
+    # Only the outer call took effect.
+    stream = payroll.streams(sid)
+    assert payroll.count() == 1 and not stream.cancelled
+    assert stream.funded == AMOUNT + (UNITS if outer == "top_up" else 0)
+    assert stream.withdrawn == (DAILY if outer == "withdraw" else 0)
+    assert token.balanceOf(payroll) == stream.funded - stream.withdrawn
+    # Called on its own, not from inside a transfer, the same call goes through.
+    token.act(payroll.address, calls[inner])
