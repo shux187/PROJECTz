@@ -1,0 +1,60 @@
+$ medusa fuzz --config medusa.json
+⇾ Reading the configuration file at: medusa.json
+⇾ Compiling targets with crytic-compile
+⇾ Running command:
+~/.local/bin/crytic-compile test/fuzz/RefundProperties.sol --export-format solc --solc-args --evm-version prague --optimize
+⇾ Finished compiling targets in 2s
+⇾ artifacts: Medusa is running against a new set of build artifacts
+⇾ Running with a timeout of 300 seconds
+⇾ Setting up test chain
+⇾ Finished setting up test chain
+⇾ Creating corpus...
+⇾ Fuzzing with 4 workers
+⇾ [NOT STARTED] Assertion Test: RefundProperties.claimPayment(uint256,uint8)
+⇾ fuzz: elapsed:       0s, calls:          0 (     0/sec), seq/s:      0, branches:     98, corpus:     0, failures: 0/0, gas/s:            0
+⇾ [NOT STARTED] Assertion Test: RefundProperties.confirmDelivery(uint256,uint8)
+⇾ [NOT STARTED] Assertion Test: RefundProperties.forgedReport(uint256,uint8,address,bytes32)
+⇾ [NOT STARTED] Assertion Test: RefundProperties.pay(uint8,uint8,uint256)
+⇾ [NOT STARTED] Assertion Test: RefundProperties.recordOutcome(uint256,bool)
+⇾ [NOT STARTED] Assertion Test: RefundProperties.report(uint256)
+⇾ [NOT STARTED] Assertion Test: RefundProperties.setRefuses(uint8,bool)
+⇾ [NOT STARTED] Assertion Test: RefundProperties.claimRefund(uint256,uint8)
+⇾ [NOT STARTED] Assertion Test: RefundProperties.withdraw(uint8)
+⇾ [NOT STARTED] Assertion Test: RefundProperties.checkPayments()
+⇾ fuzz: elapsed:       3s, calls:      15426 (  5141/sec), seq/s:    102, branches:   1165, corpus:    39, failures: 0/307, gas/s:    384279923
+⇾ fuzz: elapsed:       6s, calls:      29815 (  4792/sec), seq/s:     95, branches:   1165, corpus:    39, failures: 0/594, gas/s:    368054300
+⇾ fuzz: elapsed:       9s, calls:      41682 (  3955/sec), seq/s:     78, branches:   1165, corpus:    39, failures: 0/831, gas/s:    300291860
+⇾ fuzz: elapsed:      12s, calls:      56675 (  4996/sec), seq/s:     99, branches:   1165, corpus:    39, failures: 0/1131, gas/s:    384127478
+⇾ fuzz: elapsed:      15s, calls:      70952 (  4757/sec), seq/s:     95, branches:   1165, corpus:    39, failures: 0/1417, gas/s:    357312958
+⇾ fuzz: elapsed:      18s, calls:      86118 (  5054/sec), seq/s:    100, branches:   1165, corpus:    39, failures: 0/1720, gas/s:    386741549
+⇾ fuzz: elapsed:      21s, calls:     101897 (  5259/sec), seq/s:    105, branches:   1165, corpus:    39, failures: 0/2036, gas/s:    397133046
+⇾ fuzz: elapsed:      24s, calls:     116477 (  4859/sec), seq/s:     97, branches:   1165, corpus:    39, failures: 0/2328, gas/s:    371012753
+⇾ fuzz: elapsed:      27s, calls:     130797 (  4772/sec), seq/s:     95, branches:   1165, corpus:    39, failures: 0/2614, gas/s:    364312538
+⇾ fuzz: elapsed:      30s, calls:     146149 (  5115/sec), seq/s:    102, branches:   1165, corpus:    39, failures: 0/2922, gas/s:    388526105
+⇾ fuzz: elapsed:      33s, calls:     161594 (  5146/sec), seq/s:    102, branches:   1165, corpus:    39, failures: 0/3231, gas/s:    393616700
+⇾ fuzz: elapsed:      36s, calls:     177210 (  5204/sec), seq/s:    103, branches:   1165, corpus:    39, failures: 0/3542, gas/s:    397447156
+⇾ fuzz: elapsed:      39s, calls:     193013 (  5267/sec), seq/s:    105, branches:   1165, corpus:    39, failures: 0/3858, gas/s:    402484847
+⇾ fuzz: elapsed:      42s, calls:     208757 (  5247/sec), seq/s:    104, branches:   1165, corpus:    39, failures: 0/4173, gas/s:    398093459
+⇾ fuzz: elapsed:      45s, calls:     221516 (  4251/sec), seq/s:     85, branches:   1165, corpus:    39, failures: 0/4429, gas/s:    325791405
+⇾ fuzz: elapsed:      48s, calls:     237105 (  5194/sec), seq/s:    103, branches:   1165, corpus:    39, failures: 0/4740, gas/s:    397018733
+⇾ fuzz: elapsed:      51s, calls:     252871 (  5255/sec), seq/s:    104, branches:   1165, corpus:    39, failures: 0/5055, gas/s:    398566180
+⇾ fuzz: elapsed:      54s, calls:     268664 (  5262/sec), seq/s:    105, branches:   1165, corpus:    39, failures: 0/5371, gas/s:    401040509
+⇾ fuzz: elapsed:      57s, calls:     283701 (  5011/sec), seq/s:    100, branches:   1165, corpus:    39, failures: 0/5672, gas/s:    383615093
+⇾ fuzz: elapsed:    1m00s, calls:     299287 (  5194/sec), seq/s:    103, branches:   1165, corpus:    39, failures: 0/5984, gas/s:    392413320
+⇾ fuzz: elapsed:    1m03s, calls:     314655 (  5121/sec), seq/s:    102, branches:   1165, corpus:    39, failures: 0/6291, gas/s:    393065299
+⇾ Transaction test limit reached, halting now...
+⇾ Fuzzer stopped, test results follow below ...
+⇾ [PASSED] Assertion Test: RefundProperties.checkPayments()
+⇾ [PASSED] Assertion Test: RefundProperties.claimPayment(uint256,uint8)
+⇾ [PASSED] Assertion Test: RefundProperties.claimRefund(uint256,uint8)
+⇾ [PASSED] Assertion Test: RefundProperties.confirmDelivery(uint256,uint8)
+⇾ [PASSED] Assertion Test: RefundProperties.forgedReport(uint256,uint8,address,bytes32)
+⇾ [PASSED] Assertion Test: RefundProperties.pay(uint8,uint8,uint256)
+⇾ [PASSED] Assertion Test: RefundProperties.recordOutcome(uint256,bool)
+⇾ [PASSED] Assertion Test: RefundProperties.report(uint256)
+⇾ [PASSED] Assertion Test: RefundProperties.setRefuses(uint8,bool)
+⇾ [PASSED] Assertion Test: RefundProperties.withdraw(uint8)
+⇾ Test summary: 10 test(s) passed, 0 test(s) failed
+⇾ lcov report(s) saved to: medusa-corpus/coverage/lcov.info
+took 65 s
+exit status: 0

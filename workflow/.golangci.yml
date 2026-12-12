@@ -1,0 +1,21 @@
+# golangci-lint's settings: the standard linters, staticcheck among them, plus gosec for security,
+# and linters for error handling, spelling and needless code. Run with `golangci-lint run`.
+version: "2"
+
+run:
+  # The end-to-end test is linted too.
+  build-tags: [e2e]
+
+linters:
+  default: standard
+  enable:
+    - gosec
+    - errorlint
+    - gocritic
+    - misspell
+    - nolintlint
+    - unconvert
+
+formatters:
+  enable:
+    - gofmt

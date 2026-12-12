@@ -1,0 +1,32 @@
+{
+  "about": "Shared by the escrow's tests (test/Vectors.t.sol) and the workflow's (workflow/vectors_test.go), so both sides agree on how a refund's report is encoded, and on where its header's fields sit. Written by hand-run commands, with Foundry's cast and Python's hashlib, not by either side's code.",
+  "workflowName": "p115-auto-refund",
+  "workflowNameEncoded": "0x63393634656632316264",
+  "workflowOwner": "0xb019c8FD666EB1d388F378C5f2577dc3Aa8aFaE7",
+  "workflowId": "0xc4a79d80ea33cf20d7449c2dfc9b685235700f7ed0cbaaa2d5b88e21dbd2cbb8",
+  "executionId": "0xd642a2cb87d2fda2736e06c48ea928cc265f04fcd84980bc38b9646a0d6255e7",
+  "reportId": "0x0001",
+  "deliveryFailedTopic": "0xf6d57dbeba9a7e2ce77acbd5eb34259dfd382b20db67c5a3b9f70ad49339b4e9",
+  "refundablePaymentSelector": "0xefb06774",
+  "chainId": "11155111",
+  "escrow": "0xB8E61B101f073b977b17734d5c41630F81bbfa6A",
+  "refunds": [
+    {
+      "paymentId": "1",
+      "shipment": "0x540d2529c484c77de29ce8a63d91634290c7ff01fce093a8850df62e38871d9d",
+      "payload": "0x0000000000000000000000000000000000000000000000000000000000000001540d2529c484c77de29ce8a63d91634290c7ff01fce093a8850df62e38871d9d"
+    },
+    {
+      "paymentId": "2",
+      "shipment": "0xe60db215b0864b772e11ca020150410dabbd7f6281b8d70f04a18b9e5e105a72",
+      "payload": "0x0000000000000000000000000000000000000000000000000000000000000002e60db215b0864b772e11ca020150410dabbd7f6281b8d70f04a18b9e5e105a72"
+    },
+    {
+      "paymentId": "115792089237316195423570985008687907853269984665640564039457584007913129639935",
+      "shipment": "0x80e7959d545d804d290961f68998643b3563ecf30ee45a59e0f319a11030f987",
+      "payload": "0xffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff80e7959d545d804d290961f68998643b3563ecf30ee45a59e0f319a11030f987"
+    }
+  ],
+  "rawReport": "0x01d642a2cb87d2fda2736e06c48ea928cc265f04fcd84980bc38b9646a0d6255e7693b64600000000100000001c4a79d80ea33cf20d7449c2dfc9b685235700f7ed0cbaaa2d5b88e21dbd2cbb863393634656632316264b019c8fd666eb1d388f378c5f2577dc3aa8afae700010000000000000000000000000000000000000000000000000000000000000001540d2529c484c77de29ce8a63d91634290c7ff01fce093a8850df62e38871d9d",
+  "metadata": "0xc4a79d80ea33cf20d7449c2dfc9b685235700f7ed0cbaaa2d5b88e21dbd2cbb863393634656632316264b019c8fd666eb1d388f378c5f2577dc3aa8afae70001"
+}

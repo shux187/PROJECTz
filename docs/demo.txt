@@ -1,0 +1,23 @@
+$ forge script script/Demo.s.sol
+No files changed, compilation skipped
+Script ran successfully.
+Gas used: 4008550
+
+== Logs ==
+  The escrow takes reports only through the forwarder, from workflow "p115-auto-refund" (encoded 0x63393634656632316264) of its owner 0x5D37CD7A847B15DE56B8c933A20bec4878903a3d.
+  alice pays bob 0.05 ether, 0.03 ether and 0.02 ether for three parcels: payments 1 to 3. Parcel 1's shipment reference, which bob gives the carrier, is 0x338d51a12de354309604597708bc162386596598d981be6d5213c7eebdda732f.
+  The carrier records parcel 1 as failed. The workflow, woken by the DeliveryFailed event, reads refundablePayment, which names payment 1, and sends its report through the forwarder: alice gets 0.05 ether back, and nobody else did anything.
+  The same report again is refused by the forwarder with AlreadyAttempted, and another run's report by the escrow with NotOpen: the refund happens once.
+  mallory's forged refunds of payment 2, whose parcel hasn't failed, are refused: sent straight to the escrow, with NotForwarder; from her own workflow, with WrongWorkflow; and even in the workflow's own name, which on a real chain only Chainlink's DON can sign for, with NotFailed, as the carrier hasn't recorded a failure.
+  The carrier records parcel 2 as delivered, and bob claims its 0.03 ether.
+  A report for parcel 3 that arrives before the carrier's record fails, and the forwarder marks it failed, not sent. Once the carrier records parcel 3 as failed, the same report is sent again, and alice gets 0.02 ether back.
+  The escrow owes nothing, and holds nothing.
+
+$ forge script script/Demo.s.sol --sig "fork()" --fork-url https://ethereum-sepolia-rpc.publicnode.com
+No files changed, compilation skipped
+Script ran successfully.
+
+== Logs ==
+  A fork of Sepolia at block 12323435. At 0xF8344CFd5c43616a4366C34E3EEE75af79a74482 is KeystoneForwarder 1.0.0, and at 0x15fC6ae953E024d975e77382eEeC56A9101f9F88 MockKeystoneForwarder 1.0.0.
+  An escrow taking reports from the mock forwarder: alice pays 0.05 ether, the carrier records the parcel as failed, and the workflow's report goes through Chainlink's mock forwarder, which records it as delivered, with 196440463 gas allowed. alice is refunded.
+  An escrow taking reports only from the KeystoneForwarder, as a deployed workflow's would: the same report, which the DON hasn't signed, is refused by Chainlink's KeystoneForwarder with InvalidSignatureCount, and through the mock forwarder by the escrow, with NotForwarder. The payment stays open, for the workflow's signed report or alice's own claim.

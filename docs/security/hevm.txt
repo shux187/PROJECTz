@@ -1,0 +1,22 @@
+$ timeout --kill-after=30 1200 bash scripts/symbolic.sh
+Checking 6 function(s) in contract test/symbolic/RefundSymbolic.sol:RefundSymbolic
+[RUNNING] check_thePayerIsRefundedOnlyForTheFailure(uint8)
+   [PASS] check_thePayerIsRefundedOnlyForTheFailure
+
+[RUNNING] check_aReportRefundsOnlyThePaymentThatFailed(uint8,bytes32)
+   [PASS] check_aReportRefundsOnlyThePaymentThatFailed
+
+[RUNNING] check_aRefundedPaymentIsNeverSettledAgain(uint8)
+   [PASS] check_aRefundedPaymentIsNeverSettledAgain
+
+[RUNNING] check_onlyTheWorkflowsReportsAreTaken(address,bytes10)
+   [PASS] check_onlyTheWorkflowsReportsAreTaken
+
+[RUNNING] check_onlyTheForwarderCanDeliverAReport(address,uint256,bytes32)
+   [PASS] check_onlyTheForwarderCanDeliverAReport
+
+[RUNNING] check_onlyTheDeliveredPaymentIsClaimedByThePayee(address,uint8)
+   [PASS] check_onlyTheDeliveredPaymentIsClaimedByThePayee
+
+took 9 s
+exit status: 0

@@ -1,0 +1,75 @@
+$ echidna test/fuzz/RefundProperties.sol --contract RefundProperties --config echidna.yaml
+[2026-12-12 18:23:57.61] Compiling `test/fuzz/RefundProperties.sol`... Done! (1.639398508s)
+Analyzing contract: test/fuzz/RefundProperties.sol:RefundProperties
+[2026-12-12 18:23:59.40] Running slither on `test/fuzz/RefundProperties.sol`... Done! (1.277014428s)
+[2026-12-12 18:24:00.70] [Worker 0] Starting FuzzerAgent 0
+[2026-12-12 18:24:00.70] [Worker 1] Starting FuzzerAgent 1
+[2026-12-12 18:24:00.70] [Worker 2] Starting FuzzerAgent 2
+[2026-12-12 18:24:00.70] [Worker 3] Starting FuzzerAgent 3
+[2026-12-12 18:24:01.03] [Worker 2] New coverage: 12821 instr, 5 contracts, 1 seqs in corpus (checkPayments)
+[2026-12-12 18:24:01.03] [Worker 1] New coverage: 12821 instr, 5 contracts, 2 seqs in corpus (claimPayment)
+[2026-12-12 18:24:01.04] [Worker 0] New coverage: 12939 instr, 5 contracts, 3 seqs in corpus (withdraw)
+[2026-12-12 18:24:01.06] [Worker 3] New coverage: 12939 instr, 5 contracts, 4 seqs in corpus (claimPayment)
+[2026-12-12 18:24:01.17] [Worker 3] New coverage: 13022 instr, 5 contracts, 5 seqs in corpus (report)
+[2026-12-12 18:24:01.29] [Worker 1] New coverage: 13034 instr, 5 contracts, 6 seqs in corpus (withdraw)
+[2026-12-12 18:24:01.47] [Worker 2] New coverage: 13096 instr, 5 contracts, 7 seqs in corpus (confirmDelivery)
+[2026-12-12 18:24:01.51] [Worker 1] New coverage: 13279 instr, 5 contracts, 8 seqs in corpus (claimPayment)
+[2026-12-12 18:24:01.73] [Worker 0] New coverage: 13285 instr, 5 contracts, 9 seqs in corpus (confirmDelivery)
+[2026-12-12 18:24:01.76] [Worker 1] New coverage: 13285 instr, 5 contracts, 10 seqs in corpus (recordOutcome)
+[2026-12-12 18:24:02.51] [Worker 2] New coverage: 13301 instr, 5 contracts, 11 seqs in corpus (pay)
+[2026-12-12 18:24:03.71] [status] tests: 0/11, fuzzing: 3950/100000, values: [], cov: 13301, corpus: 11, gas/s: 150270131
+[2026-12-12 18:24:04.81] [Worker 2] New coverage: 13303 instr, 5 contracts, 12 seqs in corpus (withdraw)
+[2026-12-12 18:24:06.71] [status] tests: 0/11, fuzzing: 8550/100000, values: [], cov: 13303, corpus: 12, gas/s: 168757858
+[2026-12-12 18:24:09.71] [status] tests: 0/11, fuzzing: 12150/100000, values: [], cov: 13303, corpus: 12, gas/s: 137498954
+[2026-12-12 18:24:12.72] [status] tests: 0/11, fuzzing: 15800/100000, values: [], cov: 13303, corpus: 12, gas/s: 137430930
+[2026-12-12 18:24:15.72] [status] tests: 0/11, fuzzing: 19400/100000, values: [], cov: 13303, corpus: 12, gas/s: 137572255
+[2026-12-12 18:24:18.72] [status] tests: 0/11, fuzzing: 23150/100000, values: [], cov: 13303, corpus: 12, gas/s: 137027525
+[2026-12-12 18:24:21.73] [status] tests: 0/11, fuzzing: 25050/100000, values: [], cov: 13303, corpus: 12, gas/s: 73023745
+[2026-12-12 18:24:24.73] [status] tests: 0/11, fuzzing: 28650/100000, values: [], cov: 13303, corpus: 12, gas/s: 137803717
+[2026-12-12 18:24:27.73] [status] tests: 0/11, fuzzing: 32000/100000, values: [], cov: 13303, corpus: 12, gas/s: 126557985
+[2026-12-12 18:24:30.74] [status] tests: 0/11, fuzzing: 35750/100000, values: [], cov: 13303, corpus: 12, gas/s: 137091255
+[2026-12-12 18:24:33.74] [status] tests: 0/11, fuzzing: 39400/100000, values: [], cov: 13303, corpus: 12, gas/s: 140147717
+[2026-12-12 18:24:36.74] [status] tests: 0/11, fuzzing: 43150/100000, values: [], cov: 13303, corpus: 12, gas/s: 141534186
+[2026-12-12 18:24:39.75] [status] tests: 0/11, fuzzing: 46500/100000, values: [], cov: 13303, corpus: 12, gas/s: 126554902
+[2026-12-12 18:24:42.75] [status] tests: 0/11, fuzzing: 49750/100000, values: [], cov: 13303, corpus: 12, gas/s: 128866460
+[2026-12-12 18:24:45.75] [status] tests: 0/11, fuzzing: 53150/100000, values: [], cov: 13303, corpus: 12, gas/s: 129937254
+[2026-12-12 18:24:48.75] [status] tests: 0/11, fuzzing: 56550/100000, values: [], cov: 13303, corpus: 12, gas/s: 126297874
+[2026-12-12 18:24:51.76] [status] tests: 0/11, fuzzing: 59950/100000, values: [], cov: 13303, corpus: 12, gas/s: 128372880
+[2026-12-12 18:24:54.76] [status] tests: 0/11, fuzzing: 63450/100000, values: [], cov: 13303, corpus: 12, gas/s: 137028342
+[2026-12-12 18:24:57.76] [status] tests: 0/11, fuzzing: 66950/100000, values: [], cov: 13303, corpus: 12, gas/s: 130753489
+[2026-12-12 18:25:00.77] [status] tests: 0/11, fuzzing: 69700/100000, values: [], cov: 13303, corpus: 12, gas/s: 101788111
+[2026-12-12 18:25:03.77] [status] tests: 0/11, fuzzing: 72800/100000, values: [], cov: 13303, corpus: 12, gas/s: 114969844
+[2026-12-12 18:25:06.77] [status] tests: 0/11, fuzzing: 76450/100000, values: [], cov: 13303, corpus: 12, gas/s: 138282817
+[2026-12-12 18:25:09.78] [status] tests: 0/11, fuzzing: 80050/100000, values: [], cov: 13303, corpus: 12, gas/s: 136782766
+[2026-12-12 18:25:12.78] [status] tests: 0/11, fuzzing: 83200/100000, values: [], cov: 13303, corpus: 12, gas/s: 118448528
+[2026-12-12 18:25:15.79] [status] tests: 0/11, fuzzing: 86650/100000, values: [], cov: 13303, corpus: 12, gas/s: 135177863
+[2026-12-12 18:25:18.79] [status] tests: 0/11, fuzzing: 90300/100000, values: [], cov: 13303, corpus: 12, gas/s: 135316667
+[2026-12-12 18:25:21.79] [status] tests: 0/11, fuzzing: 92900/100000, values: [], cov: 13303, corpus: 12, gas/s: 100766337
+[2026-12-12 18:25:24.80] [status] tests: 0/11, fuzzing: 95750/100000, values: [], cov: 13303, corpus: 12, gas/s: 107837720
+[2026-12-12 18:25:25.46] [Worker 2] Test limit reached. Stopping.
+[2026-12-12 18:25:27.74] [Worker 1] Test limit reached. Stopping.
+[2026-12-12 18:25:27.80] [status] tests: 0/11, fuzzing: 98600/100000, values: [], cov: 13303, corpus: 12, gas/s: 104535700
+[2026-12-12 18:25:29.44] [Worker 0] Test limit reached. Stopping.
+[2026-12-12 18:25:30.49] [Worker 3] Test limit reached. Stopping.
+[2026-12-12 18:25:30.49] [status] tests: 0/11, fuzzing: 100000/100000, values: [], cov: 13303, corpus: 12, gas/s: 54767953
+confirmDelivery(uint256,uint8): passing
+setRefuses(uint8,bool): passing
+pay(uint8,uint8,uint256): passing
+recordOutcome(uint256,bool): passing
+checkPayments(): passing
+report(uint256): passing
+withdraw(uint8): passing
+claimPayment(uint256,uint8): passing
+claimRefund(uint256,uint8): passing
+forgedReport(uint256,uint8,address,bytes32): passing
+AssertionFailed(..): passing
+
+Unique instructions: 13303
+Unique codehashes: 5
+Corpus size: 12
+Seed: 4092021898924827035
+Total calls: 100000
+
+WARNING: assertion at file: test/fuzz/RefundProperties.sol starting at line: 179 was never reached
+took 93 s
+exit status: 0

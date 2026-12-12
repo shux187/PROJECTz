@@ -1,0 +1,10 @@
+# Echidna's settings for the harness in test/fuzz/, run by scripts/properties.sh. Sequences of up to
+# 50 calls: payments, the carrier's records, the workflow's and forged reports, confirmations,
+# claims and withdrawals. Nothing in the escrow depends on time.
+testMode: assertion
+testLimit: 100000
+seqLen: 50
+shrinkLimit: 2500
+cryticArgs:
+  - "--solc-args"
+  - "--evm-version prague --optimize"

@@ -1,0 +1,13 @@
+# Wake's settings, for its static-analysis detectors, run by scripts/security.sh. Only the
+# contracts in src/ are analysed: the tests, the harnesses, the demo and forge-std are left out.
+[compiler.solc]
+exclude_paths = ["lib", "test", "script"]
+evm_version = "prague"
+target_version = "0.8.34"
+
+[compiler.solc.optimizer]
+enabled = true
+runs = 200
+
+[detectors]
+exclude_paths = ["lib", "test", "script"]

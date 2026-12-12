@@ -1,0 +1,12 @@
+go1.27.4 fuzzing, each target for 60 seconds from its seeds.
+
+== FuzzRefundReport: exit status 0
+fuzz: elapsed: 1m0s, execs: 906734 (0/sec), new interesting: 9 (total: 12)
+PASS
+ok  	github.com/shux187/autorefund
+
+== FuzzOnDeliveryFailed: exit status 0
+fuzz: elapsed: 1m0s, execs: 546723 (0/sec), new interesting: 15 (total: 20)
+PASS
+ok  	github.com/shux187/autorefund
+
