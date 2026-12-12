@@ -1,6 +1,6 @@
 # Security analysis: StreamingPayroll
 
-The security analysis of the `StreamingPayroll` contract for its first release, `p93-v1.0.0`, made from 2026-11-29 to ⟨END_DATE⟩ with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
+The security analysis of the `StreamingPayroll` contract for its first release, `p93-v1.0.0`, made from 2026-11-29 to 2026-12-12 with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
 Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contract has no dependencies: it's Vyper 0.4.3 alone, and the tests use titanoboa.
 
@@ -20,8 +20,8 @@ The pay the payroll holds: what each employer has paid in, and what each worker 
 
 | Tool | What it does | Result |
 |---|---|---|
-| titanoboa, pytest and Hypothesis | Pay to the second, cliffs, later starts, cancelling at every stage, funds that run out, top ups one at a time and in batches, who may do what, every refusal, hostile tokens, a model of what a stream earns at any time, and a stateful model of the whole payroll | 47 tests pass, on Python 3.12 and 3.13 |
-| `scripts/mutants.py` | Plants 18 bugs in copies of the payroll, one at a time, and runs the tests against each | All 18 found |
+| titanoboa, pytest and Hypothesis | Pay to the second, cliffs, later starts, cancelling at every stage, funds that run out, top ups one at a time and in batches, who may do what, every refusal, hostile tokens, a model of what a stream earns at any time, and a stateful model of the whole payroll | 56 tests pass, on Python 3.12 and 3.13 |
+| `scripts/mutants.py` | Plants 22 bugs in copies of the payroll, one at a time, and runs the tests against each | All 22 found |
 | hevm 0.58.0, with Bitwuzla 0.9.1 | Proves properties of the compiled bytecode, for four fixed streams, from the least rate and funds to the most, and any opening time below 2^40 seconds, delay below 2^32, and cliff and later time below 2^64 | Three of six proved. It can't settle the other three, findings H-2 and H-3, which the fuzzers and the Python tests check instead |
 | Echidna 2.4.0 | Runs a stateful model of two employers paying two workers against the compiled bytecode, checking every stream after each call. A canary shows the run reaches every state it must | No assertion broken, in 100,020 calls, and all eleven states reached |
 | Medusa 1.5.1 | Runs the same model again, with its own strategies | No assertion broken, in 205,042 calls |
@@ -60,7 +60,11 @@ Every finding was fixed or explained, and the tests were run again afterwards. A
 
 ## The independent review
 
-⟨REVIEW⟩
+An agent with no part in writing the payroll reviewed it on commit 2c893a7. It read the contract, every test, the planted bugs, the five harness files, the scripts, CI and every recorded output, and ran the Python tests on Windows, where 47 passed. It ran neither hevm, Echidna nor Medusa, whose results it took from the outputs here, and it had no network, so it checked neither the CI runs this report names, nor the digests of the tools CI downloads, nor the commits its actions are pinned to.
+
+It found no defect in the payroll: in what a stream earns, which multiplies only while the product stays under the funds times 10^18; in cancelling, which fixes what's been earned; in a stream that doesn't exist; in top ups and batches; or in the lock, who may act, and the events. Nor did it find a false claim. Its verdict was **approve**, with six notes, A-1 to A-6 in the findings above, on the documents, the tests and CI. Commit 77583e6 dealt with each, and 0ad8db1 recorded that commit's CI outputs.
+
+The reviewer re-checked 0ad8db1, ran the tests again on Windows, where 56 passed, and asked for three corrections: this report's counts of tests and of planted bugs, which still said 47 and 18, and this section and the report's finishing date, still to be filled. The commit after 0ad8db1 made them.
 
 ## How the payroll keeps its promises
 
