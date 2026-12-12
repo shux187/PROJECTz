@@ -24,18 +24,18 @@ The pay the payroll holds: what each employer has paid in, and what each worker 
 | `scripts/mutants.py` | Plants 18 bugs in copies of the payroll, one at a time, and runs the tests against each | All 18 found |
 | hevm 0.58.0, with Bitwuzla 0.9.1 | Proves properties of the compiled bytecode, for four fixed streams, from the least rate and funds to the most, and any opening time below 2^40 seconds, delay below 2^32, and cliff and later time below 2^64 | Three of six proved. It can't settle the other three, findings H-2 and H-3, which the fuzzers and the Python tests check instead |
 | Echidna 2.4.0 | Runs a stateful model of two employers paying two workers against the compiled bytecode, checking every stream after each call. A canary shows the run reaches every state it must | No assertion broken, in 100,020 calls, and all eleven states reached |
-| Medusa 1.5.1 | Runs the same model again, with its own strategies | No assertion broken, in 204,380 calls |
+| Medusa 1.5.1 | Runs the same model again, with its own strategies | No assertion broken, in 205,042 calls |
 | anvil and cast 1.8.6 | Measures the gas each transaction uses, from its receipt | The figures in [gas.txt](gas.txt), which CI checks |
 | The Vyper 0.4.3 compiler | Its own type and range checks, on both contracts | No warnings |
 | `scripts/calls.py` | Counts the call and create instructions in the payroll's runtime bytecode | Four: two `STATICCALL` and two `CALL`, all to the token, and no other |
 | pip-audit 2.10.1 | Known vulnerabilities in every locked dependency, the Vyper compiler and titanoboa included | None in this project, after the fix and the two accepted below |
 | OSV-Scanner 2.7.1 | The same, from OSV's database, which has GitHub's advisories as well as PyPI's | None in this project, after the same two accepted below |
-| gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch up to the one the outputs come from | None, in all 3 commits and the files |
+| gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch up to the one the outputs come from | None, in all 5 commits and the files |
 | Slither 0.11.6 | Static analysis | **Not run.** Its Vyper support can't read Vyper 0.4.3, as finding S-1 explains |
 
 Line coverage of the payroll, with every test, is 100%, all 88 of its lines, in [coverage.txt](security/coverage.txt). CI fails below 95%.
 
-The tools' outputs are in [docs/security/](security/). They come from CI run 48851925089 on commit 6000ef1, which passed every job, except three run on Windows on 2026-12-04 from the same contract and tests: [mutants.txt](security/mutants.txt), which takes about ten minutes, the example's run with the fork, in [demo.txt](demo.txt), and [scripts/on_base.py](../scripts/on_base.py)'s, in the README.
+The tools' outputs are in [docs/security/](security/). They come from CI run 48934036351 on commit 77583e6, which passed every job, except three run on Windows from the same contract: [mutants.txt](security/mutants.txt), on 2026-12-11 with the tests as they are, which takes about four minutes, and on 2026-12-04, the example's run with the fork, in [demo.txt](demo.txt), and [scripts/on_base.py](../scripts/on_base.py)'s, in the README. The runs of the three `unproven_` properties, in [hevm-unproven.txt](security/hevm-unproven.txt), are from 2026-12-05.
 
 ## Findings and what was done
 
@@ -99,7 +99,7 @@ The fuzzer's rates are of four kinds: up to a million units a second, under one,
 | Tool | Calls | Result |
 |---|---|---|
 | Echidna 2.4.0 | 100,020, in sequences of up to 30 calls | No assertion broken |
-| Medusa 1.5.1 | 204,380, with 4 workers and its own corpus | No assertion broken |
+| Medusa 1.5.1 | 205,042, with 4 workers and its own corpus | No assertion broken, nor any overflow, underflow or division by zero in the harness |
 | Echidna 2.4.0, on the canary, `PayrollReach` | 50,040 | All eleven states reached |
 | Hypothesis | In the Python tests: 300 examples of what a stream earns, and 60 runs of up to 40 steps of the stateful model | No property broken |
 

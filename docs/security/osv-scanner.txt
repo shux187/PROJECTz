@@ -1,7 +1,7 @@
 $ osv-scanner scan source --config osv-scanner.toml --lockfile uv.lock
 Starting filesystem walk for root: /
 Scanned ./uv.lock file and found 93 packages
-End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 16.721442ms elapsed, 16.721537ms wall time
+End status: 0 dirs visited, 1 inodes visited, 1 Extract calls, 19.164615ms elapsed, 19.164734ms wall time
 PYSEC-2023-142 and 2 aliases have been filtered out because: Named re-entrancy locks allocated wrongly, in Vyper 0.2.15, 0.2.16 and 0.3.0 only. The payroll is compiled with 0.4.3, whose @nonreentrant is a single lock for the whole contract.
 GHSA-vgf2-gvx8-xwc3 and 2 aliases have been filtered out because: PYSEC-2025-33: the success of calls to the ecrecover and identity precompiles going unchecked. The payroll's bytecode makes no such call. Its only call instructions are the two STATICCALLs and two CALLs to its token, as scripts/calls.py checks.
 Filtered 2 vulnerabilities from output

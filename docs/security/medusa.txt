@@ -10,44 +10,47 @@ $ medusa fuzz --config medusa.json
 ⇾ Finished setting up test chain
 ⇾ Creating corpus...
 ⇾ Fuzzing with 4 workers
+⇾ [NOT STARTED] Assertion Test: PayrollFuzz.fuzz_theWrongPerson(uint256,uint8,uint8)
 ⇾ [NOT STARTED] Assertion Test: PayrollFuzz.fuzz_topUp(uint256,uint256,uint8)
 ⇾ [NOT STARTED] Assertion Test: PayrollFuzz.fuzz_topUpMany(uint8,uint256,uint8,uint256)
 ⇾ [NOT STARTED] Assertion Test: PayrollFuzz.fuzz_withdraw(uint256)
 ⇾ [NOT STARTED] Assertion Test: PayrollFuzz.fuzz_cancel(uint256)
 ⇾ [NOT STARTED] Assertion Test: PayrollFuzz.fuzz_open(uint8,uint8,uint256,uint256,uint32,uint32,uint8)
-⇾ [NOT STARTED] Assertion Test: PayrollFuzz.fuzz_theWrongPerson(uint256,uint8,uint8)
 ⇾ fuzz: elapsed:       0s, calls:          0 (     0/sec), seq/s:      0, branches:     70, corpus:     0, failures: 0/0, gas/s:            0
-⇾ fuzz: elapsed:       3s, calls:       6408 (  2133/sec), seq/s:     70, branches:    865, corpus:    36, failures: 0/211, gas/s:    496824825
-⇾ fuzz: elapsed:       6s, calls:      13106 (  2211/sec), seq/s:     73, branches:    865, corpus:    36, failures: 0/434, gas/s:    503645197
-⇾ fuzz: elapsed:       9s, calls:      18456 (  1777/sec), seq/s:     59, branches:    865, corpus:    36, failures: 0/613, gas/s:    428385242
-⇾ fuzz: elapsed:      12s, calls:      24967 (  2161/sec), seq/s:     72, branches:    865, corpus:    36, failures: 0/830, gas/s:    500255550
-⇾ fuzz: elapsed:      15s, calls:      31506 (  2169/sec), seq/s:     72, branches:    865, corpus:    36, failures: 0/1048, gas/s:    506000925
-⇾ fuzz: elapsed:      18s, calls:      38222 (  2220/sec), seq/s:     74, branches:    865, corpus:    36, failures: 0/1273, gas/s:    514169177
-⇾ fuzz: elapsed:      21s, calls:      44973 (  2238/sec), seq/s:     74, branches:    865, corpus:    36, failures: 0/1497, gas/s:    523497856
-⇾ fuzz: elapsed:      24s, calls:      51422 (  2140/sec), seq/s:     71, branches:    865, corpus:    36, failures: 0/1711, gas/s:    516661966
-⇾ fuzz: elapsed:      27s, calls:      58109 (  2227/sec), seq/s:     74, branches:    865, corpus:    36, failures: 0/1934, gas/s:    514286371
-⇾ fuzz: elapsed:      30s, calls:      65023 (  2303/sec), seq/s:     76, branches:    865, corpus:    36, failures: 0/2165, gas/s:    528328087
-⇾ fuzz: elapsed:      33s, calls:      71723 (  2229/sec), seq/s:     74, branches:    865, corpus:    36, failures: 0/2388, gas/s:    519719450
-⇾ fuzz: elapsed:      36s, calls:      78123 (  2132/sec), seq/s:     71, branches:    865, corpus:    36, failures: 0/2602, gas/s:    512305048
-⇾ fuzz: elapsed:      39s, calls:      84876 (  2220/sec), seq/s:     73, branches:    865, corpus:    36, failures: 0/2827, gas/s:    516076777
-⇾ fuzz: elapsed:      42s, calls:      91539 (  2215/sec), seq/s:     73, branches:    865, corpus:    36, failures: 0/3049, gas/s:    518483330
-⇾ fuzz: elapsed:      45s, calls:      98200 (  2215/sec), seq/s:     73, branches:    865, corpus:    36, failures: 0/3271, gas/s:    516608509
-⇾ fuzz: elapsed:      48s, calls:     104903 (  2232/sec), seq/s:     74, branches:    865, corpus:    36, failures: 0/3494, gas/s:    519032705
-⇾ fuzz: elapsed:      51s, calls:     111481 (  2184/sec), seq/s:     72, branches:    865, corpus:    36, failures: 0/3713, gas/s:    522886177
-⇾ fuzz: elapsed:      54s, calls:     118738 (  2370/sec), seq/s:     79, branches:    865, corpus:    36, failures: 0/3955, gas/s:    522576063
-⇾ fuzz: elapsed:      57s, calls:     125336 (  2198/sec), seq/s:     73, branches:    865, corpus:    36, failures: 0/4176, gas/s:    522071293
-⇾ fuzz: elapsed:    1m00s, calls:     131866 (  2163/sec), seq/s:     72, branches:    865, corpus:    36, failures: 0/4394, gas/s:    495682074
-⇾ fuzz: elapsed:    1m03s, calls:     138638 (  2251/sec), seq/s:     74, branches:    865, corpus:    36, failures: 0/4619, gas/s:    514248822
-⇾ fuzz: elapsed:    1m06s, calls:     144927 (  2084/sec), seq/s:     69, branches:    865, corpus:    36, failures: 0/4829, gas/s:    510633974
-⇾ fuzz: elapsed:    1m10s, calls:     151496 (  2177/sec), seq/s:     72, branches:    865, corpus:    36, failures: 0/5047, gas/s:    524437506
-⇾ fuzz: elapsed:    1m13s, calls:     158429 (  2310/sec), seq/s:     76, branches:    865, corpus:    36, failures: 0/5278, gas/s:    520140898
-⇾ fuzz: elapsed:    1m16s, calls:     164677 (  2078/sec), seq/s:     69, branches:    865, corpus:    36, failures: 0/5488, gas/s:    513567373
-⇾ fuzz: elapsed:    1m19s, calls:     171551 (  2288/sec), seq/s:     75, branches:    865, corpus:    36, failures: 0/5716, gas/s:    518050102
-⇾ fuzz: elapsed:    1m22s, calls:     178273 (  2235/sec), seq/s:     74, branches:    865, corpus:    36, failures: 0/5941, gas/s:    517590874
-⇾ fuzz: elapsed:    1m25s, calls:     184849 (  2184/sec), seq/s:     72, branches:    865, corpus:    36, failures: 0/6159, gas/s:    517247888
-⇾ fuzz: elapsed:    1m28s, calls:     191503 (  2206/sec), seq/s:     73, branches:    865, corpus:    36, failures: 0/6381, gas/s:    511348819
-⇾ fuzz: elapsed:    1m31s, calls:     198018 (  2167/sec), seq/s:     72, branches:    865, corpus:    36, failures: 0/6599, gas/s:    515451658
-⇾ fuzz: elapsed:    1m34s, calls:     204380 (  2119/sec), seq/s:     70, branches:    865, corpus:    36, failures: 0/6810, gas/s:    514669792
+⇾ fuzz: elapsed:       3s, calls:       5932 (  1968/sec), seq/s:     64, branches:    865, corpus:    35, failures: 0/195, gas/s:    455735379
+⇾ fuzz: elapsed:       6s, calls:      12256 (  2105/sec), seq/s:     70, branches:    865, corpus:    35, failures: 0/406, gas/s:    465361544
+⇾ fuzz: elapsed:       9s, calls:      17893 (  1868/sec), seq/s:     62, branches:    865, corpus:    35, failures: 0/595, gas/s:    401463490
+⇾ fuzz: elapsed:      12s, calls:      23700 (  1921/sec), seq/s:     63, branches:    865, corpus:    35, failures: 0/788, gas/s:    435447178
+⇾ fuzz: elapsed:      15s, calls:      29779 (  2020/sec), seq/s:     67, branches:    865, corpus:    35, failures: 0/990, gas/s:    450725241
+⇾ fuzz: elapsed:      18s, calls:      35723 (  1972/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/1189, gas/s:    459404727
+⇾ fuzz: elapsed:      21s, calls:      41959 (  2078/sec), seq/s:     69, branches:    865, corpus:    35, failures: 0/1397, gas/s:    470395318
+⇾ fuzz: elapsed:      24s, calls:      47562 (  1863/sec), seq/s:     61, branches:    865, corpus:    35, failures: 0/1583, gas/s:    450142499
+⇾ fuzz: elapsed:      27s, calls:      53565 (  1999/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/1783, gas/s:    462056261
+⇾ fuzz: elapsed:      30s, calls:      59592 (  2006/sec), seq/s:     67, branches:    865, corpus:    35, failures: 0/1985, gas/s:    460617254
+⇾ fuzz: elapsed:      33s, calls:      65663 (  2019/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/2186, gas/s:    460413021
+⇾ fuzz: elapsed:      36s, calls:      71789 (  2041/sec), seq/s:     68, branches:    865, corpus:    35, failures: 0/2391, gas/s:    460199299
+⇾ fuzz: elapsed:      39s, calls:      77765 (  1986/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/2591, gas/s:    455991458
+⇾ fuzz: elapsed:      42s, calls:      84358 (  2193/sec), seq/s:     72, branches:    865, corpus:    35, failures: 0/2810, gas/s:    474407774
+⇾ fuzz: elapsed:      45s, calls:      90635 (  2084/sec), seq/s:     69, branches:    865, corpus:    35, failures: 0/3019, gas/s:    462333019
+⇾ fuzz: elapsed:      48s, calls:      96640 (  2001/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/3218, gas/s:    461522124
+⇾ fuzz: elapsed:      51s, calls:     102977 (  2078/sec), seq/s:     69, branches:    865, corpus:    35, failures: 0/3430, gas/s:    463321017
+⇾ fuzz: elapsed:      54s, calls:     108631 (  1882/sec), seq/s:     62, branches:    865, corpus:    35, failures: 0/3618, gas/s:    437229604
+⇾ fuzz: elapsed:      57s, calls:     114611 (  1990/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/3818, gas/s:    452373096
+⇾ fuzz: elapsed:    1m00s, calls:     120692 (  2025/sec), seq/s:     67, branches:    865, corpus:    35, failures: 0/4021, gas/s:    462461138
+⇾ fuzz: elapsed:    1m03s, calls:     126591 (  1958/sec), seq/s:     65, branches:    865, corpus:    35, failures: 0/4218, gas/s:    455734524
+⇾ fuzz: elapsed:    1m06s, calls:     132599 (  1992/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/4418, gas/s:    462674311
+⇾ fuzz: elapsed:    1m09s, calls:     138412 (  1913/sec), seq/s:     63, branches:    865, corpus:    35, failures: 0/4611, gas/s:    453852833
+⇾ fuzz: elapsed:    1m12s, calls:     144257 (  1930/sec), seq/s:     64, branches:    865, corpus:    35, failures: 0/4806, gas/s:    439541715
+⇾ fuzz: elapsed:    1m15s, calls:     150450 (  2043/sec), seq/s:     68, branches:    865, corpus:    35, failures: 0/5013, gas/s:    454901708
+⇾ fuzz: elapsed:    1m18s, calls:     156433 (  1986/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/5212, gas/s:    460818912
+⇾ fuzz: elapsed:    1m21s, calls:     162399 (  1982/sec), seq/s:     65, branches:    865, corpus:    35, failures: 0/5410, gas/s:    460551828
+⇾ fuzz: elapsed:    1m24s, calls:     168675 (  2089/sec), seq/s:     70, branches:    865, corpus:    35, failures: 0/5621, gas/s:    460181376
+⇾ fuzz: elapsed:    1m27s, calls:     175112 (  2144/sec), seq/s:     71, branches:    865, corpus:    35, failures: 0/5835, gas/s:    460182320
+⇾ fuzz: elapsed:    1m30s, calls:     180931 (  1937/sec), seq/s:     64, branches:    865, corpus:    35, failures: 0/6029, gas/s:    458968702
+⇾ fuzz: elapsed:    1m33s, calls:     187029 (  2024/sec), seq/s:     67, branches:    865, corpus:    35, failures: 0/6232, gas/s:    461786804
+⇾ fuzz: elapsed:    1m36s, calls:     192982 (  1983/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/6431, gas/s:    461903343
+⇾ fuzz: elapsed:    1m39s, calls:     199012 (  2006/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/6632, gas/s:    463374972
+⇾ fuzz: elapsed:    1m42s, calls:     205042 (  2007/sec), seq/s:     66, branches:    865, corpus:    35, failures: 0/6832, gas/s:    463071518
 ⇾ Transaction test limit reached, halting now...
 ⇾ Fuzzer stopped, test results follow below ...
 ⇾ [PASSED] Assertion Test: PayrollFuzz.fuzz_cancel(uint256)
@@ -58,5 +61,5 @@ $ medusa fuzz --config medusa.json
 ⇾ [PASSED] Assertion Test: PayrollFuzz.fuzz_withdraw(uint256)
 ⇾ Test summary: 6 test(s) passed, 0 test(s) failed
 ⇾ lcov report(s) saved to: medusa-corpus/coverage/lcov.info
-took 94 s
+took 103 s
 exit status: 0

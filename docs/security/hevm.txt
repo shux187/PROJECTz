@@ -9,5 +9,5 @@ Checking 3 function(s) in contract harness/PayrollProofs.sol:PayrollProofs
 [RUNNING] check_aWithdrawalPaysExactlyWhatsWithdrawable(uint8,uint40,uint32,uint64,uint64)
    [PASS] check_aWithdrawalPaysExactlyWhatsWithdrawable
 
-took 80 s
+took 88 s
 exit status: 0
