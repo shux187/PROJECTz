@@ -64,7 +64,7 @@ An agent with no part in writing the payroll reviewed it on commit 2c893a7. It r
 
 It found no defect in the payroll: in what a stream earns, which multiplies only while the product stays under the funds times 10^18; in cancelling, which fixes what's been earned; in a stream that doesn't exist; in top ups and batches; or in the lock, who may act, and the events. It found no false claim, though its notes A-1 and A-2 found the proofs' scope worded too broadly. Its verdict was **approve**, with six notes, A-1 to A-6 in the findings above, on the documents, the tests and CI. Commit 77583e6 dealt with each, and 0ad8db1 recorded that commit's CI outputs.
 
-The reviewer re-checked 0ad8db1, ran the tests again on Windows, where 56 passed, and asked for three corrections: this report's counts of tests and of planted bugs, which still said 47 and 18, and this section and the report's finishing date, still to be filled. The commit after 0ad8db1 made them.
+The reviewer re-checked 0ad8db1, ran the tests again on Windows, where 56 passed, and asked for three corrections: this report's counts of tests and of planted bugs, which still said 47 and 18, and this section and the report's finishing date, still to be filled. The commit after 0ad8db1 made them. The reviewer approved commit 79de5fe.
 
 ## How the payroll keeps its promises
 
