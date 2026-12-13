@@ -1,0 +1,100 @@
+Warning: optimizer settings and `viaIR` have been disabled for accurate coverage reports.
+If you encounter "stack too deep" errors, consider using `--ir-minimum` which enables `viaIR` with minimum optimization resolving most of the errors.
+See more: https://book.getfoundry.sh/guides/best-practices/stack-too-deep
+Compiling 42 files with Solc 0.8.34
+Solc 0.8.34 finished in 1.86s
+Compiler run successful!
+Analysing contracts...
+Running tests...
+
+Ran 14 tests for test/GovernanceSender.t.sol:GovernanceSenderTest
+[PASS] testFuzz_passesOnlyWithAQuorum(uint8,uint32) (runs: 1000, μ: 429580, ~: 431903)
+[PASS] test_aProposalKeepsItsReceiver_whenTheOwnerChangesIt() (gas: 1238986)
+[PASS] test_approve_onceByEachVoter_whileVotingIsOpen() (gas: 520271)
+[PASS] test_constructor_refusesBadSettings() (gas: 15495)
+[PASS] test_constructor_setsItUp() (gas: 92498)
+[PASS] test_propose_encodesTheActionsOnce() (gas: 388024)
+[PASS] test_propose_refusesBadProposals() (gas: 264250)
+[PASS] test_quote_refusesAnUnknownProposal() (gas: 12236)
+[PASS] test_sendDecision_carriesTheEncodedActions() (gas: 1178767)
+[PASS] test_sendDecision_onlyOnceItsPassed() (gas: 1163971)
+[PASS] test_sendDecision_refundsWhatsOverTheFee() (gas: 1059612)
+[PASS] test_sendDecision_refusesTooLittleFee_andARefusedRefund() (gas: 1942956)
+[PASS] test_setReceiver_onlyByTheOwner() (gas: 100204)
+[PASS] test_states_followTheVoteAndTheClock() (gas: 515851)
+Suite result: ok. 14 passed; 0 failed; 0 skipped; finished in 586.60ms (618.20ms CPU time)
+
+Ran 25 tests for test/GovernanceReceiver.t.sol:GovernanceReceiverTest
+[PASS] testFuzz_runsOnlyBetweenItsDelayAndItsExpiry(uint32) (runs: 1000, μ: 1251957, ~: 1246294)
+[PASS] testFuzz_strangersAreRefused(address,uint64,address) (runs: 1000, μ: 86820, ~: 87081)
+[PASS] test_aCancelledDecisionNeverRuns() (gas: 1334826)
+[PASS] test_aDecisionCanCancelAnother() (gas: 2390504)
+[PASS] test_aDecisionCantReenterTheReceiver() (gas: 1656291)
+[PASS] test_aDecisionRunsAllOrNothing() (gas: 1608185)
+[PASS] test_aDecisionThatArrivesExpiredNeverRuns() (gas: 1305713)
+[PASS] test_aFailedDecisionCanBeCancelled() (gas: 1389858)
+[PASS] test_aFailedDecisionCanBeRetried() (gas: 1561239)
+[PASS] test_aFailedDecisionExpires() (gas: 1379828)
+[PASS] test_aMessageArrivesOnce() (gas: 1351312)
+[PASS] test_aMessageWithTokensOrBadActionsIsRefused() (gas: 154055)
+[PASS] test_aPassedVoteRunsOnTheOtherChain() (gas: 1427032)
+[PASS] test_aQueuedDecisionExpires() (gas: 1266951)
+[PASS] test_aStrangersDecisionIsRefused() (gas: 162118)
+[PASS] test_aStrangersSenderOnTheSameChainIsRefused() (gas: 1101432)
+[PASS] test_actionsCanSendEther() (gas: 1424999)
+[PASS] test_anExecutedDecisionCantRunAgain() (gas: 1416773)
+[PASS] test_constructor_refusesBadSettings() (gas: 11513)
+[PASS] test_constructor_setsItUp() (gas: 66049)
+[PASS] test_nothingRunsBeforeItsDelay() (gas: 1373767)
+[PASS] test_onlyTheActionsVotedOnRun() (gas: 1234191)
+[PASS] test_retry_refusesAQueuedDecision() (gas: 1229454)
+[PASS] test_theDelayAndGuardianChangeOnlyThroughADecision() (gas: 1674831)
+[PASS] test_theLargestDecisionFitsTheGasLimit() (gas: 3401119)
+Suite result: ok. 25 passed; 0 failed; 0 skipped; finished in 700.47ms (1.38s CPU time)
+
+Ran 1 test for test/Invariants.t.sol:InvariantsTest
+[PASS]
+InvariantsTest invariants:
+[PASS] invariant_aStrangersDecisionNeverRuns
+[PASS] invariant_eachDecisionRunsAtMostOnce
+[PASS] invariant_onlyPassedTimelyDecisionsRun
+[PASS] invariant_sentProposalsPassed
+ InvariantsTest invariants (runs: 256, calls: 25600, reverts: 0)
+
+╭----------+------------+-------+---------+----------╮
+| Contract | Selector   | Calls | Reverts | Discards |
++====================================================+
+| Handler  | approve    | 2580  | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | cancel     | 2553  | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | deliver    | 2544  | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | execute    | 2578  | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | propose    | 2519  | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | retry      | 2665  | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | send       | 2520  | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | sendRogue  | 2522  | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | setFailing | 2534  | 0       | 0        |
+|----------+------------+-------+---------+----------|
+| Handler  | wait       | 2585  | 0       | 0        |
+╰----------+------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 59.12s (59.11s CPU time)
+
+Ran 3 test suites in 59.12s (60.41s CPU time): 40 tests passed, 0 failed, 0 skipped (40 total tests)
+
+╭----------------------------+------------------+------------------+----------------+-----------------╮
+| File                       | % Lines          | % Statements     | % Branches     | % Funcs         |
++=====================================================================================================+
+| src/GovernanceReceiver.sol | 100.00% (92/92)  | 99.18% (121/122) | 95.45% (21/22) | 100.00% (15/15) |
+|----------------------------+------------------+------------------+----------------+-----------------|
+| src/GovernanceSender.sol   | 98.59% (70/71)   | 96.23% (102/106) | 85.19% (23/27) | 100.00% (9/9)   |
+|----------------------------+------------------+------------------+----------------+-----------------|
+| Total                      | 99.39% (162/163) | 97.81% (223/228) | 89.80% (44/49) | 100.00% (24/24) |
+╰----------------------------+------------------+------------------+----------------+-----------------╯

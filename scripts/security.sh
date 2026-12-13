@@ -131,7 +131,10 @@ fi
 # git submodules, at the commits they're pinned to. There's no lockfile: OSV-Scanner reads the commits from git's own
 # records, which takes --include-git-root, and a clone with its submodules. It looks up this
 # project's own commit too, which OSV knows nothing of.
-run osv-scanner osv-scanner scan source --recursive --include-git-root .
+# lib/ is left out of the walk: OpenZeppelin's repository holds the npm lockfile of its own
+# development tools, which this project never installs, and the submodules' commits are read from
+# this project's git records, not from lib/. docs/security-report.md reviews what the walk finds there.
+run osv-scanner osv-scanner scan source --recursive --include-git-root --x-exclude lib .
 # Every commit on this branch, then the files as they are now.
 run gitleaks-history gitleaks git . --no-banner --redact --log-opts=HEAD
 run gitleaks gitleaks dir . --no-banner --redact

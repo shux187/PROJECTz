@@ -1,0 +1,56 @@
+$ medusa fuzz --config medusa.json
+⇾ Reading the configuration file at: medusa.json
+⇾ Compiling targets with crytic-compile
+⇾ Running command:
+~/.local/bin/crytic-compile test/fuzz/GovernanceProperties.sol --export-format solc --solc-args --evm-version prague --optimize
+⇾ Finished compiling targets in 2s
+⇾ artifacts: Medusa is running against a new set of build artifacts
+⇾ Running with a timeout of 300 seconds
+⇾ Setting up test chain
+⇾ Finished setting up test chain
+⇾ Creating corpus...
+⇾ Fuzzing with 4 workers
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.propose(uint8,uint8,bool)
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.retry(uint256)
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.sendRogue()
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.setFailing(bool)
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.approve(uint256,uint8)
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.execute(uint256)
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.send(uint256,bool)
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.cancel(uint256)
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.checkAll()
+⇾ [NOT STARTED] Assertion Test: GovernanceProperties.deliver(uint256)
+⇾ fuzz: elapsed:       0s, calls:          0 (     0/sec), seq/s:      0, branches:    200, corpus:     0, failures: 0/0, gas/s:            0
+⇾ fuzz: elapsed:       3s, calls:      19373 (  6455/sec), seq/s:    128, branches:   1546, corpus:    44, failures: 0/385, gas/s:   1343791323
+⇾ fuzz: elapsed:       6s, calls:      37869 (  6164/sec), seq/s:    123, branches:   1551, corpus:    46, failures: 0/756, gas/s:   1295133706
+⇾ fuzz: elapsed:       9s, calls:      53474 (  5201/sec), seq/s:    103, branches:   1596, corpus:    50, failures: 0/1068, gas/s:   1129313391
+⇾ fuzz: elapsed:      12s, calls:      68264 (  4928/sec), seq/s:     98, branches:   1596, corpus:    50, failures: 0/1363, gas/s:   1056941297
+⇾ fuzz: elapsed:      15s, calls:      84149 (  5291/sec), seq/s:    105, branches:   1596, corpus:    50, failures: 0/1681, gas/s:   1124603576
+⇾ fuzz: elapsed:      18s, calls:     102924 (  6256/sec), seq/s:    124, branches:   1596, corpus:    50, failures: 0/2055, gas/s:   1340384543
+⇾ fuzz: elapsed:      21s, calls:     118219 (  5096/sec), seq/s:    102, branches:   1596, corpus:    50, failures: 0/2362, gas/s:   1093664666
+⇾ fuzz: elapsed:      24s, calls:     134189 (  5323/sec), seq/s:    106, branches:   1596, corpus:    50, failures: 0/2682, gas/s:   1131554664
+⇾ fuzz: elapsed:      27s, calls:     152520 (  6109/sec), seq/s:    121, branches:   1596, corpus:    50, failures: 0/3048, gas/s:   1314661596
+⇾ fuzz: elapsed:      30s, calls:     171568 (  6347/sec), seq/s:    126, branches:   1596, corpus:    50, failures: 0/3429, gas/s:   1364168160
+⇾ fuzz: elapsed:      33s, calls:     189812 (  6080/sec), seq/s:    121, branches:   1596, corpus:    50, failures: 0/3793, gas/s:   1292138496
+⇾ fuzz: elapsed:      36s, calls:     207679 (  5955/sec), seq/s:    119, branches:   1596, corpus:    50, failures: 0/4152, gas/s:   1268038839
+⇾ fuzz: elapsed:      39s, calls:     226433 (  6250/sec), seq/s:    124, branches:   1596, corpus:    50, failures: 0/4527, gas/s:   1356335626
+⇾ fuzz: elapsed:      42s, calls:     244974 (  6180/sec), seq/s:    123, branches:   1596, corpus:    50, failures: 0/4898, gas/s:   1330330373
+⇾ fuzz: elapsed:      45s, calls:     262834 (  5951/sec), seq/s:    118, branches:   1596, corpus:    50, failures: 0/5254, gas/s:   1271332151
+⇾ fuzz: elapsed:      48s, calls:     281415 (  6191/sec), seq/s:    123, branches:   1596, corpus:    50, failures: 0/5626, gas/s:   1332157253
+⇾ fuzz: elapsed:      51s, calls:     300539 (  6373/sec), seq/s:    127, branches:   1596, corpus:    50, failures: 0/6009, gas/s:   1348473550
+⇾ Transaction test limit reached, halting now...
+⇾ Fuzzer stopped, test results follow below ...
+⇾ [PASSED] Assertion Test: GovernanceProperties.approve(uint256,uint8)
+⇾ [PASSED] Assertion Test: GovernanceProperties.cancel(uint256)
+⇾ [PASSED] Assertion Test: GovernanceProperties.checkAll()
+⇾ [PASSED] Assertion Test: GovernanceProperties.deliver(uint256)
+⇾ [PASSED] Assertion Test: GovernanceProperties.execute(uint256)
+⇾ [PASSED] Assertion Test: GovernanceProperties.propose(uint8,uint8,bool)
+⇾ [PASSED] Assertion Test: GovernanceProperties.retry(uint256)
+⇾ [PASSED] Assertion Test: GovernanceProperties.send(uint256,bool)
+⇾ [PASSED] Assertion Test: GovernanceProperties.sendRogue()
+⇾ [PASSED] Assertion Test: GovernanceProperties.setFailing(bool)
+⇾ Test summary: 10 test(s) passed, 0 test(s) failed
+⇾ lcov report(s) saved to: medusa-corpus/coverage/lcov.info
+took 53 s
+exit status: 0

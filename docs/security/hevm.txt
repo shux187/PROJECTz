@@ -1,0 +1,25 @@
+$ timeout --kill-after=30 1200 bash scripts/symbolic.sh
+Checking 7 function(s) in contract test/symbolic/GovernanceSymbolic.sol:GovernanceSymbolic
+[RUNNING] check_aCancelledDecisionNeverRuns(uint64,bool)
+   [PASS] check_aCancelledDecisionNeverRuns
+
+[RUNNING] check_onlyTheGuardianCancels(address)
+   [PASS] check_onlyTheGuardianCancels
+
+[RUNNING] check_onlyTheActionsVotedOnRun(uint256)
+   [PASS] check_onlyTheActionsVotedOnRun
+
+[RUNNING] check_onlyTheSenderOnItsChainIsTaken(uint64,address)
+   [PASS] check_onlyTheSenderOnItsChainIsTaken
+
+[RUNNING] check_aProposalPassesOnlyWithAQuorum(bool,bool,bool,uint64)
+   [PASS] check_aProposalPassesOnlyWithAQuorum
+
+[RUNNING] check_aDecisionRunsOnlyInItsWindow(uint64)
+   [PASS] check_aDecisionRunsOnlyInItsWindow
+
+[RUNNING] check_onlyTheRouterDelivers(address)
+   [PASS] check_onlyTheRouterDelivers
+
+took 18 s
+exit status: 0

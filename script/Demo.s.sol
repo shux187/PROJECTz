@@ -287,9 +287,7 @@ contract Demo is Script {
         );
 
         // Base Sepolia: CCIP's router delivers the decision, from its OffRamp for Sepolia.
-        vm.createSelectFork(
-            vm.envOr("BASE_SEPOLIA_RPC_URL", string("https://base-sepolia-rpc.publicnode.com"))
-        );
+        vm.createSelectFork(vm.envOr("BASE_SEPOLIA_RPC_URL", string("https://base-sepolia-rpc.publicnode.com")));
         router = ICCIPRouter(BASE_SEPOLIA_ROUTER);
         address offRamp = _offRampFrom(router, SEPOLIA);
         receiver = GovernanceReceiver(payable(_create2(receiverCode)));

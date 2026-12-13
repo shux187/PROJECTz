@@ -17,7 +17,7 @@ interface Vm {
 /// @title GovernanceSymbolic
 /// @notice Properties hevm proves on the compiled bytecode, for every input: who may deliver a
 /// decision, when one may run, that a cancelled one never does, that only the actions voted on run,
-/// and that a decision is sent only with a quorum. The constructor queues one decision, which hits
+/// and that a proposal passes only with a quorum. The constructor queues one decision, which hits
 /// the target with tag 7, from proposal 1, at time 1,000,000: it may run from 1,003,600, an hour
 /// later, until it expires at 1,864,000, ten days after it arrived.
 contract GovernanceSymbolic {
@@ -34,6 +34,8 @@ contract GovernanceSymbolic {
     MockRouter internal immutable router;
     GovernanceReceiver internal immutable receiver;
     Target internal immutable target;
+    GovernanceSender internal immutable sender;
+    address[3] internal voters = [address(0xA1), address(0xB2), address(0xC3)];
 
     constructor() {
         VM.warp(START);
@@ -45,6 +47,15 @@ contract GovernanceSymbolic {
         target = target_;
         VM.prank(address(router_));
         receiver_.ccipReceive(_message(QUEUED, HOME, SENDER, 1, _hit(target_, 7)));
+        // A sender, with three voters, two of whom must approve, voting for a day, and a decision
+        // good for seven days after; and a proposal, made at the start.
+        address[] memory list = new address[](3);
+        (list[0], list[1], list[2]) = (voters[0], voters[1], voters[2]);
+        GovernanceSender sender_ = new GovernanceSender(router_, list, 2, 1 days, 7 days, address(this));
+        sender_.setReceiver(REMOTE, address(receiver_));
+        VM.prank(voters[0]);
+        sender_.propose(REMOTE, _hit(target_, 9));
+        sender = sender_;
     }
 
     function IS_TEST() external pure returns (bool) {
@@ -111,13 +122,13 @@ contract GovernanceSymbolic {
         assert(target.hits(7) == 0);
     }
 
-    /// Only the guardian cancels.
+    /// Only the guardian, or the receiver itself through a decision, cancels.
     function check_onlyTheGuardianCancels(address caller) external {
         VM.prank(caller);
         try receiver.cancel(QUEUED) {
-            assert(caller == GUARDIAN);
+            assert(caller == GUARDIAN || caller == address(receiver));
         } catch {
-            assert(caller != GUARDIAN);
+            assert(caller != GUARDIAN && caller != address(receiver));
         }
     }
 
@@ -131,35 +142,25 @@ contract GovernanceSymbolic {
         }
     }
 
-    /// A decision is sent only once two of three voters approve it, and only while voting's open.
-    function check_aDecisionIsSentOnlyWithAQuorum(bool a, bool b, bool c, uint64 later) external {
-        MockRouter home = new MockRouter(HOME, 0);
-        home.setRemote(REMOTE, router);
-        router.setRemote(HOME, home);
-        address[] memory voters = new address[](3);
-        (voters[0], voters[1], voters[2]) = (address(0xA1), address(0xB2), address(0xC3));
-        GovernanceSender sender = new GovernanceSender(home, voters, 2, 1 days, 7 days, address(this));
-        sender.setReceiver(REMOTE, address(receiver));
-        VM.prank(voters[0]);
-        uint256 id = sender.propose(REMOTE, _hit(target, 9));
+    /// A proposal passes, so its decision can be sent, only once two of three voters approve it,
+    /// and only until it expires; a voter approves only while voting's open.
+    function check_aProposalPassesOnlyWithAQuorum(bool a, bool b, bool c, uint64 later) external {
         VM.warp(uint256(START) + later);
         uint256 approvals;
         bool[3] memory votes = [a, b, c];
         for (uint256 i; i < 3; ++i) {
             if (!votes[i]) continue;
             VM.prank(voters[i]);
-            try sender.approve(id) {
+            try sender.approve(1) {
                 assert(later < 1 days);
                 ++approvals;
             } catch {
                 assert(later >= 1 days);
             }
         }
-        try sender.sendDecision(id) {
-            assert(approvals >= 2 && later < 8 days);
-        } catch {
-            assert(approvals < 2 || later >= 8 days);
-        }
+        GovernanceSender.State state = sender.stateOf(1);
+        assert((state == GovernanceSender.State.Passed) == (approvals >= 2 && later < 8 days));
+        assert(state != GovernanceSender.State.Sent && state != GovernanceSender.State.Unknown);
     }
 
     function _hit(Target target_, uint256 tag) internal pure returns (Action[] memory actions) {
