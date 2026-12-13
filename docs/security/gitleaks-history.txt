@@ -1,6 +1,6 @@
 $ gitleaks git . --no-banner --redact --log-opts=HEAD
-7:31PM INF Unknown SCM platform. Use --platform to include links in findings. host=
-7:31PM INF 4 commits scanned.
-7:31PM INF scanned ~334011 bytes (334.01 KB) in 214ms
-7:31PM INF no leaks found
+8:37AM INF Unknown SCM platform. Use --platform to include links in findings. host=
+8:37AM INF 7 commits scanned.
+8:37AM INF scanned ~386766 bytes (386.77 KB) in 578ms
+8:37AM INF no leaks found
 exit status: 0

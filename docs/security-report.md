@@ -22,7 +22,7 @@ The payments the escrow holds. A payer pays trusting that a failed delivery will
 | Foundry 1.8.6: unit and fuzz tests | The escrow's refunds, releases and claims; forged, malformed and replayed reports; payouts that are refused or burn their gas; reentrancy; the settings and ERC-165; a refund's gas; the tracker; and the shared vectors | All 42 pass, with each fuzz test run 1,000 times, and 5,000 times in CI, in [forge-test.txt](security/forge-test.txt) |
 | Foundry 1.8.6: invariant tests | A handler that pays, records outcomes, sends the workflow's reports and forged ones, confirms, claims and withdraws at random, with contract wallets that refuse payment or burn gas, and keeps its own books | All four hold, over 256 runs of 100 calls, 25,600 calls in all, none reverting, and over 512 runs of 150 in CI |
 | Go 1.27.5: the workflow's tests | The handler, with the CRE SDK's test runtime and a mock of its EVM capability; the config's checks; the trigger; and the shared vectors, read with the SDK's own parser of reports | All 18 pass with the race detector, and the two fuzz targets' seeds, covering 97.9% of the workflow's statements, in [go-test.txt](security/go-test.txt) |
-| Go 1.27.5: fuzzing | Every refund's encoding, and the handler on any log and any answer from the escrow | 906,734 and 546,723 runs, for 60 seconds each, and no failing input |
+| Go 1.27.5: fuzzing | Every refund's encoding, and the handler on any log and any answer from the escrow | 670,883 and 526,286 runs, for 60 seconds each, and no failing input, in [fuzz.txt](security/fuzz.txt) |
 | End to end, on anvil | The workflow's handler against the contracts on a local chain | It refunds the payment that's due, and skips the two that aren't |
 | hevm 0.58.0, with Bitwuzla 0.9.1 | Proves six properties on the compiled bytecode, for every input | All six proved, in 9 seconds, once three were changed (H-1) |
 | Echidna 2.4.0 | Fuzzes whole histories of payments, checking after every move that it was taken or refused exactly when it should be, and that the books balance | 100,000 calls, and no assertion broken, with Slither's analysis of the harness |
@@ -34,12 +34,12 @@ The payments the escrow holds. A payer pays trusting that a failed delivery will
 | gosec 2.30.0 | The workflow's code, on its own | None |
 | govulncheck 1.9.0 | Known vulnerabilities the workflow reaches, in its modules and in Go's standard library | None, once V-1 was fixed |
 | OSV-Scanner 2.7.1 | Known vulnerabilities in forge-std, at the commit it's pinned to, and in the workflow's modules | None, once D-1 and D-2 were fixed |
-| gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch | None, in all 4 commits up to 58f6f91, and in the files |
+| gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch | None, in all 7 commits up to 217613b, and in the files |
 | Planted bugs | Ten bugs, planted one at a time in a copy of the escrow, each leaving out or breaking one of its checks, and each run against the tests, hevm, Echidna and Medusa | The tests, Echidna and Medusa catch all ten, and hevm seven. The three it misses, anyone confirming a delivery, a payout lost rather than kept, and a withdrawal that can be taken again, break none of its six properties |
 
 Coverage of the contracts, with every Foundry test, is 100% of their lines: all 89 of `AutoRefund.sol`'s and 16 of `DeliveryTracker.sol`'s, with 133 of 136 statements, 23 of 26 branches and all 18 functions, in [coverage.txt](security/coverage.txt). CI fails below 95% of either contract's lines.
 
-The tools' outputs are in [docs/security/](security/). They come from runs in Ubuntu under WSL on 2026-12-12, with the versions CI pins: `scripts/security.sh` from a fresh clone of commit 58f6f91, and the tests, the end-to-end test, hevm, Echidna and Medusa from a copy of the same files. The planted bugs' results, in [mutants.txt](security/mutants.txt), come from a fresh clone of commit 23a78f6, whose code is 58f6f91's: it adds only this report and the tools' outputs. CI ran every check again on 23a78f6, in [run 49004891295](https://github.com/shux187/projects/actions/runs/49004891295), and each passed with the same findings. [coverage.txt](security/coverage.txt) comes from that run, with each fuzz test run 5,000 times.
+The tools' outputs are in [docs/security/](security/). They come from runs in Ubuntu under WSL, with the versions CI pins. On 2026-12-13, from a fresh clone of commit 217613b, which has this release's code: `scripts/security.sh`, `scripts/tests.sh`, `scripts/coverage.sh`, Go's fuzzing, the end-to-end test and both demos. hevm, Echidna and Medusa ran on 2026-12-12 on a copy of commit 58f6f91, and the planted bugs, in [mutants.txt](security/mutants.txt), on a fresh clone of commit 23a78f6. Neither the contracts nor the properties, the fuzzing harness or their settings have changed since 58f6f91. CI ran every check on 217613b, in [run 49077508637](https://github.com/shux187/projects/actions/runs/49077508637), and each passed, with each fuzz test run 5,000 times.
 
 ## Findings and what was done
 
@@ -63,4 +63,22 @@ Every finding was fixed or explained, and the tests were run again afterwards. A
 
 ## The independent review
 
-An agent with no part in writing the escrow or the workflow reviews them, on the commit the release is made from. Its findings, and what was done about each, are recorded here once it has.
+An agent with no part in writing the escrow or the workflow reviewed them on b5dff37, read every file, and ran the Foundry tests and the workflow's tests with the race detector. It found nothing of high or medium severity, and approved the release once the low findings were acted on. It then checked the fixes, on the commit the release is made from.
+
+| ID | What it found | What was done |
+|---|---|---|
+| R-1 | The workflow's second read of the escrow named no block, which CRE takes as the latest, while the first names the finalized block | **Fixed.** It names the latest block, -2, as it names the finalized one, -3, and the tests' mock refuses a read that names neither |
+| R-2 | No test ran the handler as `InitWorkflow` registers it, from CRE's payload to its result wrapped as CRE's runner wraps it | **Fixed.** A test does |
+| R-3 | A reply from the forwarder that doesn't say whether the escrow took the report was counted as a refund | **Fixed.** A refund is claimed only when the reply says the escrow took it. Otherwise the escrow is read again: a payment no longer due is skipped, and one still due is an error. Tested both ways |
+| R-4 | The least gas limit the config took, 200,000, left little above the forwarder's floor of 160,000 once the transaction pays for itself, its calldata and the check of the DON's signatures | **Fixed.** It's 300,000 |
+| R-5 | The fuzzing's record was made with Go 1.27.4 | **Fixed.** Recorded again with 1.27.5 |
+| R-6 | A test's comment gave the workflow's gas limit as 300,000, and the example config 400,000 | **Fixed.** It says 300,000 is the least the config takes |
+| R-7 | SECURITY.md said CI runs CodeQL, which this private repository doesn't | **Fixed.** It names the tools this report lists |
+| R-8 | Some numbers had no output behind them: a refund's gas, the invariant tests' 25,600 calls, the workflow's coverage, and the WebAssembly module's size | **Fixed.** [scripts/tests.sh](../scripts/tests.sh) keeps both sides' test output in [forge-test.txt](security/forge-test.txt) and [go-test.txt](security/go-test.txt). The size is no longer given |
+| R-9 | The tests' forwarder hadn't been compared with Chainlink's own MockKeystoneForwarder | **Done, and it differs.** On a fork of Sepolia, the MockKeystoneForwarder routes a report it has already delivered, and records the second delivery as failed, where the KeystoneForwarder, which the tests' forwarder follows, refuses it with `AlreadyAttempted`. The escrow refuses the second delivery itself, as the payment is no longer open, so a payment is refunded once either way. The fork demo shows it |
+| R-10 | No test sent a report for the payment with the same number at the same escrow address on another chain | **Fixed.** A test does: it's refused with `WrongShipment` |
+| R-11 | The end-to-end test never reaches the workflow's second read of the escrow | **Noted.** The unit tests reach it, with the mock of CRE's EVM capability |
+| R-12 | The planted bugs are all in the escrow, and the hevm properties and the fuzzing harness count any revert as a refusal, without checking why | **Noted.** The unit tests check each refusal's error |
+| R-13 | This report said go-ethereum was used only by the end-to-end test | **Fixed.** The workflow uses its address and hash types and its Keccak hashing too |
+| R-14 | The README said the workflow builds on any platform, where `main.go` builds only for WebAssembly | **Fixed.** Only the tests are said to run anywhere |
+| R-15 | A payee at a precompile's address accepts a payout, which is then lost | **Noted.** The payer names the payee, as with any address that can't spend what it's sent |

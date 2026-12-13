@@ -1,0 +1,100 @@
+Compiling 33 files with Solc 0.8.34
+Solc 0.8.34 finished in 9.66s
+Compiler run successful!
+
+Ran 4 tests for test/Vectors.t.sol:VectorsTest
+[PASS] test_eachRefundsPayloadIsTheVectors() (gas: 292343)
+[PASS] test_theNameTopicSelectorAndWorkflowIdAreTheVectors() (gas: 402747)
+[PASS] test_theReportAndItsMetadataAreTheVectors() (gas: 248036)
+[PASS] test_theVectorsReportRefundsItsPayment() (gas: 1468211)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 28.62ms (15.66ms CPU time)
+
+Ran 4 tests for test/DeliveryTracker.t.sol:DeliveryTrackerTest
+[PASS] testFuzz_onlyTheCarrierCanRecord(address,bytes32) (runs: 1000, μ: 61184, ~: 61664)
+[PASS] test_aShipmentNeedsAReferenceAndTheTrackerACarrier() (gas: 56248)
+[PASS] test_theCarrierRecordsEachOutcomeOnce() (gas: 201715)
+[PASS] test_theFailureEventsTopicIsTheWorkflows() (gas: 301)
+Suite result: ok. 4 passed; 0 failed; 0 skipped; finished in 1.07s (1.09s CPU time)
+
+Ran 34 tests for test/AutoRefund.t.sol:AutoRefundTest
+[PASS] testFuzz_aPayloadOfAnyOtherLengthIsRefused(bytes) (runs: 1000, μ: 48792, ~: 48215)
+[PASS] testFuzz_aPaymentIsHeldAsMade(uint96,address) (runs: 1000, μ: 188502, ~: 188561)
+[PASS] testFuzz_aPaymentThatDoesntExistCantBeSettled(uint256,address) (runs: 1000, μ: 92504, ~: 92380)
+[PASS] testFuzz_aReportRefundsOnlyAnOpenPaymentThatFailed(uint256,bytes32) (runs: 1000, μ: 725645, ~: 725678)
+[PASS] testFuzz_metadataOfAnyOtherLengthIsRefused(uint8) (runs: 1000, μ: 238530, ~: 238145)
+[PASS] testFuzz_onlyTheForwarderCanDeliverAReport(address,bytes,bytes) (runs: 1000, μ: 286657, ~: 286098)
+[PASS] testFuzz_onlyTheWorkflowsReportsAreTaken(address,bytes10) (runs: 1000, μ: 353490, ~: 353776)
+[PASS] test_aConfirmedPaymentCantBeRefunded() (gas: 444374)
+[PASS] test_aFailedDeliveryIsRefunded() (gas: 392863)
+[PASS] test_aForgedReportRefundsNothing() (gas: 1367990)
+[PASS] test_aPayeeThatBurnsGasCantStopTheRelease() (gas: 705998)
+Logs:
+  gas to release a payment to a wallet that burns gas: 116930
+
+[PASS] test_aPayerCantTakeARefundTwiceByReentering() (gas: 781977)
+[PASS] test_aPaymentNeedsAPayeeAndAnAmount() (gas: 139111)
+[PASS] test_aRefundHappensOnlyOnce() (gas: 565332)
+[PASS] test_aRefundThePayerRefusesIsKeptForThemToWithdraw() (gas: 957027)
+[PASS] test_aRefundsReportTakesLittleGas() (gas: 317794)
+Logs:
+  gas for a refund's report, through the mock forwarder: 97646
+
+[PASS] test_aReportBeforeOrWithoutAFailureRefundsNothing() (gas: 455755)
+[PASS] test_aReportForAnotherEscrowRefundsNothing() (gas: 484579)
+[PASS] test_aReportForTheSamePaymentOnAnotherChainRefundsNothing() (gas: 540600)
+[PASS] test_aReportThatFailedCanBeDeliveredAgainOnlyWhileItsDue() (gas: 459479)
+[PASS] test_aReportWithTooLittleGasIsRefusedAndCanBeSentAgain() (gas: 387256)
+[PASS] test_aShipmentsReferenceNamesItsChainEscrowAndPayment() (gas: 310414)
+[PASS] test_aWorkflowsNameIsEncodedAsCREDoes() (gas: 19564)
+[PASS] test_metadataOf62BytesIsTaken() (gas: 284017)
+[PASS] test_onlyThePayerCanConfirmDelivery() (gas: 250131)
+[PASS] test_reenteringToSettleAnotherPaymentIsHarmless() (gas: 885887)
+[PASS] test_refundablePaymentNamesOnlyWhatsDue() (gas: 369192)
+[PASS] test_theEscrowKeepsItsSettings() (gas: 50930)
+[PASS] test_theEscrowRefusesBadSettings() (gas: 11056)
+[PASS] test_theEscrowSaysItTakesReports() (gas: 22581)
+[PASS] test_theForwarderDeliversOnlyToReceivers() (gas: 270252)
+[PASS] test_theLeastGasTheForwarderTakesCoversTheCostliestRefund() (gas: 1369628)
+Logs:
+  least gas the forwarder routes a report with: 167000
+
+[PASS] test_thePayeeCanClaimThePaymentOnceDelivered() (gas: 364272)
+[PASS] test_thePayerCanClaimARefundOnceDeliveryFailed() (gas: 457715)
+Suite result: ok. 34 passed; 0 failed; 0 skipped; finished in 1.07s (5.11s CPU time)
+
+Ran 1 test for test/Invariants.t.sol:InvariantsTest
+[PASS]
+InvariantsTest invariants:
+[PASS] invariant_eachPaymentIsSettledOnceAsItsOutcomeAllows
+[PASS] invariant_noForgedReportIsTaken
+[PASS] invariant_paymentsAndRefundsBalance
+[PASS] invariant_theEscrowHoldsExactlyWhatItOwes
+ InvariantsTest invariants (runs: 256, calls: 25600, reverts: 0)
+
+╭----------+-----------------+-------+---------+----------╮
+| Contract | Selector        | Calls | Reverts | Discards |
++=========================================================+
+| Handler  | changeWallet    | 2593  | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | claimPayment    | 2576  | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | claimRefund     | 2641  | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | confirmDelivery | 2545  | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | forgedReport    | 2574  | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | pay             | 2514  | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | recordDelivered | 2427  | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | recordFailed    | 2536  | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | report          | 2598  | 0       | 0        |
+|----------+-----------------+-------+---------+----------|
+| Handler  | withdraw        | 2596  | 0       | 0        |
+╰----------+-----------------+-------+---------+----------╯
+
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 37.34s (37.31s CPU time)
+
+Ran 4 test suites in 37.35s (39.51s CPU time): 43 tests passed, 0 failed, 0 skipped (43 total tests)

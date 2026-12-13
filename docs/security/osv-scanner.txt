@@ -3,7 +3,7 @@ Scanning dir .
 Starting filesystem walk for root: /
 Scanned workflow/go.mod file and found 36 packages
 Scanned .git file and found 2 packages
-End status: 307 dirs visited, 586 inodes visited, 2 Extract calls, 21.714401ms elapsed, 21.714701ms wall time
+End status: 304 dirs visited, 688 inodes visited, 2 Extract calls, 82.454395ms elapsed, 82.454895ms wall time
 
 No issues found
 exit status: 0

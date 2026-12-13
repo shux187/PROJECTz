@@ -1,0 +1,121 @@
+go version go1.27.5 linux/amd64
+
+=== RUN   TestTheTopicAndSelectorAreTheVectors
+--- PASS: TestTheTopicAndSelectorAreTheVectors (0.00s)
+=== RUN   TestRefundReportsAreTheVectors
+--- PASS: TestRefundReportsAreTheVectors (0.00s)
+=== RUN   TestShipmentReferencesAreTheVectors
+--- PASS: TestShipmentReferencesAreTheVectors (0.00s)
+=== RUN   TestTheWorkflowsNameIsEncodedAsTheVectorsSay
+--- PASS: TestTheWorkflowsNameIsEncodedAsTheVectorsSay (0.00s)
+=== RUN   TestTheSDKReadsTheVectorsReportAsTheEscrowDoes
+--- PASS: TestTheSDKReadsTheVectorsReportAsTheEscrowDoes (0.00s)
+=== RUN   TestAFailedDeliveryIsRefunded
+--- PASS: TestAFailedDeliveryIsRefunded (0.01s)
+=== RUN   TestAShipmentWithNothingDueIsSkipped
+--- PASS: TestAShipmentWithNothingDueIsSkipped (0.00s)
+=== RUN   TestARemovedLogIsSkipped
+--- PASS: TestARemovedLogIsSkipped (0.00s)
+=== RUN   TestALogThatIsntTheTrackersIsRefused
+=== RUN   TestALogThatIsntTheTrackersIsRefused/an_extra_topic
+=== RUN   TestALogThatIsntTheTrackersIsRefused/a_short_topic
+=== RUN   TestALogThatIsntTheTrackersIsRefused/a_zero_shipment
+=== RUN   TestALogThatIsntTheTrackersIsRefused/another_contract
+=== RUN   TestALogThatIsntTheTrackersIsRefused/another_event
+=== RUN   TestALogThatIsntTheTrackersIsRefused/no_shipment_topic
+--- PASS: TestALogThatIsntTheTrackersIsRefused (0.00s)
+    --- PASS: TestALogThatIsntTheTrackersIsRefused/an_extra_topic (0.00s)
+    --- PASS: TestALogThatIsntTheTrackersIsRefused/a_short_topic (0.00s)
+    --- PASS: TestALogThatIsntTheTrackersIsRefused/a_zero_shipment (0.00s)
+    --- PASS: TestALogThatIsntTheTrackersIsRefused/another_contract (0.00s)
+    --- PASS: TestALogThatIsntTheTrackersIsRefused/another_event (0.00s)
+    --- PASS: TestALogThatIsntTheTrackersIsRefused/no_shipment_topic (0.00s)
+=== RUN   TestAReportForAPaymentSettledMeanwhileIsSkipped
+--- PASS: TestAReportForAPaymentSettledMeanwhileIsSkipped (0.00s)
+=== RUN   TestAReplyThatDoesntSayWhetherTheEscrowTookTheReportClaimsNoRefund
+=== RUN   TestAReplyThatDoesntSayWhetherTheEscrowTookTheReportClaimsNoRefund/no_longer_due
+=== RUN   TestAReplyThatDoesntSayWhetherTheEscrowTookTheReportClaimsNoRefund/still_due
+--- PASS: TestAReplyThatDoesntSayWhetherTheEscrowTookTheReportClaimsNoRefund (0.01s)
+    --- PASS: TestAReplyThatDoesntSayWhetherTheEscrowTookTheReportClaimsNoRefund/no_longer_due (0.00s)
+    --- PASS: TestAReplyThatDoesntSayWhetherTheEscrowTookTheReportClaimsNoRefund/still_due (0.00s)
+=== RUN   TestTheRegisteredHandlerTakesCREsPayloadAndItsOutcomeIsWrapped
+2026/12/13 08:38:30 INFO refunding failed deliveries chain=ethereum-testnet-sepolia tracker=0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f escrow=0xF62849F9A0B5Bf2913b396098F7c7019b51A820a
+--- PASS: TestTheRegisteredHandlerTakesCREsPayloadAndItsOutcomeIsWrapped (0.00s)
+=== RUN   TestAReportRefusedWhileStillDueIsAnError
+--- PASS: TestAReportRefusedWhileStillDueIsAnError (0.00s)
+=== RUN   TestAFailedTransactionIsAnError
+=== RUN   TestAFailedTransactionIsAnError/TX_STATUS_FATAL
+=== RUN   TestAFailedTransactionIsAnError/TX_STATUS_REVERTED
+=== RUN   TestAFailedTransactionIsAnError/not_written
+--- PASS: TestAFailedTransactionIsAnError (0.01s)
+    --- PASS: TestAFailedTransactionIsAnError/TX_STATUS_FATAL (0.00s)
+    --- PASS: TestAFailedTransactionIsAnError/TX_STATUS_REVERTED (0.00s)
+    --- PASS: TestAFailedTransactionIsAnError/not_written (0.00s)
+=== RUN   TestAnEscrowThatCantBeReadIsAnError
+=== RUN   TestAnEscrowThatCantBeReadIsAnError/the_read_fails
+=== RUN   TestAnEscrowThatCantBeReadIsAnError/no_contract_there
+--- PASS: TestAnEscrowThatCantBeReadIsAnError (0.00s)
+    --- PASS: TestAnEscrowThatCantBeReadIsAnError/the_read_fails (0.00s)
+    --- PASS: TestAnEscrowThatCantBeReadIsAnError/no_contract_there (0.00s)
+=== RUN   TestInitWorkflowWatchesTheTrackersFailures
+2026/12/13 08:38:30 INFO refunding failed deliveries chain=ethereum-testnet-sepolia tracker=0x5615dEB798BB3E4dFa0139dFa1b3D433Cc23b72f escrow=0xF62849F9A0B5Bf2913b396098F7c7019b51A820a
+--- PASS: TestInitWorkflowWatchesTheTrackersFailures (0.00s)
+=== RUN   TestABadConfigIsRefused
+=== RUN   TestABadConfigIsRefused/too_little_gas
+=== RUN   TestABadConfigIsRefused/no_gas_limit_at_all
+=== RUN   TestABadConfigIsRefused/an_address_in_the_name
+=== RUN   TestABadConfigIsRefused/an_escrow_that_isn't
+=== RUN   TestABadConfigIsRefused/a_zero_tracker
+=== RUN   TestABadConfigIsRefused/a_zero_escrow
+=== RUN   TestABadConfigIsRefused/the_same_contract
+=== RUN   TestABadConfigIsRefused/too_much_gas
+=== RUN   TestABadConfigIsRefused/no_chain_name
+=== RUN   TestABadConfigIsRefused/an_unknown_chain
+=== RUN   TestABadConfigIsRefused/a_tracker_that_isn't
+--- PASS: TestABadConfigIsRefused (0.00s)
+    --- PASS: TestABadConfigIsRefused/too_little_gas (0.00s)
+    --- PASS: TestABadConfigIsRefused/no_gas_limit_at_all (0.00s)
+    --- PASS: TestABadConfigIsRefused/an_address_in_the_name (0.00s)
+    --- PASS: TestABadConfigIsRefused/an_escrow_that_isn't (0.00s)
+    --- PASS: TestABadConfigIsRefused/a_zero_tracker (0.00s)
+    --- PASS: TestABadConfigIsRefused/a_zero_escrow (0.00s)
+    --- PASS: TestABadConfigIsRefused/the_same_contract (0.00s)
+    --- PASS: TestABadConfigIsRefused/too_much_gas (0.00s)
+    --- PASS: TestABadConfigIsRefused/no_chain_name (0.00s)
+    --- PASS: TestABadConfigIsRefused/an_unknown_chain (0.00s)
+    --- PASS: TestABadConfigIsRefused/a_tracker_that_isn't (0.00s)
+=== RUN   TestARefundsReportEncodesAndDecodes
+--- PASS: TestARefundsReportEncodesAndDecodes (0.00s)
+=== RUN   FuzzRefundReport
+=== RUN   FuzzRefundReport/seed#0
+=== RUN   FuzzRefundReport/seed#1
+=== RUN   FuzzRefundReport/seed#2
+--- PASS: FuzzRefundReport (0.00s)
+    --- PASS: FuzzRefundReport/seed#0 (0.00s)
+    --- PASS: FuzzRefundReport/seed#1 (0.00s)
+    --- PASS: FuzzRefundReport/seed#2 (0.00s)
+=== RUN   FuzzOnDeliveryFailed
+=== RUN   FuzzOnDeliveryFailed/seed#0
+=== RUN   FuzzOnDeliveryFailed/seed#1
+=== RUN   FuzzOnDeliveryFailed/seed#2
+=== RUN   FuzzOnDeliveryFailed/seed#3
+=== RUN   FuzzOnDeliveryFailed/seed#4
+--- PASS: FuzzOnDeliveryFailed (0.01s)
+    --- PASS: FuzzOnDeliveryFailed/seed#0 (0.00s)
+    --- PASS: FuzzOnDeliveryFailed/seed#1 (0.00s)
+    --- PASS: FuzzOnDeliveryFailed/seed#2 (0.00s)
+    --- PASS: FuzzOnDeliveryFailed/seed#3 (0.00s)
+    --- PASS: FuzzOnDeliveryFailed/seed#4 (0.00s)
+PASS
+coverage: 97.9% of statements
+ok  	github.com/shux187/autorefund	1.095s	coverage: 97.9% of statements
+
+github.com/shux187/autorefund/workflow.go:72:	check			100.0%
+github.com/shux187/autorefund/workflow.go:98:	parseAddress		100.0%
+github.com/shux187/autorefund/workflow.go:111:	InitWorkflow		100.0%
+github.com/shux187/autorefund/workflow.go:143:	onDeliveryFailed	95.1%
+github.com/shux187/autorefund/workflow.go:224:	FailedShipment		100.0%
+github.com/shux187/autorefund/workflow.go:244:	refundablePayment	100.0%
+github.com/shux187/autorefund/workflow.go:263:	EncodeRefund		100.0%
+github.com/shux187/autorefund/workflow.go:274:	DecodeRefund		100.0%
+total:						(statements)		97.9%
