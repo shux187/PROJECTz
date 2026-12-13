@@ -1,0 +1,36 @@
+forge lint 1.8.6, with every lint, on src/, without src/vendor/, written by scripts/security.sh.
+
+arbitrary-send-eth (warning) src/GovernanceReceiver.sol:186: ETH is sent to a user-controlled destination; restrict the destination or the caller
+asm-keccak256 (note) src/GovernanceReceiver.sol:223: high-level `keccak256` call is a candidate for gas optimization
+block-timestamp (warning) src/GovernanceReceiver.sol:147: usage of `block.timestamp` in a comparison may be manipulated by validators
+block-timestamp (warning) src/GovernanceReceiver.sol:210: usage of `block.timestamp` in a comparison may be manipulated by validators
+block-timestamp (warning) src/GovernanceReceiver.sol:238: usage of `block.timestamp` in a comparison may be manipulated by validators
+block-timestamp (warning) src/GovernanceSender.sol:176: usage of `block.timestamp` in a comparison may be manipulated by validators
+block-timestamp (warning) src/GovernanceSender.sol:220: usage of `block.timestamp` in a comparison may be manipulated by validators
+block-timestamp (warning) src/GovernanceSender.sol:221: usage of `block.timestamp` in a comparison may be manipulated by validators
+calls-loop (warning) src/GovernanceReceiver.sol:186: external call inside a loop
+costly-loop (note) src/GovernanceSender.sol:126: storage write inside a loop
+event-fields (note) src/GovernanceReceiver.sol:73: event has unindexed fields that may benefit from being indexed: `guardian` (`address`)
+low-level-calls (note) src/GovernanceReceiver.sol:186: low-level call bypasses type checking
+low-level-calls (note) src/GovernanceSender.sol:202: low-level call bypasses type checking
+missing-zero-check (warning) src/GovernanceReceiver.sol:109: address parameter is used in a state write or value transfer without a zero-address check
+missing-zero-check (warning) src/GovernanceReceiver.sol:200: address parameter is used in a state write or value transfer without a zero-address check
+reentrancy-events (warning) src/GovernanceReceiver.sol:243: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+reentrancy-events (warning) src/GovernanceReceiver.sol:247: event emitted after an external call; reentrancy can reorder or fabricate logs that off-chain consumers rely on
+require-revert-in-loop (warning) src/GovernanceReceiver.sol:187: `require` or `revert` inside a loop
+require-revert-in-loop (warning) src/GovernanceSender.sol:124: `require` or `revert` inside a loop
+require-revert-in-loop (warning) src/GovernanceSender.sol:125: `require` or `revert` inside a loop
+require-revert-in-loop (warning) src/GovernanceSender.sol:152: `require` or `revert` inside a loop
+screaming-snake-case-immutable (note) src/GovernanceReceiver.sol:43: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/GovernanceReceiver.sol:45: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/GovernanceReceiver.sol:47: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/GovernanceSender.sol:43: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/GovernanceSender.sol:45: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/GovernanceSender.sol:47: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/GovernanceSender.sol:49: immutable name is not `SCREAMING_SNAKE_CASE`
+screaming-snake-case-immutable (note) src/GovernanceSender.sol:51: immutable name is not `SCREAMING_SNAKE_CASE`
+unsafe-typecast (warning) src/GovernanceReceiver.sol:152: typecast can truncate values
+unsafe-typecast (warning) src/GovernanceSender.sol:157: typecast can truncate values
+
+Turned off in the code, on the line given, with the reason beside it:
+reentrancy-events src/GovernanceSender.sol:199

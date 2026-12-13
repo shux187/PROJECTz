@@ -1,0 +1,9 @@
+$ osv-scanner scan source --recursive --include-git-root --x-exclude lib .
+Scanning dir .
+Starting filesystem walk for root: /
+Scanned .git file and found 3 packages
+Scanned src/vendor/ccip file and found 0 packages
+End status: 323 dirs visited, 752 inodes visited, 2 Extract calls, 1.453211284s elapsed, 1.453211684s wall time
+
+No issues found
+exit status: 0

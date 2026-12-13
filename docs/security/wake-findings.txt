@@ -1,0 +1,3 @@
+Wake 4.22.2's detectors on src/, without src/vendor/, written by scripts/security.sh.
+
+reentrancy (high, low confidence) src/GovernanceReceiver.sol:186: Possible reentrancy in `GovernanceReceiver.runActions(struct Action[])`
