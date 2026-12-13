@@ -1,0 +1,8 @@
+# gitleaks' own rules, which scripts/security.sh runs, with one public value they mistake for a
+# secret allowed, by that value alone.
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "The gas lane of Chainlink's VRF v2.5 coordinator on Sepolia: a public key's hash, which Chainlink publishes"
+regexes = ['''787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae''']

@@ -1,0 +1,15 @@
+# Echidna's settings for the harness in test/fuzz/, run by scripts/properties.sh. Sequences of up to
+# 50 calls: proposals, approvals, sends, deliveries in any order, executions, retries, cancellations
+# and a rogue governance's messages, with up to six hours between calls, so decisions pass through
+# their voting, their delay and their expiry.
+testMode: assertion
+testLimit: 100000
+seqLen: 50
+shrinkLimit: 2500
+maxTimeDelay: 21600
+maxBlockDelay: 50
+cryticArgs:
+  - "--solc-remaps"
+  - "@openzeppelin/contracts/=lib/openzeppelin-contracts/contracts/"
+  - "--solc-args"
+  - "--evm-version prague --optimize"
