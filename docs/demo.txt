@@ -1,0 +1,25 @@
+$ forge script script/Demo.s.sol
+No files changed, compilation skipped
+Script ran successfully.
+Gas used: 15137141
+
+== Logs ==
+  Votes are held on Sepolia by alice, bob and carol, two of whom must approve. Decisions are carried out on Base Sepolia by the receiver, which owns a Settings contract, after a delay of two days in which the guardian can cancel them.
+  Proposal 1, to set the rate to 250 on Base Sepolia, is approved by alice and bob. bob sends it, paying 0.01 ether for CCIP's fee of 0.001000 ether: the rest is refunded. CCIP delivers it, and it's queued for two days.
+  Carried out at once, it's refused with TooEarly. Two days later anyone can carry it out: mallory does, and the rate on Base Sepolia is 250.
+  Proposal 2 grants bob 0.5 ether from the receiver. When it's carried out, the receiver holds no ether, so the call fails: the decision is kept as Failed. Once carol funds the receiver, anyone retries it, with no new vote, and bob is paid.
+  Proposal 3 would set the rate to 9999. It passes, but the guardian cancels it during its delay, and it's refused when carried out: the rate stays 250.
+  mallory deploys a governance of her own on Sepolia, votes alone to set the rate to 0, and sends it to the receiver. CCIP delivers it, and the receiver refuses it with UnknownSender, so the message fails. Handed to the receiver straight, it's refused with InvalidRouter.
+  Proposal 1 can't run again: carried out again it's refused with WrongStatus, and delivered again with AlreadyReceived.
+  Proposal 4 is sent an hour before it expires, ten days after it was made, and CCIP delivers it two hours later: the receiver records it as Expired, and it never runs. Proposal 5 is never sent, and once it expires it can't be. The rate stays 250.
+
+$ forge script script/Demo.s.sol --sig "forks()"
+No files changed, compilation skipped
+Script ran successfully.
+Gas used: 5043662
+
+== Logs ==
+  A fork of Sepolia at block 12329512. CCIP's router there is Router 1.2.0, and its ramp for Base Sepolia is OnRamp 2.0.0.
+  The governance votes on Sepolia: proposal 1, to set the rate to 250 on Base Sepolia, passes. CCIP's router quotes 0.000344 ether to carry it, and takes it as 0x17661fe3d8813483538e47f6df0f7fda8b0e7910a7289b02cd8d48d4ce1f45bd.
+  A fork of Base Sepolia at block 71244823. CCIP's router there is Router 1.2.0, and its ramp from Sepolia is OffRamp 2.0.0. From that ramp, the router delivers the decision to the receiver, which queues it; two days later it runs, and the rate is 250.
+  mallory's copy of the decision is refused by CCIP's router with OnlyOffRamp, as only its ramps deliver messages, and handed to the receiver straight, by the receiver, with InvalidRouter.
