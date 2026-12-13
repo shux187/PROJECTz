@@ -281,6 +281,27 @@ contract AutoRefundTest is Test {
         assertTrue(there != keccak256(abi.encode(uint256(31337), address(escrow), next)));
     }
 
+    /// @notice A report for the payment with the same number at an escrow at the same address on
+    /// another chain refunds nothing here, even once the carrier records both shipments as failed:
+    /// the shipment it names hashes the other chain, so it isn't this payment's.
+    function test_aReportForTheSamePaymentOnAnotherChainRefundsNothing() public {
+        (uint256 id, bytes32 shipment) = _pay(PRICE);
+        bytes32 onBase = keccak256(abi.encode(uint256(8453), address(escrow), id));
+        assertTrue(onBase != shipment);
+        _fail(shipment);
+        _fail(onBase);
+
+        assertFalse(_report(id, onBase));
+        assertEq(uint8(_state(id)), uint8(AutoRefund.State.Open));
+        bytes memory metadata = Reports.metadata(escrow.workflowName(), owner);
+        vm.prank(address(forwarder));
+        vm.expectRevert(abi.encodeWithSelector(AutoRefund.WrongShipment.selector, id, onBase));
+        escrow.onReport(metadata, Reports.refund(id, onBase));
+
+        assertTrue(_report(id, shipment));
+        assertEq(uint8(_state(id)), uint8(AutoRefund.State.Refunded));
+    }
+
     /// @notice A report whose delivery failed can be delivered again, as Chainlink's forwarder
     /// allows. Here it arrives before the carrier records the failure, and fails. Delivered again
     /// once the failure is recorded, it refunds the payment, once: the refund is due by then.
@@ -703,8 +724,8 @@ contract AutoRefundTest is Test {
     // Gas, and the mock forwarder itself
     // ---------------------------------------------------------------------------------------------
 
-    /// @notice A refund's report takes well under the workflow's gas limit of 300,000, which also
-    /// has to cover the real forwarder's checks of the DON's signatures.
+    /// @notice A refund's report takes well under the least gas limit the workflow's config takes,
+    /// 300,000, which also has to cover the real forwarder's checks of the DON's signatures.
     function test_aRefundsReportTakesLittleGas() public {
         (uint256 id, bytes32 shipment) = _pay(PRICE);
         _fail(shipment);

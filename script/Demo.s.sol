@@ -237,13 +237,33 @@ contract Demo is Script {
         require(info.success, "Chainlink's mock forwarder delivers the report");
         require(simulated.paymentOf(id).state == AutoRefund.State.Refunded, "the payment is refunded");
         require(alice.balance == 1 ether, "alice has her payment back");
+        // The same report again. The KeystoneForwarder, as the tests' forwarder, refuses a report it
+        // has delivered, with AlreadyAttempted. Chainlink's mock routes it again, and the escrow
+        // refuses it itself, as the payment is no longer open.
+        IChainlinkForwarder(SEPOLIA_MOCK_FORWARDER)
+            .report(
+                address(simulated),
+                Reports.raw(executionId, simulated.workflowName(), workflowOwner, Reports.refund(id, shipment)),
+                "",
+                new bytes[](0)
+            );
+        require(
+            !IChainlinkForwarder(SEPOLIA_MOCK_FORWARDER)
+            .getTransmissionInfo(address(simulated), executionId, Reports.REPORT_ID)
+            .success,
+            "the escrow refuses the same report again"
+        );
+        require(simulated.paymentOf(id).state == AutoRefund.State.Refunded, "the payment stays refunded");
+        require(alice.balance == 1 ether, "alice is refunded once");
         console.log(
             string.concat(
                 "An escrow taking reports from the mock forwarder: alice pays 0.05 ether, the carrier records the ",
                 "parcel as failed, and the workflow's report goes through Chainlink's mock forwarder, which records ",
                 "it as delivered, with ",
                 vm.toString(uint256(info.gasLimit)),
-                " gas allowed. alice is refunded."
+                " gas allowed. alice is refunded. Sent again, the same report is routed again by the mock forwarder, ",
+                "which, unlike the KeystoneForwarder and the tests' forwarder, doesn't refuse a report it has ",
+                "delivered, and records it as failed: the escrow refuses it, and alice is refunded once."
             )
         );
     }
@@ -269,14 +289,30 @@ contract Demo is Script {
             .success,
             "the escrow refuses the mock forwarder's report"
         );
+        // A report the receiver refused can be sent again, as the tests' forwarder allows: it's
+        // routed again, and refused again.
+        IChainlinkForwarder(SEPOLIA_MOCK_FORWARDER)
+            .report(
+                address(guarded),
+                Reports.raw(viaMock, guarded.workflowName(), workflowOwner, Reports.refund(id, shipment)),
+                "",
+                new bytes[](0)
+            );
+        require(
+            !IChainlinkForwarder(SEPOLIA_MOCK_FORWARDER)
+            .getTransmissionInfo(address(guarded), viaMock, Reports.REPORT_ID)
+            .success,
+            "the escrow refuses the report sent again"
+        );
         require(guarded.paymentOf(id).state == AutoRefund.State.Open, "the payment stays open");
         console.log(
             string.concat(
                 "An escrow taking reports only from the KeystoneForwarder, as a deployed workflow's would: the same ",
                 "report, which the DON hasn't signed, is refused by Chainlink's KeystoneForwarder with ",
                 refusal,
-                ", and through the mock forwarder by the escrow, with NotForwarder. The payment stays open, for ",
-                "the workflow's signed report or alice's own claim."
+                ", and through the mock forwarder by the escrow, with NotForwarder. The mock forwarder lets the ",
+                "refused report be sent again, as the tests' forwarder does, and the escrow refuses it again. The ",
+                "payment stays open, for the workflow's signed report or alice's own claim."
             )
         );
     }

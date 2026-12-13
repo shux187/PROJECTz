@@ -11,12 +11,14 @@ import (
 	"testing"
 
 	"github.com/ethereum/go-ethereum/common"
+	"github.com/smartcontractkit/chainlink-protos/cre/go/values"
 	"github.com/smartcontractkit/chainlink-protos/cre/go/values/pb"
 	"github.com/smartcontractkit/cre-sdk-go/capabilities/blockchain/evm"
 	evmmock "github.com/smartcontractkit/cre-sdk-go/capabilities/blockchain/evm/mock"
 	"github.com/smartcontractkit/cre-sdk-go/cre"
 	"github.com/smartcontractkit/cre-sdk-go/cre/testutils"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/anypb"
 )
 
 var (
@@ -40,8 +42,9 @@ func failedLog(shipment common.Hash) *evm.Log {
 }
 
 // chain is a mock of the EVM capability, with an escrow that answers refundablePayment with due at
-// the finalized block and with dueNow at the latest one, and a forwarder that answers each report
-// with reply. It records the reports written.
+// the finalized block (-3) and with dueNow at the latest one (-2), and refuses a read that doesn't
+// name one of them. Its forwarder answers each report with reply. It records the reads and the
+// reports written.
 type chain struct {
 	due, dueNow *big.Int
 	reply       *evm.WriteReportReply
@@ -65,11 +68,14 @@ func (c *chain) install(t *testing.T) {
 		if !bytes.Equal(input.GetCall().GetData(), want) {
 			return nil, errors.New("only refundablePayment(shipment) is called")
 		}
-		due := c.due
-		if input.GetBlockNumber() == nil {
+		var due *big.Int
+		switch {
+		case isBlock(input, -3):
+			due = c.due
+		case isBlock(input, -2):
 			due = c.dueNow
-		} else if !proto.Equal(input.GetBlockNumber(), pb.NewBigIntFromInt(big.NewInt(-3))) {
-			return nil, errors.New("the escrow is read at the finalized block or the latest")
+		default:
+			return nil, errors.New("the escrow is read at the finalized block or the latest, named")
 		}
 		return &evm.CallContractReply{Data: common.LeftPadBytes(due.Bytes(), 32)}, nil
 	}
@@ -77,6 +83,11 @@ func (c *chain) install(t *testing.T) {
 		c.written = append(c.written, input)
 		return c.reply, c.writeErr
 	}
+}
+
+// isBlock says whether a read names the block number given: -3 for finalized, -2 for latest.
+func isBlock(input *evm.CallContractRequest, number int64) bool {
+	return input.GetBlockNumber() != nil && proto.Equal(input.GetBlockNumber(), pb.NewBigIntFromInt(big.NewInt(number)))
 }
 
 func success() *evm.WriteReportReply {
@@ -208,8 +219,79 @@ func TestAReportForAPaymentSettledMeanwhileIsSkipped(t *testing.T) {
 	if outcome.Refunded || outcome.Payment != "7" || !strings.Contains(outcome.Skipped, "settled") {
 		t.Errorf("outcome %+v", *outcome)
 	}
-	if len(c.reads) != 2 || c.reads[1].GetBlockNumber() != nil {
+	if len(c.reads) != 2 || !isBlock(c.reads[1], -2) {
 		t.Error("the escrow wasn't read again at the latest block")
+	}
+}
+
+// A reply that doesn't say whether the escrow took the report claims no refund. The escrow is
+// read again at the latest block: a payment no longer due is skipped, and one still due is an error.
+func TestAReplyThatDoesntSayWhetherTheEscrowTookTheReportClaimsNoRefund(t *testing.T) {
+	unsaid := func() *evm.WriteReportReply {
+		reply := success()
+		reply.ReceiverContractExecutionStatus = nil
+		return reply
+	}
+	t.Run("no longer due", func(t *testing.T) {
+		c := &chain{due: big.NewInt(7), dueNow: big.NewInt(0), reply: unsaid()}
+		c.install(t)
+		outcome, err := onDeliveryFailed(testConfig(), testutils.NewRuntime(t, nil), failedLog(shipment))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if outcome.Refunded || outcome.Payment != "7" || outcome.TxHash != txHash.Hex() ||
+			!strings.Contains(outcome.Skipped, "doesn't say") {
+			t.Errorf("outcome %+v", *outcome)
+		}
+		if len(c.reads) != 2 || !isBlock(c.reads[1], -2) {
+			t.Error("the escrow wasn't read again at the latest block")
+		}
+	})
+	t.Run("still due", func(t *testing.T) {
+		c := &chain{due: big.NewInt(7), dueNow: big.NewInt(7), reply: unsaid()}
+		c.install(t)
+		_, err := onDeliveryFailed(testConfig(), testutils.NewRuntime(t, nil), failedLog(shipment))
+		if err == nil || !strings.Contains(err.Error(), "doesn't say") || !strings.Contains(err.Error(), "still due") {
+			t.Fatalf("error %v", err)
+		}
+	})
+}
+
+// The handler InitWorkflow registers takes a log as CRE delivers a trigger's payload, and its
+// outcome is wrapped as CRE's runner wraps a result before sending it back, and unwraps the same.
+func TestTheRegisteredHandlerTakesCREsPayloadAndItsOutcomeIsWrapped(t *testing.T) {
+	c := &chain{due: big.NewInt(7), dueNow: big.NewInt(7), reply: success()}
+	c.install(t)
+	workflow, err := InitWorkflow(testConfig(), slog.Default(), nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	payload, err := anypb.New(failedLog(shipment))
+	if err != nil {
+		t.Fatal(err)
+	}
+	result, err := workflow[0].Callback()(testConfig(), testutils.NewRuntime(t, nil), payload)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wrapped, err := values.Wrap(result)
+	if err != nil {
+		t.Fatalf("the outcome can't be wrapped as CRE wraps a result: %v", err)
+	}
+	sent, err := values.FromProto(values.Proto(wrapped))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var got Outcome
+	if err := sent.UnwrapTo(&got); err != nil {
+		t.Fatal(err)
+	}
+	want := Outcome{Shipment: shipment.Hex(), Payment: "7", Refunded: true, TxHash: txHash.Hex()}
+	if got != want {
+		t.Errorf("the wrapped outcome is %+v, want %+v", got, want)
+	}
+	if len(c.written) != 1 {
+		t.Errorf("%d reports, want 1", len(c.written))
 	}
 }
 

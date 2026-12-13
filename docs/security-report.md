@@ -2,7 +2,7 @@
 
 The security analysis of the `AutoRefund` escrow, the `DeliveryTracker` it relies on, and the Chainlink CRE workflow that refunds its payments, for their first release, `p115-v1.0.0`, made on 2026-12-12 with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
-Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contracts have no dependencies. The tests and the demo use forge-std v1.17.0, a git submodule. The workflow is built with Chainlink's CRE Go SDK 1.23.0 and its EVM capability 0.10.0, and the end-to-end test with go-ethereum 1.17.2, each pinned in [workflow/go.mod](../workflow/go.mod) and checked by `go.sum`.
+Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contracts have no dependencies. The tests and the demo use forge-std v1.17.0, a git submodule. The workflow is built with Chainlink's CRE Go SDK 1.23.0, its EVM capability 0.10.0, and go-ethereum 1.17.2, whose address and hash types and Keccak hashing the workflow uses, and whose RPC client and ABI encoding the end-to-end test uses. Each is pinned in [workflow/go.mod](../workflow/go.mod) and checked by `go.sum`.
 
 ## What's at risk
 
@@ -19,9 +19,9 @@ The payments the escrow holds. A payer pays trusting that a failed delivery will
 
 | Tool | What it does | Result |
 |---|---|---|
-| Foundry 1.8.6: unit and fuzz tests | The escrow's refunds, releases and claims; forged, malformed and replayed reports; payouts that are refused or burn their gas; reentrancy; the settings and ERC-165; a refund's gas; the tracker; and the shared vectors | All 41 pass, with each fuzz test run 1,000 times, and 5,000 times in CI |
+| Foundry 1.8.6: unit and fuzz tests | The escrow's refunds, releases and claims; forged, malformed and replayed reports; payouts that are refused or burn their gas; reentrancy; the settings and ERC-165; a refund's gas; the tracker; and the shared vectors | All 42 pass, with each fuzz test run 1,000 times, and 5,000 times in CI, in [forge-test.txt](security/forge-test.txt) |
 | Foundry 1.8.6: invariant tests | A handler that pays, records outcomes, sends the workflow's reports and forged ones, confirms, claims and withdraws at random, with contract wallets that refuse payment or burn gas, and keeps its own books | All four hold, over 256 runs of 100 calls, 25,600 calls in all, none reverting, and over 512 runs of 150 in CI |
-| Go 1.27.5: the workflow's tests | The handler, with the CRE SDK's test runtime and a mock of its EVM capability; the config's checks; the trigger; and the shared vectors, read with the SDK's own parser of reports | All 16 pass with the race detector, and the two fuzz targets' seeds, covering 97.9% of the workflow's statements |
+| Go 1.27.5: the workflow's tests | The handler, with the CRE SDK's test runtime and a mock of its EVM capability; the config's checks; the trigger; and the shared vectors, read with the SDK's own parser of reports | All 18 pass with the race detector, and the two fuzz targets' seeds, covering 97.9% of the workflow's statements, in [go-test.txt](security/go-test.txt) |
 | Go 1.27.5: fuzzing | Every refund's encoding, and the handler on any log and any answer from the escrow | 906,734 and 546,723 runs, for 60 seconds each, and no failing input |
 | End to end, on anvil | The workflow's handler against the contracts on a local chain | It refunds the payment that's due, and skips the two that aren't |
 | hevm 0.58.0, with Bitwuzla 0.9.1 | Proves six properties on the compiled bytecode, for every input | All six proved, in 9 seconds, once three were changed (H-1) |

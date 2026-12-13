@@ -5,8 +5,8 @@
 // escrow through Chainlink's forwarder. The escrow checks the report again on chain, so the
 // workflow can only bring forward a refund the payer could claim themselves.
 //
-// It's built to WebAssembly for CRE, from main.go, with GOOS=wasip1 GOARCH=wasm. Everything else
-// builds for any platform, so the tests run with plain `go test`.
+// It's built to WebAssembly for CRE, from main.go, with GOOS=wasip1 GOARCH=wasm. Nothing else is
+// tied to WebAssembly, so the tests run with plain `go test` on any platform.
 package main
 
 import (
@@ -25,10 +25,10 @@ import (
 
 const (
 	// MinGasLimit is the least gas a report's transaction may be given. Chainlink's forwarder
-	// won't route a report with less than 160,000, and also checks the DON's signatures.
-	MinGasLimit = 200_000
-	// MaxGasLimit is the most gas a report's transaction may be given. The costliest refund, to
-	// a payer whose wallet burns all the gas the escrow allows it, takes about 110,000.
+	// won't route a report with less than 160,000 gas left, and before that the transaction pays
+	// for itself, its calldata and the check of the DON's signatures.
+	MinGasLimit = 300_000
+	// MaxGasLimit is the most gas a report's transaction may be given.
 	MaxGasLimit = 2_000_000
 )
 
@@ -40,8 +40,11 @@ var (
 	RefundablePaymentSelector = crypto.Keccak256([]byte("refundablePayment(bytes32)"))[:4]
 
 	// finalized is the block the workflow reads the escrow at: the latest finalized one, which
-	// the event that triggered it is in.
+	// the event that triggered it is in. CRE's EVM client takes -3 for it.
 	finalized = big.NewInt(-3)
+	// latest is the block the workflow reads the escrow at again, when a report's result needs
+	// checking: the latest mined one. CRE's EVM client takes -2 for it, as it does no number.
+	latest = big.NewInt(-2)
 )
 
 // Config is the workflow's configuration, read from its config file.
@@ -183,26 +186,36 @@ func onDeliveryFailed(config *Config, runtime cre.Runtime, log *evm.Log) (*Outco
 	}
 	outcome.TxHash = common.BytesToHash(reply.GetTxHash()).Hex()
 
-	switch {
-	case reply.GetTxStatus() != evm.TxStatus_TX_STATUS_SUCCESS:
+	if reply.GetTxStatus() != evm.TxStatus_TX_STATUS_SUCCESS {
 		return nil, fmt.Errorf("the report's transaction %s failed (%s): %s", outcome.TxHash,
 			reply.GetTxStatus(), reply.GetErrorMessage())
-	case reply.ReceiverContractExecutionStatus != nil &&
-		reply.GetReceiverContractExecutionStatus() != evm.ReceiverContractExecutionStatus_RECEIVER_CONTRACT_EXECUTION_STATUS_SUCCESS:
-		// The escrow refused the report. That's expected only if the payment was settled after the
-		// block the workflow read, by the payer's own claim, say: then nothing is left to do.
-		now, err := refundablePayment(runtime, client, s.escrow, shipment, nil)
-		if err != nil {
-			return nil, err
-		}
-		if now.Sign() == 0 {
-			outcome.Skipped = "the payment was settled before the report arrived"
-			return outcome, nil
-		}
+	}
+	// The forwarder's transaction succeeds even when the escrow refuses the report, so the
+	// escrow's own status says whether the refund happened.
+	taken := reply.ReceiverContractExecutionStatus
+	if taken != nil && *taken == evm.ReceiverContractExecutionStatus_RECEIVER_CONTRACT_EXECUTION_STATUS_SUCCESS {
+		outcome.Refunded = true
+		return outcome, nil
+	}
+	// The escrow refused the report, or the reply doesn't say. A refusal is expected only if the
+	// payment was settled after the block the workflow read, by the payer's own claim, say: then
+	// nothing is left to do. Either way, the escrow is asked again, and no refund is claimed.
+	now, err := refundablePayment(runtime, client, s.escrow, shipment, latest)
+	if err != nil {
+		return nil, err
+	}
+	switch {
+	case now.Sign() != 0 && taken == nil:
+		return nil, fmt.Errorf("the report's transaction %s doesn't say whether the escrow took it, and payment %s is still due a refund",
+			outcome.TxHash, id)
+	case now.Sign() != 0:
 		return nil, fmt.Errorf("the escrow refused the report in %s, and payment %s is still due a refund",
 			outcome.TxHash, id)
+	case taken == nil:
+		outcome.Skipped = "the report's transaction doesn't say whether the escrow took it, and the payment is no longer due"
+	default:
+		outcome.Skipped = "the payment was settled before the report arrived"
 	}
-	outcome.Refunded = true
 	return outcome, nil
 }
 
@@ -227,14 +240,12 @@ func FailedShipment(tracker common.Address, log *evm.Log) (common.Hash, error) {
 }
 
 // refundablePayment asks the escrow which of its payments is due a refund for a shipment, at a
-// block: a finalized one, or the latest if block is nil. It returns 0 if none is.
+// block: finalized or latest. It returns 0 if none is.
 func refundablePayment(runtime cre.Runtime, client *evm.Client, escrow common.Address, shipment common.Hash,
 	block *big.Int) (*big.Int, error) {
 	request := &evm.CallContractRequest{
-		Call: &evm.CallMsg{To: escrow.Bytes(), Data: append(bytes.Clone(RefundablePaymentSelector), shipment.Bytes()...)},
-	}
-	if block != nil {
-		request.BlockNumber = pb.NewBigIntFromInt(block)
+		Call:        &evm.CallMsg{To: escrow.Bytes(), Data: append(bytes.Clone(RefundablePaymentSelector), shipment.Bytes()...)},
+		BlockNumber: pb.NewBigIntFromInt(block),
 	}
 	reply, err := client.CallContract(runtime, request).Await()
 	if err != nil {

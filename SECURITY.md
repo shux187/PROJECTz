@@ -25,4 +25,4 @@ Please include:
 
 ## Scope
 
-This is a portfolio and learning project. It isn't intended for production use without your own review. Automated scanning in CI (CodeQL and stack-specific tools) is **not** a security audit.
+This is a portfolio and learning project. It isn't intended for production use without your own review. Automated scanning in CI (the static analysers, property tools and dependency checks in [docs/security-report.md](docs/security-report.md)) is **not** a security audit.
