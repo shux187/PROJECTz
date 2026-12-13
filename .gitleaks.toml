@@ -1,8 +1,10 @@
-# gitleaks' own rules, which scripts/security.sh runs, with one public value they mistake for a
-# secret allowed, by that value alone.
+# gitleaks' own rules, which scripts/security.sh runs, with the submodules in lib/ left out of the
+# scan of the files: OpenZeppelin's tests hold well-known private keys of test accounts, which
+# docs/security-report.md reviews. lib/ holds only forge-std and OpenZeppelin, at pinned commits,
+# and nothing of this project's own.
 [extend]
 useDefault = true
 
 [[allowlists]]
-description = "The gas lane of Chainlink's VRF v2.5 coordinator on Sepolia: a public key's hash, which Chainlink publishes"
-regexes = ['''787d74caea10b2b357790d5b5247c2f63d1d91572a9846f780606e4d953677ae''']
+description = "Third-party submodules, at pinned commits: OpenZeppelin's test fixtures"
+paths = ['''^lib/''']
