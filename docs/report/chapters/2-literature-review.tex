@@ -1,0 +1,150 @@
+\chapter{Literature Review and Current System Analysis}
+\label{ch:literature}
+
+\section{Introduction}
+
+This chapter reviews how a payment is refunded today when a delivery fails, the systems closest to
+this project, and what they leave open. The sources are Chainlink's documentation for CRE and for
+Automation, the source of Chainlink's forwarder, Ethereum's standards, Solidity's documentation and
+established security guidance, the documentation of OpenZeppelin's and Kleros's escrows, and
+peer-reviewed work on oracles. Each source was read to confirm what it's cited for. Chainlink's
+documentation changes often, so the date it was last updated is given with each page.
+
+\section{Current System Analysis}
+
+Without this project, a payment held for a delivery that fails is refunded in one of four ways,
+summarised in Table~\ref{tab:current}.
+
+\textbf{The payer claims it.} In a plain escrow the payer asks for the refund once the condition
+holds, and the contract checks it. Nobody else is trusted, but the money waits for the payer's
+attention, and a payer who never notices leaves it in the contract. This project keeps such a claim,
+but only as a fallback.
+
+\textbf{An owner decides.} OpenZeppelin's \code{RefundEscrow}, for years the standard library's
+escrow, holds deposits for a beneficiary. Its owner either enables refunds, after which depositors
+withdraw what they paid, or closes it, after which the beneficiary withdraws~\cite{oz-escrow}. The
+owner decides every outcome, so it must be trusted. OpenZeppelin removed its escrow contracts in
+version 5.0 of its library~\cite{oz-changelog}.
+
+\textbf{An arbitrator decides.} In Kleros's escrow, if the parties don't agree in time, either
+can raise a dispute; both pay arbitration fees within a time limit, and jurors decide on the
+evidence~\cite{kleros-escrow}. That suits disputes over quality. A delivery that the carrier has
+recorded as failed needs no judgement, and arbitration only adds cost and delay to it.
+
+\textbf{A keeper acts.} A Chainlink Automation log trigger upkeep implemented
+\code{checkLog}, which Automation called for each event matching the upkeep's filter, and
+\code{performUpkeep}, which it called with the result. Automation's documentation shows how to
+secure an upkeep with its forwarder~\cite{automation-log-trigger}. A refund then happens without the payer,
+but the contract still has to decide what to believe. Automation has been deprecated: version 1.x on
+30 June 2026, version 2.1 on 31 July 2026, and on test networks on 24 June 2026. Chainlink's guide
+maps a log trigger upkeep to CRE's EVM log trigger, and Automation's forwarder to CRE's
+\code{KeystoneForwarder} plus the receiving contract's own checks~\cite{cre-cla-migration}.
+
+Whichever way a refund is decided, an escrow that pushes it to the payer can be blocked by a payer
+whose wallet refuses the payment. Solidity's documentation recommends the withdrawal pattern
+instead, in which each party pulls what it's owed~\cite{solidity-patterns}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{How a failed delivery's payment is refunded today}
+  \label{tab:current}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.18}}L{\colwidth{0.18}}L{\colwidth{0.22}}X@{}}
+    \toprule
+    \textbf{Approach} & \textbf{Who acts} & \textbf{Who is trusted} & \textbf{Weakness}\\
+    \midrule
+    Payer claims & The payer & Nobody & The money waits for the payer, and stays if they never act\\
+    Owner decides & The escrow's owner & The owner & The owner controls every payment\\
+    Arbitration & Jurors & The arbitration process & Fees and delay, for a fact that needs no judgement\\
+    Keeper acts & An automation network & The keeper, unless the contract checks its call & Automation was deprecated in 2026\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Review of Similar Systems}
+
+\textbf{OpenZeppelin's escrows.} \texttt{Escrow} holds funds for a payee until they withdraw them,
+and \code{RefundEscrow} adds the owner's choice between refunding the depositors and releasing to
+the beneficiary~\cite{oz-escrow}. Payments are pulled, so no party can block another. But the owner
+decides, nothing ties the decision to an outside record, and the contracts are no longer in the
+library's current version~\cite{oz-changelog}.
+
+\textbf{Kleros's escrow.} A buyer's payment is released by the buyer, or by jurors if the parties
+disagree~\cite{kleros-escrow}. Nobody is trusted alone, but each dispute costs fees and time, and the
+buyer must still raise it.
+
+\textbf{Chainlink Automation's log trigger upkeeps.} The design this project was first planned on.
+An event wakes the upkeep, and the refund needs nobody~\cite{automation-log-trigger}. It is no
+longer available~\cite{cre-cla-migration}.
+
+\textbf{CRE's consumer contracts.} CRE's documentation gives a template for a contract that receives
+reports. It implements \code{IReceiver}, whose \code{onReport} takes the report and its
+metadata, the workflow's ID, encoded name and owner, packed into 62 bytes; it supports ERC-165
+interface detection~\cite{eip165}; and it can be set to accept calls only from the forwarder, and
+reports only from an expected workflow ID, owner and name~\cite{cre-consumer}. The documentation
+warns that a workflow's name is unique only for its owner, so a name must not be checked alone, and
+that the DON's signatures do not commit to a chain, so a consumer must guard against replay on
+another chain itself. It also notes that \texttt{cre workflow simulate} writes through a
+\code{MockKeystoneForwarder} that provides no workflow name or owner~\cite{cre-consumer}. The
+template is a pattern, not an escrow: what a report means, and when it may be acted on, is left to
+each consumer.
+
+\textbf{Chainlink's \code{KeystoneForwarder}.} Version 1.0.0 checks the DON's signatures, refusing
+a report with the wrong number of them, and checks with ERC-165 that the receiver implements
+\code{IReceiver}. It refuses to route a report with too little gas left, and refuses one already
+attempted only if that attempt succeeded or found no valid receiver. A report whose delivery
+reverted in the receiver can therefore be sent again~\cite{keystone-forwarder}. A receiver must be
+safe against that.
+
+Table~\ref{tab:similar} compares them with this project.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Similar systems compared}
+  \label{tab:similar}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.20}}L{\colwidth{0.18}}L{\colwidth{0.20}}L{\colwidth{0.20}}X@{}}
+    \toprule
+    \textbf{System} & \textbf{Refund triggered by} & \textbf{What decides it} & \textbf{Replay across chains} & \textbf{Available}\\
+    \midrule
+    OpenZeppelin \code{RefundEscrow} & The owner & The owner & Not applicable & Removed in 5.0\\
+    Kleros escrow & A party's dispute & Jurors & Not applicable & Yes\\
+    Automation log trigger upkeep & An event & The upkeep's own checks & The contract's job & Deprecated in 2026\\
+    CRE consumer template & A workflow's report & The forwarder and workflow checks & The consumer's job & Yes\\
+    This project & The carrier's failure event, through a CRE workflow & The carrier's record, checked on chain & Refused: a shipment names its chain and escrow & Yes\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{System Gap Analysis with Related Researched Systems}
+
+Table~\ref{tab:gaps} lists what the systems above leave open, and how this project closes each gap.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Gaps in similar systems, and how the project closes them}
+  \label{tab:gaps}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.06}}L{\colwidth{0.32}}L{\colwidth{0.20}}X@{}}
+    \toprule
+    \textbf{ID} & \textbf{Gap} & \textbf{Systems affected} & \textbf{How the project closes it}\\
+    \midrule
+    G1 & The payer must act to be refunded & Plain escrows, OpenZeppelin, Kleros & The workflow refunds on the carrier's failure event, once its block is finalized\\
+    G2 & Whoever triggers the refund is trusted with the money & OpenZeppelin's owner, a keeper whose call isn't checked & The escrow checks the carrier's record and the payment itself, so a report can only bring a due refund forward\\
+    G3 & A report's signatures name no chain & CRE consumers & A shipment's reference hashes the chain's ID, the escrow's address and the payment's number, so a report names one payment on one chain\\
+    G4 & A workflow's name can collide with another owner's & CRE consumers that check the name alone & The workflow's owner is checked too\\
+    G5 & A report whose delivery reverted can be sent again & Every receiver of the \code{KeystoneForwarder} & Each payment settles once, and a report sent again refunds only a payment still due\\
+    G6 & A wallet that refuses a pushed payout can block it & Escrows that push payments & Payouts are pushed with a fixed 50,000 gas, and one that fails is kept for its owner to withdraw\\
+    G7 & An automated refund stops if the automation does & Any automated escrow & The payer can still claim a refund, and confirm a delivery, and the payee claim a delivered payment\\
+    G8 & Chainlink Automation has been deprecated & Designs built on it & The project is built on CRE\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Chapter Summary}
+
+Refunds today wait for the payer, or trust an owner, an arbitrator or a keeper. The closest
+platform, Chainlink Automation, was deprecated in 2026, and its successor, CRE, leaves the receiving
+contract to decide what a report may do, to guard against reports replayed on other chains, and to
+cope with reports sent again. Eight gaps follow. Chapter~\ref{ch:design} turns them into the
+project's requirements and design.

@@ -2,7 +2,7 @@
 
 All notable changes to Chainlink Log-Triggered Auto-Refund are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/). Release tags are `p115-vX.Y.Z`.
 
-## [Unreleased]
+## [1.0.0] - 2026-12-14
 
 ### Added
 
@@ -16,6 +16,7 @@ All notable changes to Chainlink Log-Triggered Auto-Refund are documented here. 
 - hevm properties, an Echidna and Medusa harness, and ten planted bugs, each caught by the tests and by Echidna and Medusa, and seven by hevm.
 - A demo on a local chain, and on a fork of Sepolia with Chainlink's own forwarders.
 - CI: the build and tests, coverage, the demo, the workflow's WebAssembly build, fuzzing, the end-to-end test, the property tools, and Slither, Wake, forge lint, golangci-lint, gosec, govulncheck, OSV-Scanner and gitleaks.
+- The project report, in LaTeX, in `docs/report/`, with its PDF, which CI also builds and uploads as the `report` artifact.
 
 ### Changed
 

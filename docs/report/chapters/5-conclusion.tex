@@ -1,0 +1,137 @@
+\chapter{Conclusion and Recommendations}
+\label{ch:conclusion}
+
+\section{Introduction}
+
+This chapter answers the objectives and research questions with the evidence of
+Chapter~\ref{ch:implementation}, sets out what the project contributes, its strengths and its
+limitations, and recommends what should come next.
+
+\section{Summary of Main Findings}
+
+\textbf{O1, an escrow that settles each payment once, was met.} Each payment is refunded or released
+once, and never again: the invariant IT1 held over 256 runs of 100 calls locally, and 512 runs of
+150 calls in CI; hevm proved
+SP3 for every input, and UT14 and UT20 show a report delivered again refunding nothing more.
+
+\textbf{O2, a CRE workflow that refunds by itself, was met in tests, not in Chainlink's network.} The
+workflow's handler refunded the payment due, end to end on a local chain, woken by the tracker's
+event once its block was finalized, and its 18 tests pass with 97.9\% of its statements covered. It
+has not run in a DON, as Section~\ref{sec:limitations} explains.
+
+\textbf{O3, an escrow that takes nothing on trust, was met.} hevm proved that only the forwarder can
+deliver a report and only the workflow's reports are taken, for every sender, owner and name, and
+that a report refunds only the payment that failed, named with its own shipment. A report for
+another escrow, or for the same payment number at the same address on another chain, refunds
+nothing (UT18, UT19). No forged report was taken in any invariant run, or by either fuzzer.
+
+\textbf{O4, settlement that can't be blocked, was met.} A payee that burns its gas, or a payer that
+refuses a refund, has the payout kept for them, and nobody else is held up (UT11, UT15); the escrow
+always held exactly what it owed (IT4). If the workflow stops, the payer and payee can still settle
+by claim (UT25, UT33, UT34).
+
+\textbf{O5, verification at every level, was met.} 42 unit and fuzz tests, four invariants and 100\%
+of the contracts' lines covered; six properties proved; 100,000 and 300,373 calls by Echidna and
+Medusa; 1,197,169 inputs to Go's fuzzing; ten planted bugs; eight analysers with every finding
+reviewed; the run end to end; and the demonstrations, all from the runs Chapter~\ref{ch:implementation}
+names.
+
+\textbf{O6, a refund's gas, was met.} A refund's report took 97,646 gas through the tests'
+forwarder, and the least gas it routed a report with, 167,000, covered the costliest refund.
+
+\textbf{RQ1: can an escrow take refunds from a workflow without trusting it? Yes.} A report reaches
+the same refund the payer's own claim does, after checks of where it came from and which payment it
+names, and that refund needs the carrier's record of the failure. A workflow, or a DON, that turned
+against the escrow could refund nothing that wasn't due, and only to the payer. The workflow adds
+speed, not trust.
+
+\textbf{RQ2: can a CRE workflow be built and tested without an account? Largely.} The SDK's test
+runtime ran the handler with mocks of CRE's capabilities, the handler ran against the real contracts
+on a local chain, and Chainlink's own forwarders were exercised on a fork. The tests' forwarder
+follows the \code{KeystoneForwarder}'s routing, but checks no signatures. Chainlink's own
+\code{MockKeystoneForwarder} turned out to route a report it had already delivered, where the
+\code{KeystoneForwarder} refuses it; the escrow is safe with either. What can't be shown without an
+account is the workflow running in a DON, with its signed report.
+
+\textbf{RQ3: what does a refund cost? 97,646 gas through the tests' forwarder.} The forwarder's
+least routed gas covered the costliest refund, to a wallet that burns its gas. A real report costs
+more, by the signatures' check, so the workflow's gas limit is at least 300,000.
+
+\textbf{RQ4: which checks catch which faults?} The tests, Echidna and Medusa caught all ten planted
+bugs, and hevm seven. hevm proves exactly what its properties state, over the inputs they leave symbolic, and its six
+properties are about reports and refunds, so it missed the bugs in confirmations, kept payouts and
+withdrawals. The fuzzers and invariants caught those, because their harness checks its own books
+after every move. Each method catches what its properties describe, and the methods together caught
+every bug.
+
+\section{Contribution of the Study}
+
+The project contributes a tested design of a contract that receives CRE's reports without trusting
+the workflow that sends them: a refund path shared with the payer's own claim, and a shipment
+reference that binds a report to one payment on one escrow and chain. It contributes a test
+forwarder that follows \code{KeystoneForwarder} 1.0.0's routing and gas floor, with tests showing
+the escrow works within it; test vectors that tie the Solidity and Go encodings together; and a
+measurement of which verification methods catch which faults in the same contract.
+
+\section{Strengths and Limitations of the Study}
+\label{sec:limitations}
+
+\textbf{Strengths.} Nothing in a report is trusted, so even a compromised workflow or DON can only
+bring a due refund forward. The escrow has no owner and nothing to upgrade. No payer or payee can
+block a payment. The payer is never stuck if the workflow stops. The evidence covers every level,
+from unit tests to the forwarders deployed on Sepolia, and every number in it comes from a named run.
+
+\textbf{Limitations.} These are the README's known limitations and the security report's open
+points:
+
+\begin{itemize}
+  \item \textbf{Built without a CRE account.} The workflow has never run in Chainlink's DON. It was
+        tested with the SDK's test runtime, and end to end through a forwarder that checks no
+        signatures. CRE's command-line simulation needs an account, so it wasn't used.
+  \item \textbf{No timeout.} A payment stays open until the carrier records an outcome or the payer
+        confirms the delivery. If the carrier records nothing, only the payer can release the
+        payment, and nobody can refund it.
+  \item \textbf{The carrier is trusted.} Its records decide every payment. Shipment references are
+        predictable, so a carrier could even record an outcome for a payment before it's made
+        (P-1). The escrow doesn't refuse such a payment, as one outcome recorded ahead would then
+        block every payment after it.
+  \item \textbf{The native token only,} up to $2^{96}-1$ wei, with \textbf{one carrier for each
+        escrow}, fixed when it's deployed.
+  \item \textbf{Gas from the tests' forwarder,} which applies the real one's routing rules but checks
+        no signatures, so a real report costs more.
+  \item \textbf{Simulations don't carry the workflow's identity.} CRE's simulation writes through a
+        \code{MockKeystoneForwarder} without the workflow's name and owner~\cite{cre-consumer}, and
+        the escrow always checks both, so it refuses simulated reports.
+  \item \textbf{The native token can be forced in,} by means that move Ether without a call, such
+        as \code{selfdestruct}~\cite{solidity-security}. It is never paid out, and the escrow
+        still holds what it owes.
+  \item \textbf{A payee at a precompile's address} accepts a payout, which is then lost (R-15). The
+        payer names the payee, as with any address that can't spend what it's sent.
+  \item \textbf{Gaps in the checks:} the end-to-end test never reaches the workflow's second read of
+        the escrow, which only the unit tests reach (R-11); and the planted bugs are all in the
+        escrow, while hevm's properties and the fuzzing harness count any revert as a refusal,
+        without checking why (R-12).
+\end{itemize}
+
+\section{Future Recommendations}
+
+In order of value:
+
+\begin{enumerate}
+  \item With a CRE account, simulate the workflow with CRE's command-line tool, deploy it on
+        Sepolia, and refund a payment through the DON's signed report and the
+        \code{KeystoneForwarder}, measuring the real gas.
+  \item Add a timeout for deliveries the carrier never records, decided with the carrier's trust in
+        mind.
+  \item Give hevm properties for confirmations, kept payouts and withdrawals, and have the
+        properties and the harness check each refusal's reason.
+  \item Plant bugs in the workflow too, and reach its second read in the end-to-end test.
+  \item Take ERC-20 payments, and let an escrow name more than one carrier, or a quorum of them.
+\end{enumerate}
+
+\section{Chapter Summary}
+
+The project met its six objectives, with one qualification: the workflow was tested thoroughly but
+has not run in Chainlink's network. Its main finding is that a CRE workflow can be kept out of the
+trust entirely. The escrow checks every report against the carrier's record and the payment itself,
+so automation refunds a failed delivery sooner, without giving anyone new power over the money.

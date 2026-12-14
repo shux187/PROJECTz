@@ -1,0 +1,153 @@
+\chapter{Introduction}
+\label{ch:introduction}
+
+\section{Project Overview}
+
+This project, P115 of the portfolio, is an escrow for payments in a blockchain's native token that
+refunds a payment by itself when its delivery fails. A buyer, the payer, pays into the escrow for
+goods a seller, the payee, will send. Each payment gets a shipment reference, which the seller gives
+the carrier. The carrier records each delivery's outcome in its own contract, a
+\code{DeliveryTracker}, which knows nothing of the escrow. A workflow on the Chainlink Runtime
+Environment (CRE) watches that contract for failures, and refunds the payer, with nobody else doing
+anything.
+
+The difficulty is not the trigger but the trust. Whatever triggers a refund could, if the escrow
+believed it, refund a payment that wasn't due. So the escrow, \code{AutoRefund}, takes nothing in
+the workflow's report on trust. It checks where the report came from, which payment it names, and
+that the carrier really recorded the failure. The workflow can therefore only bring forward a refund
+that the payer could have claimed for themselves. The project delivers the two contracts, the
+workflow, their tests at every level, the security tools' results, a demonstration on a local chain
+and on a fork of the Sepolia test network, and this report.
+
+The rest of this chapter gives the background, states the problem, and sets out the project's aim,
+objectives, research questions and scope. Chapter~\ref{ch:literature} reviews how refunds are
+handled today and by similar systems. Chapter~\ref{ch:design} derives the requirements and the
+design. Chapter~\ref{ch:implementation} describes the implementation and the evidence that it works,
+and Chapter~\ref{ch:conclusion} draws the conclusions.
+
+\section{Background}
+
+A smart contract can hold money and release it by rules that nobody can change once it's deployed,
+which makes it a natural escrow. But a contract runs in a closed environment. It sees only the data
+already on its chain, or fed into it, and anything from the real world has to come through a bridge
+service called an oracle~\cite{eskandari2021}. Whether a parcel arrived is such a fact. Whatever an
+oracle reports, the contract acts on, so the oracle becomes a party the contract must trust.
+
+Chainlink is the most widely used network of oracles. For years its Automation service ran a
+contract's function when a condition held or an event was emitted, through \emph{upkeeps} registered
+with it~\cite{automation-log-trigger}. In 2026 Chainlink deprecated Automation, and its Functions
+service, and moved both to CRE~\cite{cre-cla-migration}. On CRE, a \emph{workflow} is a program
+written with Chainlink's SDK in Go or TypeScript, which CRE compiles to WebAssembly~\cite{cre-key-terms}. Each
+node of a decentralized oracle network (DON) runs it when its trigger fires. The EVM log trigger
+fires on a contract's event, and can wait until the event's block is finalized~\cite{cre-logtrigger}.
+The workflow can read contracts, and can have the DON sign a \emph{report}, which a node sends to
+Chainlink's \code{KeystoneForwarder} contract. The forwarder checks the DON's signatures and calls
+the receiving contract's \code{onReport} with the report and its metadata: the workflow's ID, its
+encoded name and its owner~\cite{cre-consumer,keystone-forwarder}.
+
+CRE's documentation leaves the receiving contract to decide what it accepts. It advises checking
+that a report came through the forwarder, and from the expected workflow, and warns that a DON's
+signature doesn't name the chain, so guarding against a report replayed on another chain is the
+receiver's job~\cite{cre-consumer}.
+
+\section{Problem Statement}
+
+In an escrow where the payer must claim a refund, a failed delivery leaves the payer's money in the
+contract until they notice and act. If they never do, it stays there. Automating the claim moves the
+work to a keeper or an oracle network, but a contract that refunds whatever its keeper reports gives
+the keeper control of every payment. Chainlink Automation, the obvious keeper for a refund triggered
+by an event, has been deprecated, and its replacement, CRE, puts the burden of checking a report on the
+contract that receives it. Its reports name no chain, its workflows' names are short enough to
+collide, and its command-line simulation delivers reports without the workflow's identity. An
+escrow that pushes refunds to payers can also be blocked by a payer's wallet that refuses them.
+There is no published, tested design of an escrow that a CRE workflow refunds without being trusted.
+
+\section{Project Aim}
+
+To design, build and verify an escrow that a Chainlink CRE workflow refunds by itself when a
+delivery fails, while the escrow trusts the workflow with nothing it couldn't do for the payer.
+
+\section{Project Objectives}
+
+\begin{enumerate}[label=O\arabic*.]
+  \item To build an escrow that holds payments in the native token and settles each one once, by a
+        refund or a release, as the carrier's record allows.
+  \item To build a CRE workflow, in Go, that refunds a failed delivery's payment by itself, woken by
+        the carrier's failure event once its block is finalized.
+  \item To make the escrow take nothing in a report on trust: the forwarder, the workflow's owner and
+        name, the payment and its shipment, and the carrier's record are all checked, and a report
+        for another escrow or chain is refused.
+  \item To make every payment settle even if a payer's or payee's wallet refuses it, and even if the
+        workflow stops.
+  \item To verify the design at every level: unit, fuzz and invariant tests with at least 95\% of
+        each contract's lines covered, symbolic proofs, fuzzing of whole histories, planted bugs,
+        static analysis, a run end to end on a local chain, and a demonstration with Chainlink's own
+        forwarders.
+  \item To measure a refund's gas, and to show that the least gas Chainlink's forwarder routes a
+        report with covers the costliest refund.
+\end{enumerate}
+
+\section{Research Questions}
+
+\begin{enumerate}[label=RQ\arabic*.]
+  \item Can an escrow take refunds from an off-chain workflow without trusting it, so that the
+        workflow can only bring forward a refund the payer could claim anyway? (O1, O3, O4)
+  \item Can a CRE workflow's trigger, reads and writes be built and tested without a CRE account, and
+        how closely can the tests follow Chainlink's real forwarder? (O2, O5)
+  \item What does a refund cost in gas, and does the forwarder's least routed gas cover the worst
+        case? (O6)
+  \item Which checks catch which faults: how do unit tests, invariants, symbolic execution and
+        fuzzing compare on the same planted bugs? (O5)
+\end{enumerate}
+
+\section{Project Scope}
+
+In scope are the two contracts, \code{AutoRefund} and \code{DeliveryTracker}; the CRE workflow;
+their tests and security analysis; and demonstrations on a local chain and on a fork of Sepolia.
+Out of scope are payments in ERC-20 tokens, a timeout for deliveries the carrier never records,
+disputes between payer and payee, and a real carrier's systems. The workflow is not deployed to
+CRE, which needs an account at Chainlink; this project was built without one. Everything runs on
+local chains and forks of test networks, with no real funds. The platform's versions are Solidity
+0.8.34, Foundry 1.8.6, Go 1.27.5, the CRE Go SDK 1.23.0, and Chainlink's KeystoneForwarder 1.0.0.
+
+\section{Significance of the Study}
+
+For developers on CRE, the project is a worked, tested receiver of reports. It shows what such a
+contract must check, how to encode a workflow's name as CRE does, how to stop a report being replayed
+on another chain or escrow, and how close a test forwarder can come to the real one. For an escrow's
+users, it shows that automation need not cost them control: a refund arrives without their action,
+and nothing that wasn't due can be refunded. For reviewers, the planted bugs measure what each
+verification method catches, on one contract.
+
+\section{Definition of Key Terms}
+
+\begin{description}
+  \item[Escrow] A contract that holds a payment until a condition decides whether it goes to the
+        payee or back to the payer.
+  \item[Carrier] The party that delivers the goods, and records each delivery's outcome in its
+        \code{DeliveryTracker}. Its records decide the payments.
+  \item[Shipment reference] The 32-byte value that ties a payment to its delivery: the hash of the
+        chain's ID, the escrow's address and the payment's number.
+  \item[CRE] The Chainlink Runtime Environment, which runs workflows on Chainlink's oracle networks.
+  \item[DON] A decentralized oracle network: the nodes that run a workflow and sign its reports.
+  \item[Workflow] A CRE program, compiled to WebAssembly, run on each trigger.
+  \item[Log trigger] A CRE trigger that runs a workflow on a contract's event.
+  \item[Report] Data a workflow has the DON sign, delivered to a contract through the forwarder, with
+        metadata naming the workflow.
+  \item[KeystoneForwarder] Chainlink's contract that checks a report's signatures and calls the
+        receiver's \code{onReport}. The MockKeystoneForwarder, used by simulations, checks none.
+  \item[Finalized block] A block that the chain's consensus will not revert.
+  \item[Reorganisation] The replacement of recent blocks, which removes their events.
+  \item[Invariant] A property that must hold after every sequence of calls.
+  \item[Symbolic execution] Running a program on symbolic inputs, to prove a property for every
+        input or find one that breaks it.
+  \item[Planted bug] A deliberate fault put into a copy of the code, to see which checks catch it.
+  \item[Fork] A local copy of a live network's state, on which transactions are simulated.
+\end{description}
+
+\section{Chapter Summary}
+
+This chapter set out the problem: a refund that waits for the payer, or that trusts whoever
+triggers it, on a platform whose event-driven service was replaced in 2026. It stated the aim, six
+objectives and four research questions, and the scope. Chapter~\ref{ch:literature} reviews how
+refunds are handled today, and what similar systems leave open.

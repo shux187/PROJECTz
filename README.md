@@ -65,6 +65,7 @@ A payment is **open** from `pay` until it's settled. It's **refunded** by the wo
 | Fuzzing | Echidna and Medusa, compiling the harness with solc through crytic-compile, with Slither's analysis of it for Echidna; Go's own fuzzing | 2.4.0, 1.5.1, 0.8.34, 0.4.2, 0.11.6 |
 | Static analysis | Slither, Wake, forge lint; golangci-lint, gosec | 0.11.6, 4.22.2, 1.8.6; 2.15.0, 2.30.0 |
 | Dependencies and secrets | govulncheck, OSV-Scanner, gitleaks | 1.9.0, 2.7.1, 8.30.1 |
+| The project report | Tectonic, which runs XeLaTeX and BibTeX | 0.17.0 |
 | CI | GitHub Actions on Linux | |
 
 The CRE Go SDK and its EVM capability are MIT-licensed. CRE's TypeScript SDK isn't open source, which is why the workflow is in Go.
@@ -74,6 +75,7 @@ The CRE Go SDK and its EVM capability are MIT-licensed. CRE's TypeScript SDK isn
 - [Foundry](https://getfoundry.sh) 1.8.6, git for the forge-std submodule, and [Go](https://go.dev/dl/) 1.27.5.
 - For the property tools: hevm, Bitwuzla, Echidna, Medusa, solc 0.8.34 and crytic-compile; for the static analysis: Slither, Wake, golangci-lint, gosec, govulncheck, OSV-Scanner and gitleaks, as in CI. They run on Linux, or in WSL.
 - For the fork demo: a Sepolia RPC endpoint. The demo only reads from it.
+- To build the project report: Tectonic 0.17.0.
 - To deploy the workflow: a CRE account with access to deploy workflows, and the CRE CLI. This project was built without one, as [Known limitations](#known-limitations) explains. Use a test network, never Mainnet with real value.
 
 ## Installation
@@ -206,6 +208,7 @@ bash scripts/e2e.sh             # the workflow end to end on anvil
 bash scripts/properties.sh      # hevm, Echidna and Medusa, on Linux or in WSL
 bash scripts/properties.sh mutants  # the planted bugs
 bash scripts/security.sh        # every static analyser, and the dependency and secret checks
+tectonic -X compile docs/report/report.tex  # the project report
 ```
 
 - **Unit and fuzz tests** ([test/AutoRefund.t.sol](test/AutoRefund.t.sol), 34 tests): a failed delivery is refunded by the workflow's report, with nobody else involved, and only once; only the forwarder can deliver a report, whoever sends it and whatever it says; a report from another workflow or owner, naming another payment's shipment, a payment that doesn't exist, or with the wrong length, refunds nothing, each with its own error; a report for a payment whose delivery hasn't failed, or was delivered, refunds nothing; a report for one escrow's payment refunds nothing at another escrow, nor one for the payment with the same number at the same address on another chain, as a shipment's reference names its chain, escrow and payment; a report whose delivery reverted can be sent again, and refunds the payment once it's due; the forwarder refuses a report with too little gas to route it, and records nothing; the least gas it routes a report with covers the costliest refund; metadata of 62 bytes is taken as well as 64, and any other length is refused; the payer can claim a refund and confirm a delivery, and the payee claim a payment, each only when they should; a payout a wallet refuses, or burns its gas on, is kept for it to withdraw; a payer reentering to take its refund twice can't, and reentering to settle another payment is harmless; and the settings, ERC-165, `refundablePayment` and the encoding of names, with CRE's docs' own example.
@@ -220,7 +223,7 @@ bash scripts/security.sh        # every static analyser, and the dependency and 
 - **Planted bugs** ([scripts/mutants.sh](scripts/mutants.sh)): ten bugs, planted one at a time, show which checks catch each. The tests, Echidna and Medusa catch all ten, and hevm seven, as [mutants.txt](docs/security/mutants.txt) shows.
 - **The demo** runs in CI on a local chain, and the end-to-end test on anvil, each failing unless every outcome is what it says.
 
-The security analysis, with every tool's output, is in [docs/security-report.md](docs/security-report.md).
+The security analysis, with every tool's output, is in [docs/security-report.md](docs/security-report.md). The project report, [docs/report/report.pdf](docs/report/report.pdf), sets out the requirements, the design and this evidence in full, with every test traced to the requirements it checks.
 
 ## Security considerations
 

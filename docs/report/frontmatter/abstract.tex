@@ -1,0 +1,27 @@
+\frontsection{ABSTRACT}
+
+An escrow on a blockchain can hold a buyer's payment until a carrier says whether the goods
+arrived. When a delivery fails, though, the buyer has to notice and claim the refund. A keeper or
+oracle network can claim it for them, but a contract that takes a keeper's word for a refund trusts
+it with the money. And Chainlink Automation, the usual tool for reacting to an event on chain, was
+deprecated in 2026, in favour of the Chainlink Runtime Environment (CRE).
+
+The aim of this project was to design, build and verify an escrow that refunds a failed delivery by
+itself, without trusting the service that triggers the refund. \code{AutoRefund}, in Solidity,
+holds payments in the native token. A carrier records each delivery's outcome in its own contract.
+A CRE workflow, in Go, wakes on each recorded failure once its block is finalized, asks the escrow
+which payment is due a refund, and has the oracle network sign a report that refunds it, delivered
+through Chainlink's forwarder. The escrow checks the forwarder, the workflow's owner and name, the
+payment and its shipment reference, which names the chain and the escrow, and the carrier's record.
+
+The contracts' 42 unit and fuzz tests pass, and four invariants held over 25,600 random calls, with
+every one of the contracts' 105 lines covered. The workflow's 18 tests pass, covering 97.9\% of its
+statements, and its two fuzz targets ran 670,883 and 526,286 inputs without a failure. hevm proved
+six properties of the compiled bytecode. Echidna and Medusa made 100,000 and 300,373 calls with no
+assertion broken. Of ten bugs planted in turn, the tests, Echidna and Medusa caught all ten, and
+hevm seven. End to end on a local chain the workflow refunded the payment that was due, and on a
+fork of Sepolia Chainlink's forwarder refused an unsigned report.
+
+The result shows that the workflow can be given nothing to trust: it can only bring forward a refund
+the payer could claim, so automation adds speed and no new risk. The main limitation is that the
+workflow was built without a CRE account, and has never run in Chainlink's network.

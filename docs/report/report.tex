@@ -1,0 +1,41 @@
+% The project report of P115, to the standard of docs/06-project-report-standard.md in the hub.
+% Build it from the project's root with:
+%   tectonic -X compile docs/report/report.tex
+\documentclass{portfolio-report}
+
+% Long identifiers, such as the tests' names and URLs, break across lines.
+\usepackage{xurl}
+\newcommand{\code}[1]{\nolinkurl{#1}}
+
+\title{Chainlink Log-Triggered Auto-Refund}
+\projecttagline{An escrow that a Chainlink CRE workflow refunds by itself when a delivery fails}
+\author{Mushuka Mulenga}
+\projectid{P115}
+\projectbranch{p115-chainlink-auto-refund}
+\date{December 2026}
+
+\begin{document}
+
+\maketitle
+
+\frontmatter
+\input{frontmatter/declaration}
+\input{frontmatter/abstract}
+\input{frontmatter/acknowledgment}
+\tableofcontents
+\listoffigures
+\listoftables
+
+\mainmatter
+\input{chapters/1-introduction}
+\input{chapters/2-literature-review}
+\input{chapters/3-requirements-design}
+\input{chapters/4-implementation-testing}
+\input{chapters/5-conclusion}
+
+\backmatter
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+\input{appendix}
+
+\end{document}

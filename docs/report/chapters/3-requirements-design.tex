@@ -1,0 +1,364 @@
+\chapter{Requirements, Methodology and System Design}
+\label{ch:design}
+
+\section{Introduction}
+
+This chapter turns the gaps of Chapter~\ref{ch:literature} into requirements, describes how the
+project was developed, and sets out its design: the flow of data and the states of a payment, the
+program's structure, its stored data, and its interfaces.
+
+\section{Requirements Methods and Feasibility Study}
+
+The requirements came from four sources: the project's plan, \texttt{docs/PLAN.md}; CRE's
+documentation, with its advice on what a receiver of reports must check~\cite{cre-consumer}; the
+source of Chainlink's forwarder, which decides how reports arrive~\cite{keystone-forwarder}; and the
+gaps of Table~\ref{tab:gaps}. Each was written as a ``shall'' statement, after
+ISO/IEC/IEEE~29148~\cite{iso29148}, and given a priority with the MoSCoW method~\cite{clegg1994}:
+Must, Should, Could or Won't have. The non-functional requirements follow the quality
+characteristics of ISO/IEC~25010~\cite{iso25010}.
+
+\textbf{Technical feasibility.} CRE's Go SDK comes with a test runtime, in which a workflow's
+handler runs with mocks of CRE's capabilities, so the workflow can be tested without CRE itself.
+Foundry runs the contracts' tests and a local chain, anvil, on which the workflow's handler can run
+against the real contracts. Chainlink's forwarders are deployed on Sepolia~\cite{cre-forwarders}, so
+a fork of Sepolia can show how they treat the escrow's reports.
+
+\textbf{Economic feasibility.} Every tool is free and open source. Local chains and forks cost
+nothing, and no real funds are used.
+
+\textbf{Operational feasibility.} CRE's command-line tool, which runs a workflow's simulation with
+\texttt{cre workflow simulate}~\cite{cre-consumer}, needs a Chainlink Platform account and a
+login~\cite{cre-account}. This project was built without one, so the workflow has been neither
+simulated by that tool nor run in Chainlink's network. That limits what can be shown, not what can
+be built and tested.
+
+\section{Issues with Current Systems}
+
+The requirements answer the gaps of Table~\ref{tab:gaps}, numbered here as issues:
+
+\begin{enumerate}[label=I\arabic*.]
+  \item The payer must act to be refunded (G1).
+  \item Whoever triggers a refund is trusted with the money (G2).
+  \item A report's signatures name no chain, so it could be replayed on another (G3).
+  \item A workflow's name can collide with another owner's (G4).
+  \item A report whose delivery reverted can be sent again (G5).
+  \item A wallet that refuses a pushed payout can block it (G6).
+  \item An automated refund stops if the automation does (G7).
+  \item Chainlink Automation has been deprecated (G8).
+\end{enumerate}
+
+\section{Requirement Engineering}
+
+\textbf{Elicitation.} The plan's features and tests, CRE's documentation and the forwarder's source
+were read for what an escrow refunded by a workflow must do and must refuse. No users were surveyed.
+\textbf{Analysis.} Each requirement was traced to an issue or to the plan, and prioritised.
+\textbf{Specification.} Each is a ``shall'' statement with a check that can fail.
+\textbf{Validation.} Each is traced to the tests that check it, in Chapter~\ref{ch:implementation};
+the tests ran in CI on every push, and an independent review read the code and the documents against
+the requirements.
+
+\section{Functional Requirements}
+
+Table~\ref{tab:functional} lists the functional requirements. The test IDs are those of
+Chapter~\ref{ch:implementation}: UT, TT and VT for the contracts' unit tests, IT for their
+invariants, SP for hevm's properties, PF for the fuzzing harness, WT and FZ for the workflow's tests
+and fuzzing, E2E for the run end to end, and DM for the demonstrations.
+
+\begin{requirements}{Functional requirements}{tab:functional}
+  FR1 & The escrow shall take a payment in the native token for a payee, more than zero and at most $2^{96}-1$ wei, and give it a number and a shipment reference. & M & Plan & UT2, UT13\\
+  FR2 & A shipment's reference shall be the hash of the chain's ID, the escrow's address and the payment's number. & M & I3 & UT18, UT19, UT22, WT3\\
+  FR3 & The tracker shall let only its carrier record a shipment's outcome, once, and emit \code{DeliveryFailed} for a failure. & M & Plan & TT1--TT4\\
+  FR4 & The workflow shall run for each \code{DeliveryFailed} event of the tracker's once its block is finalized, refuse a log that isn't one, and skip a log removed by a reorganisation. & M & I1, I8 & WT8, WT9, WT12, WT16, FZ2, E2E\\
+  FR5 & The escrow shall name, through \code{refundablePayment}, the open payment due a refund for a shipment the carrier has recorded as failed, or 0. & M & I1 & UT27\\
+  FR6 & The workflow shall read \code{refundablePayment} at the finalized block, and report a refund only for a payment it names, with that payment's shipment, written to the escrow through the forwarder with the configured gas. & M & I1 & WT6, WT7, WT15, FZ2, E2E, DM1\\
+  FR7 & The workflow shall count a refund only when the forwarder's reply says the escrow took the report. Otherwise it shall read the escrow again at the latest block, and skip a payment no longer due, or fail for one still due. & M & I5 & WT10, WT11, WT13, WT14\\
+  FR8 & The escrow shall take a report only from the forwarder, only from the workflow owner and name it was deployed with, and only with 62 or 64 bytes of metadata. & M & I2, I4 & UT5--UT7, UT10, UT23, UT24, IT2, SP4, SP5, PF1, PF2, DM1, DM2\\
+  FR9 & A report shall refund only the payment it names, with that payment's shipment, while the payment is open and the carrier has recorded its failure; its payload shall be 64 bytes. & M & I2, I3 & UT1, UT4, UT9, UT10, UT17--UT19, VT4, SP1, SP2, PF1, PF2\\
+  FR10 & Each payment shall be settled once, refunded or released, and never again, however often a report for it is delivered. & M & I5 & UT3, UT8, UT12, UT14, UT20, UT21, UT26, IT1, SP3, PF1, PF2, DM1\\
+  FR11 & The payer shall be able to claim a refund once the carrier records a failure, and to confirm a delivery; the payee shall be able to claim the payment once the carrier records the delivery. & M & I7 & UT25, UT33, UT34, SP6, PF1, PF2\\
+  FR12 & A payout shall be pushed with 50,000 gas, and one that fails shall be kept for its owner to withdraw. & M & I6 & UT11, UT15, IT4, PF1, PF2\\
+  FR13 & The workflow shall refuse a config with a chain Chainlink doesn't name, an address that isn't one or is zero, the same contract twice, or a gas limit outside 300,000 to 2,000,000. & S & Plan & WT17\\
+  FR14 & The escrow shall refuse a forwarder or tracker without code, a zero owner or an empty name, keep its settings, and report that it implements \code{IReceiver} and ERC-165. & M & I2 & UT28--UT30\\
+  FR15 & Both sides shall encode a report, the event's topic, the view's selector and a workflow's name the same way, checked against shared vectors. & S & I2, I4 & UT23, TT4, VT1--VT4, WT1--WT5, WT18, FZ1\\
+  FR16 & The escrow won't take payments in ERC-20 tokens in this release. & W & Plan & None\\
+  FR17 & The escrow won't refund a payment whose outcome the carrier never records. & W & Plan & None\\
+\end{requirements}
+
+\section{Non-Functional Requirements}
+
+\begin{requirements}{Non-functional requirements}{tab:nonfunctional}
+  NFR1 & Security: no forged report, and no report for another escrow or chain, shall ever refund a payment. & M & ISO/IEC 25010 & IT2, SP4, SP5, PF1, PF2, UT18, UT19\\
+  NFR2 & Reliability: no payer or payee shall be able to stop a payment being settled, and the escrow shall always hold exactly what it owes. & M & ISO/IEC 25010 & IT1, IT3, IT4, UT11, UT15, UT26, PF1, PF2\\
+  NFR3 & Performance efficiency: a refund's report shall be measured in gas, and the least gas the forwarder routes a report with shall cover the costliest refund. & S & ISO/IEC 25010 & UT16, UT21, UT32\\
+  NFR4 & Maintainability: CI shall fail below 95\% of either contract's lines covered, and the workflow's statement coverage shall be reported. & M & ISO/IEC 25010 & Coverage runs\\
+  NFR5 & Security: no known vulnerability shall be reachable in the dependencies, no secret shall be committed, and every static analyser's finding shall be reviewed. & M & ISO/IEC 25010 & The security suite\\
+  NFR6 & Compatibility: the escrow shall take reports as Chainlink's \code{KeystoneForwarder} 1.0.0 delivers them, and the workflow shall build to WebAssembly for CRE. & M & ISO/IEC 25010 & UT31, DM2, CI build\\
+\end{requirements}
+
+\section{System Development Methods}
+
+The design was informed and checked by four methods. \textbf{Documentation review}: CRE's guides and
+SDK reference, the forwarder's source, and Ethereum's standards. \textbf{Prototyping}: a skeleton
+with the structure, types and test plan came first. \textbf{Experiments}: on a local chain, and on a
+fork of Sepolia with Chainlink's own forwarders, to see how they route the escrow's reports.
+\textbf{Measurement}: the gas of a refund, coverage, and the calls each fuzzer made. No users were
+surveyed or interviewed; the requirements rest on the documentation and the plan.
+
+\section{System Methodology}
+
+The project followed an iterative, test-first process, the model the portfolio uses for every
+project, chosen over a single pass because the security tools' findings feed back into the code. It
+went through five iterations on the project's branch: the scaffold and skeleton; the
+escrow, the tracker and the workflow with their tests; fixes for the security tools' findings; the
+security report and the planted bugs; and fixes for the independent review. CI ran every check on
+every push. An independent review read every file and ran the tests, and its findings were acted on
+before the release.
+
+\section{Data Process Modelling Diagrams}
+
+Figure~\ref{fig:context} shows the system in its context. The carrier's records and the payer's
+payments come in; refunds and releases go out; the workflow runs in Chainlink's network, which
+signs its reports and delivers them through the forwarder.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      entity/.style={draw, rectangle, minimum width=22mm, minimum height=9mm, align=center},
+      system/.style={draw, circle, minimum size=34mm, align=center, thick},
+      flow/.style={-{Stealth[length=2.5mm]}},
+      lbl/.style={font=\scriptsize, align=center, fill=white, inner sep=1pt}]
+    \node[system] (sys) {P115 Auto-Refund\\[2pt]\scriptsize escrow, tracker\\\scriptsize and workflow};
+    \node[entity, left=34mm of sys] (payer) {Payer};
+    \node[entity, right=34mm of sys] (payee) {Payee};
+    \node[entity, above=16mm of sys] (carrier) {Carrier};
+    \node[entity, below=16mm of sys] (don) {Chainlink DON\\and forwarder};
+    \draw[flow] ([yshift=3mm]payer.east) -- node[lbl, above] {payment, confirmation,\\refund claim} ([yshift=3mm]sys.west);
+    \draw[flow] ([yshift=-3mm]sys.west) -- node[lbl, below] {refund} ([yshift=-3mm]payer.east);
+    \draw[flow] ([yshift=3mm]payee.west) -- node[lbl, above] {payment claim} ([yshift=3mm]sys.east);
+    \draw[flow] ([yshift=-3mm]sys.east) -- node[lbl, below] {release} ([yshift=-3mm]payee.west);
+    \draw[flow] (carrier) -- node[lbl, right] {delivery outcomes} (sys);
+    \draw[flow] ([xshift=-6mm]sys.south) -- node[lbl, left] {failure events,\\reads of the escrow} ([xshift=-6mm]don.north);
+    \draw[flow] ([xshift=6mm]don.north) -- node[lbl, right] {signed refund\\reports} ([xshift=6mm]sys.south);
+  \end{tikzpicture}
+  \caption{Context diagram}
+  \label{fig:context}
+\end{figure}
+
+Figure~\ref{fig:dfd} breaks the system into its processes and data stores. A payment is stored with
+its shipment (1); the carrier's outcome is stored by the tracker (2); a failure wakes the workflow,
+which reads the escrow (3); the escrow checks the report against both stores before refunding (4);
+a claim or confirmation settles a payment without the workflow (5); and every settlement pays out,
+or keeps what can't be pushed for a withdrawal (6). The payer appears twice, to keep the lines
+apart.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      font=\scriptsize,
+      proc/.style={draw, rounded corners=3mm, minimum width=24mm, minimum height=10mm, align=center},
+      store/.style={draw, rectangle, minimum width=22mm, minimum height=6mm, align=center},
+      ext/.style={draw, rectangle, thick, minimum width=16mm, minimum height=7mm, align=center},
+      flow/.style={-{Stealth[length=2mm]}},
+      lbl/.style={font=\tiny, align=center, fill=white, inner sep=1pt}]
+    \node[ext] (payer) at (0,0) {Payer};
+    \node[proc] (p1) at (3.6,0) {1. Take\\payment};
+    \node[store] (d1) at (7.8,0) {D1 Payments};
+    \node[proc] (p4) at (11.6,0) {4. Check report\\and refund};
+    \node[ext] (carrier) at (0,-2.6) {Carrier};
+    \node[proc] (p2) at (3.6,-2.6) {2. Record\\outcome};
+    \node[store] (d2) at (7.8,-2.6) {D2 Outcomes};
+    \node[proc] (p3) at (11.6,-2.6) {3. Detect failure\\(workflow)};
+    \node[ext] (parties) at (0,-5.2) {Payer or\\payee};
+    \node[proc] (p5) at (3.6,-5.2) {5. Settle\\by claim};
+    \node[proc] (p6) at (11.6,-5.2) {6. Pay out\\or keep};
+    \node[store] (d3) at (7.8,-6.6) {D3 Owed};
+    \draw[flow] (payer) -- node[lbl, above] {payee, amount} (p1);
+    \draw[flow] (p1) -- node[lbl, above] {payment, shipment} (d1);
+    \draw[flow] (d1) -- node[lbl, above] {payment} (p4);
+    \draw[flow] (carrier) -- node[lbl, above] {outcome} (p2);
+    \draw[flow] (p2) -- node[lbl, above] {status} (d2);
+    \draw[flow] (d2) -- node[lbl, above] {failure event} (p3);
+    \draw[flow] (p3) -- node[lbl, right] {signed report,\\via the forwarder} (p4);
+    \draw[flow] (d2) -- node[lbl, pos=0.45] {status} (p4);
+    \draw[flow] (parties) -- node[lbl, above] {claim,\\confirmation} (p5);
+    \draw[flow] (d2) -- node[lbl, pos=0.45] {status} (p5);
+    \draw[flow] (p5) -- node[lbl, above] {release or refund} (p6);
+    \draw[flow] (p4.east) .. controls (14.4,0) and (14.4,-5.2) .. node[lbl, left] {refund} (p6.east);
+    \draw[flow] (p6) to[bend left=12] node[lbl, right] {kept payout} (d3);
+    \draw[flow] (d3) to[bend left=12] node[lbl, left] {owed} (p6);
+    \draw[flow] (p6.south) .. controls (10.8,-8.0) and (1.0,-8.0) .. node[lbl, below] {payouts and withdrawals} (parties.south);
+  \end{tikzpicture}
+  \caption{Level-1 data flow diagram}
+  \label{fig:dfd}
+\end{figure}
+
+A payment moves through the states of Figure~\ref{fig:states}. It is open from \texttt{pay} until it
+is settled, and is settled once: refunded, by the workflow's report or the payer's claim, once the
+carrier records a failure; or released, by the payer's confirmation, or the payee's claim once the
+carrier records the delivery.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      state/.style={draw, rounded corners=2mm, minimum width=24mm, minimum height=9mm, align=center},
+      flow/.style={-{Stealth[length=2.5mm]}},
+      lbl/.style={font=\scriptsize, align=center}]
+    \node[state] (none) {None};
+    \node[state, right=24mm of none] (open) {Open};
+    \node[state, above right=8mm and 30mm of open] (refunded) {Refunded};
+    \node[state, below right=8mm and 30mm of open] (released) {Released};
+    \draw[flow] (none) -- node[lbl, above] {\texttt{pay}} (open);
+    \draw[flow] (open) -- node[lbl, above left, align=right] {workflow's report, or\\\texttt{claimRefund}, once the\\carrier records \texttt{Failed}} (refunded);
+    \draw[flow] (open) -- node[lbl, below left, align=right] {\texttt{confirmDelivery}, or\\\texttt{claimPayment}, once the\\carrier records \texttt{Delivered}} (released);
+  \end{tikzpicture}
+  \caption{The states of a payment}
+  \label{fig:states}
+\end{figure}
+
+Figure~\ref{fig:sequence} follows the main flow, a failed delivery refunded by the workflow, from the
+payment to the refund.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      font=\scriptsize,
+      head/.style={draw, rectangle, minimum width=19mm, minimum height=7mm, align=center},
+      msg/.style={-{Stealth[length=2mm]}},
+      lbl/.style={font=\tiny, align=center, above, inner sep=1pt, fill=white, yshift=0.5pt}]
+    \foreach \x/\nm/\txt in {0/payer/Payer, 2.45/carrier/Carrier, 4.9/tracker/DeliveryTracker, 7.35/don/CRE workflow\\in the DON, 9.8/fwd/Keystone-\\Forwarder, 12.25/escrow/AutoRefund} {
+      \node[head] (\nm) at (\x,0) {\txt};
+      \draw[dashed, gray] (\x,-0.5) -- (\x,-9.2);
+    }
+    \draw[msg] (0,-1.0) -- node[lbl, pos=0.5] {\texttt{pay(payee)}: id and shipment reference} (12.25,-1.0);
+    \draw[msg] (2.45,-1.8) -- node[lbl] {\texttt{recordFailed}} (4.9,-1.8);
+    \draw[msg] (4.9,-2.6) -- node[lbl] {\texttt{DeliveryFailed}, once finalized} (7.35,-2.6);
+    \draw[msg] (7.35,-3.4) -- node[lbl, pos=0.5] {\texttt{refundablePayment(shipment)},\\at the finalized block} (12.25,-3.4);
+    \draw[msg, dashed] (12.25,-4.0) -- node[lbl, pos=0.5] {the payment's number} (7.35,-4.0);
+    \draw[msg] (7.35,-4.6) -- ++(0.6,0) -- ++(0,-0.4) -- node[lbl, below, pos=0.5, xshift=6mm, yshift=-1pt] {the DON signs the report} (7.35,-5.0);
+    \draw[msg] (7.35,-5.8) -- node[lbl] {report and signatures} (9.8,-5.8);
+    \draw[msg] (9.8,-6.6) -- node[lbl] {\texttt{onReport(metadata, report)}} (12.25,-6.6);
+    \draw[msg] (12.25,-7.4) -- node[lbl, pos=0.5] {\texttt{statusOf(shipment)}: \texttt{Failed}} (4.9,-7.4);
+    \draw[msg] (12.25,-8.4) -- node[lbl, pos=0.5] {the refund, with 50,000 gas, or kept for \texttt{withdraw}} (0,-8.4);
+  \end{tikzpicture}
+  \caption{Sequence of a failed delivery's refund}
+  \label{fig:sequence}
+\end{figure}
+
+\section{Program Design, Database Design, Interface Design}
+
+\subsection*{Program design}
+
+Figure~\ref{fig:program} shows the program's parts. On chain, \code{AutoRefund} implements
+\code{IReceiver}, which extends ERC-165, and reads the carrier's records through
+\code{IDeliveryTracker}, which \code{DeliveryTracker} implements. Off chain, the workflow is one
+Go package. \texttt{main.go}, built only for WebAssembly, hands \code{InitWorkflow} to CRE's
+runner. \code{InitWorkflow} checks the config and registers the handler, \code{onDeliveryFailed},
+on the log trigger. The handler checks the log with \code{FailedShipment}, reads the escrow with
+\code{refundablePayment}, encodes the report with \code{EncodeRefund}, and has it signed and
+written with CRE's capabilities. Neither contract has an owner, and nothing is upgradable.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      font=\scriptsize,
+      box/.style={draw, rectangle, minimum width=26mm, minimum height=8mm, align=center},
+      iface/.style={draw, rectangle, dashed, minimum width=26mm, minimum height=7mm, align=center},
+      dep/.style={-{Stealth[length=2mm]}},
+      impl/.style={-{Triangle[open, length=2.5mm]}, dashed}]
+    \node[box] (escrow) at (0,0) {\texttt{AutoRefund}};
+    \node[iface] (receiver) at (-3.2,1.6) {\texttt{IReceiver}};
+    \node[iface] (erc165) at (-3.2,3.0) {\texttt{IERC165}};
+    \node[iface] (itracker) at (3.2,1.6) {\texttt{IDeliveryTracker}};
+    \node[box] (tracker) at (3.2,3.0) {\texttt{DeliveryTracker}};
+    \draw[impl] (escrow) -- (receiver);
+    \draw[impl] (receiver) -- (erc165);
+    \draw[dep] (escrow) -- node[font=\tiny, below right] {\texttt{statusOf}} (itracker);
+    \draw[impl] (tracker) -- (itracker);
+    \node[box] (main) at (-5.0,-2.4) {\texttt{main.go}\\(WebAssembly)};
+    \node[box] (init) at (-1.8,-2.4) {\texttt{InitWorkflow}};
+    \node[box] (handler) at (2.4,-2.4) {\texttt{onDeliveryFailed}};
+    \node[box] (failed) at (-1.8,-4.0) {\texttt{FailedShipment}};
+    \node[box] (read) at (2.4,-4.0) {\texttt{refundablePayment}};
+    \node[box] (encode) at (5.8,-4.0) {\texttt{EncodeRefund}};
+    \draw[dep] (main) -- (init);
+    \draw[dep] (init) -- node[font=\tiny, above] {log trigger} (handler);
+    \draw[dep] (handler) -- (failed);
+    \draw[dep] (handler) -- (read);
+    \draw[dep] (handler) -- (encode);
+    \draw[dep, dotted] (read.north) .. controls (2.4,-1.0) and (0.6,-1.0) .. node[font=\tiny, right, pos=0.6] {CRE's EVM reads} (escrow.south);
+    \draw[dep, dotted] (handler.north east) .. controls (5.0,-1.2) and (1.5,-0.4) .. node[font=\tiny, right, pos=0.3] {report, through the forwarder} (escrow.east);
+  \end{tikzpicture}
+  \caption{The program's structure}
+  \label{fig:program}
+\end{figure}
+
+\subsection*{Database design}
+
+The project has no database. Its stored data is the contracts' storage, in
+Table~\ref{tab:storage}. The settings are immutable, so they are part of the deployed code rather
+than of storage. A payment fits in three storage slots: its payer and 96-bit amount share one, its
+payee and state another, and its shipment fills the third.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{The contracts' stored data}
+  \label{tab:storage}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.20}}L{\colwidth{0.34}}X@{}}
+    \toprule
+    \textbf{Contract} & \textbf{Item} & \textbf{What it holds}\\
+    \midrule
+    \code{AutoRefund} & \code{forwarder}, \texttt{tracker}, \code{workflowOwner}, \code{workflowName} & Immutable settings, fixed when it's deployed\\
+    & \code{paymentCount} & How many payments have been made, numbered from 1\\
+    & \texttt{\_payments}: number to \texttt{Payment} & Each payment's payer, amount (\texttt{uint96}), payee, state and shipment\\
+    & \code{paymentIdOf}: shipment to number & Each shipment's payment, or 0 if it's none of this escrow's\\
+    & \texttt{owed}: account to amount & Payouts that couldn't be pushed, for each account to withdraw\\
+    \code{DeliveryTracker} & \texttt{carrier} & The only account that can record, immutable\\
+    & \code{statusOf}: shipment to status & \texttt{Unknown}, \code{Delivered} or \texttt{Failed}, each set once\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection*{Interface design}
+
+The project has no user interface. Its interfaces are the contracts' functions, events and errors,
+in Table~\ref{tab:interface}, and the workflow's config and outcome. The workflow reads a JSON config:
+\code{chainName}, the chain as Chainlink's chain selectors name it; \texttt{tracker} and
+\texttt{escrow}, the two contracts; and \code{gasLimit}, from 300,000 to 2,000,000. For each event
+it returns an \texttt{Outcome}: the shipment, and either the payment refunded and its transaction, or
+why nothing was refunded.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{The contracts' interfaces}
+  \label{tab:interface}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.42}}X@{}}
+    \toprule
+    \textbf{Function or item} & \textbf{What it does}\\
+    \midrule
+    \texttt{pay(address payee)} & Pays into the escrow; returns the payment's number and shipment reference\\
+    \texttt{confirmDelivery(uint256 id)} & The payer releases the payment to the payee\\
+    \texttt{claimPayment(uint256 id)} & The payee takes the payment, once the carrier has recorded the delivery\\
+    \texttt{claimRefund(uint256 id)} & The payer takes a refund, once the carrier has recorded a failure\\
+    \texttt{onReport(bytes metadata, bytes report)} & A report from the workflow, through the forwarder only: \texttt{abi.encode(id, shipment)}, which refunds that payment\\
+    \texttt{withdraw()} & Pays the caller what's kept for them\\
+    \texttt{refundablePayment(bytes32 shipment)} & The open payment due a refund for a shipment, or 0: what the workflow reads\\
+    \code{paymentOf}, \code{paymentCount}, \code{paymentIdOf}, \texttt{owed} & The payments and what's owed\\
+    \texttt{encodeWorkflowName(string)}, \texttt{supportsInterface(bytes4)} & A name as CRE encodes it; ERC-165, true for \code{IReceiver} and \texttt{IERC165}\\
+    \code{recordDelivered}, \code{recordFailed}, \code{statusOf} & The tracker: the carrier records each outcome once; anyone reads it\\
+    Events & \texttt{Paid}, \code{Released}, \code{Refunded}, \code{RefundReported} (naming the workflow's ID), \code{PayoutKept}, \code{Withdrawn}; the tracker's \code{Delivered} and \code{DeliveryFailed}\\
+    Errors & Custom errors with their values, among them \code{NotForwarder}, \code{WrongWorkflow}, \code{BadMetadata}, \code{BadReport}, \code{WrongShipment}, \texttt{NotOpen}, \code{NotFailed}, \code{NotDelivered}, \code{NotPayer} and \code{NotPayee}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Chapter Summary}
+
+Fifteen functional requirements, two exclusions and six non-functional requirements answer the
+eight issues, each traced to its tests. The project was built in five iterations, test first, with
+CI on every push and an independent review. The design keeps the workflow outside the trust: the
+escrow checks the carrier's record and the payment for itself, and the workflow only decides when to
+ask. Chapter~\ref{ch:implementation} shows how it was built and the evidence that it works.

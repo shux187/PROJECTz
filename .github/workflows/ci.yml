@@ -5,6 +5,7 @@
 # tests with the race detector and coverage, its WebAssembly build, Go's fuzzing, and the workflow
 # run end to end against the contracts on a local chain. Then Slither, Wake and forge lint, whose
 # findings must be the reviewed ones, golangci-lint, gosec, govulncheck, OSV-Scanner and gitleaks.
+# Last, the project report is built with Tectonic, and fails on any undefined reference.
 # Every tool's version is pinned, and each binary is checked against its published SHA-256 digest.
 name: CI
 
@@ -306,3 +307,37 @@ jobs:
             docs/security/gitleaks-history.txt
             docs/security/gitleaks.txt
           if-no-files-found: ignore
+
+  report:
+    name: The project report (LaTeX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The official release, checked against the SHA-256 digest GitHub publishes for it.
+      - name: Install Tectonic 0.17.0
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin" "$RUNNER_TEMP/tectonic"
+          curl -sSfL --retry 4 --retry-all-errors -o "$RUNNER_TEMP/tectonic.tar.gz" \
+            https://github.com/tectonic-typesetting/tectonic/releases/download/tectonic%400.17.0/tectonic-0.17.0-x86_64-unknown-linux-musl.tar.gz
+          echo "8533d07f9ccbd7a65824b9e0459041bca34af1eb33daba48f59215593753a3b7  $RUNNER_TEMP/tectonic.tar.gz" | sha256sum -c -
+          tar -xzf "$RUNNER_TEMP/tectonic.tar.gz" -C "$RUNNER_TEMP/tectonic"
+          install -m 0755 "$(find "$RUNNER_TEMP/tectonic" -type f -name tectonic | head -n 1)" "$RUNNER_TEMP/bin/tectonic"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      # Tectonic stops on any LaTeX error. An undefined reference or citation is only a warning,
+      # so the log is searched for one, and for a label that changed without a rerun.
+      - name: Build the report, failing on any error or undefined reference
+        run: |
+          tectonic --version
+          tectonic -X compile --keep-logs docs/report/report.tex
+          if grep -anE "(Reference|Citation) \`[^']*' on page [^ ]+ undefined|There were undefined (references|citations)|Label\(s\) may have changed|Rerun to get cross-references right" docs/report/report.log; then
+            echo "::error::The report has an undefined reference or citation"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: report
+          path: docs/report/report.pdf
+          if-no-files-found: error

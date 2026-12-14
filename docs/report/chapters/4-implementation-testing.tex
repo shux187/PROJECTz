@@ -1,0 +1,525 @@
+\chapter{Implementation, System Guide and Testing}
+\label{ch:implementation}
+
+\section{Introduction}
+
+This chapter describes how the escrow, the tracker and the workflow were built, and shows the
+evidence that they work: the demonstrations' and the end-to-end test's real output, and CI's runs.
+It then gives the guide to using and installing the system, and the tests and security tools, each
+traced to the requirements of Chapter~\ref{ch:design}.
+
+\section{Implementation}
+
+Table~\ref{tab:stack} lists the languages, libraries and tools, at the versions CI pins. The
+contracts have no dependencies. The tests and the demonstration use forge-std, and the workflow
+Chainlink's CRE Go SDK, its EVM capability and go-ethereum, each pinned in \texttt{workflow/go.mod}
+and checked by \texttt{go.sum}.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Languages, libraries and tools}
+  \label{tab:stack}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.30}}X@{}}
+    \toprule
+    \textbf{Purpose} & \textbf{Tool and version}\\
+    \midrule
+    Contracts & Solidity 0.8.34, for the Prague EVM, with the optimizer at 200 runs\\
+    Build, tests, coverage, linting, demonstration & Foundry 1.8.6~\cite{foundry}, with forge-std 1.17.0; anvil for the local chain\\
+    Workflow & Go 1.27.5, the CRE Go SDK 1.23.0~\cite{cre-sdk-go} and its EVM capability 0.10.0, go-ethereum 1.17.2\\
+    Symbolic execution & hevm 0.58.0~\cite{hevm2024}, with the Bitwuzla 0.9.1 solver\\
+    Fuzzing & Echidna 2.4.0~\cite{grieco2020echidna}, Medusa 1.5.1~\cite{medusa}, and Go's own fuzzing~\cite{go-fuzz}\\
+    Static analysis & Slither 0.11.6~\cite{feist2019slither}, Wake 4.22.2~\cite{wake}, forge lint 1.8.6; golangci-lint 2.15.0~\cite{golangci-lint}, gosec 2.30.0~\cite{gosec}\\
+    Dependencies and secrets & govulncheck 1.9.0~\cite{govulncheck}, OSV-Scanner 2.7.1~\cite{osv-scanner}, gitleaks 8.30.1~\cite{gitleaks}\\
+    CI & GitHub Actions on Linux\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection*{The escrow}
+
+\code{AutoRefund} is one contract of 311 lines, in the appendix. Its central decision is
+\code{onReport}, in Listing~\ref{lst:onreport}. It refuses any caller but the forwarder; metadata
+that isn't 62 or 64 bytes long; a workflow whose owner or encoded name isn't the one it was deployed
+with; and a payload that isn't 64 bytes. It refuses a shipment that isn't the named payment's, which
+also refuses a payment that doesn't exist, as its stored shipment is zero. Only then does it refund,
+through the same \texttt{\_refund} the payer's claim uses, which needs the payment to be open and the
+carrier to have recorded the failure. So the report can refund nothing the payer couldn't. It doesn't check the workflow's ID, which
+changes with each version deployed, but each refund's \code{RefundReported} event names it.
+
+\lstinputlisting[language=Solidity, firstline=203, lastline=216, firstnumber=203,
+  caption={\code{onReport}, in \texttt{src/AutoRefund.sol}}, label=lst:onreport]{../../src/AutoRefund.sol}
+
+A workflow's name is checked as CRE encodes it in a report's metadata: the first ten hexadecimal
+characters of the name's SHA-256 hash, as ten bytes of text~\cite{cre-consumer}. A test checks the
+escrow's encoding against the documentation's own example. The owner is checked too, as names are
+unique only for each owner.
+
+Each payment's shipment reference is the Keccak hash of the chain's ID, the escrow's address and the
+payment's number, set in \texttt{pay} (Listing~\ref{lst:pay}). A report names a payment by its
+number and its reference, so a report for one escrow's payment names nothing at another escrow, nor
+at the same address on another chain. This is the receiver's guard against replay that CRE's
+documentation asks for, as the DON's signatures name no chain~\cite{cre-consumer}, much as EIP-155
+puts the chain's ID into a transaction's signature~\cite{eip155}.
+
+\lstinputlisting[language=Solidity, firstline=155, lastline=170, firstnumber=155,
+  caption={\texttt{pay}, in \texttt{src/AutoRefund.sol}}, label=lst:pay]{../../src/AutoRefund.sol}
+
+Payouts are pushed by \texttt{\_payOut} (Listing~\ref{lst:payout}) with a fixed 50,000 gas. The call
+is made in assembly so that nothing the account returns is copied, and the account can't make the
+payout cost more than its allowance. A payout that fails is added to what the account is owed, for
+\code{withdraw}, which follows the withdrawal pattern~\cite{solidity-patterns}. So a payer or
+payee whose wallet refuses a payment, or burns the gas it's given, can't stop a settlement.
+
+\lstinputlisting[language=Solidity, firstline=297, lastline=310, firstnumber=297,
+  caption={\texttt{\_payOut}, in \texttt{src/AutoRefund.sol}}, label=lst:payout]{../../src/AutoRefund.sol}
+
+\subsection*{The tracker}
+
+\code{DeliveryTracker} lets only its carrier, fixed when it's deployed, record each shipment's
+outcome, once: \code{recordDelivered}, or \code{recordFailed} with a reason, which emits
+\code{DeliveryFailed} with the shipment as an indexed topic. It knows nothing of the escrow.
+
+\subsection*{The workflow}
+
+\code{InitWorkflow} checks the config and registers \code{onDeliveryFailed} on CRE's EVM log
+trigger, filtered to the tracker's address and \code{DeliveryFailed}'s topic, at the finalized
+confidence level~\cite{cre-logtrigger}. The handler checks that the log is that event, and skips one
+removed by a reorganisation. It reads \code{refundablePayment} at the finalized block, and if a
+payment is due, has the DON sign the 64-byte report and writes it to the escrow with the configured
+gas. Listing~\ref{lst:reply} shows how it reads the forwarder's reply. The forwarder's transaction
+succeeds even when the escrow refuses a report, so a refund is counted only when the reply says the
+escrow took it. Otherwise the escrow is read again, at the latest block: a payment no longer due,
+settled meanwhile by the payer, is skipped, and one still due is an error.
+
+\lstinputlisting[language=Go, firstline=189, lastline=219, firstnumber=189,
+  caption={The reply to a report, in \texttt{workflow/workflow.go}}, label=lst:reply]{../../workflow/workflow.go}
+
+\subsection*{The tests' forwarder}
+
+Without a CRE account, the contracts are tested through \code{MockForwarder}, a stand-in for
+\code{KeystoneForwarder} 1.0.0 written from its source~\cite{keystone-forwarder}. It routes a
+report as the real one does, except that it checks no signatures: it refuses a transmission with too
+little gas, records the attempt before calling the receiver, refuses one already attempted only if
+it succeeded or found no receiver, and checks the receiver with ERC-165. Its first version recorded
+a delivery only once the escrow's call returned, a fresh storage write with too little gas kept back
+for it, and so ran out of gas where the real one doesn't (finding T-1). It was rewritten to follow
+the source.
+
+\subsection*{Gas}
+
+Two tests measure a refund's gas, through the tests' forwarder. A refund's report took 97,646 gas. A second test
+gave the forwarder's \texttt{report} call more gas, 1,000 at a time from 150,000, until it routed the
+costliest refund, to a payer whose wallet burns the gas it's given: it routed it with 167,000 gas,
+and the refund succeeded, with the payout kept for the payer to withdraw. A real report costs more,
+by the check of the DON's signatures, which the tests' forwarder doesn't make. So the workflow's
+config takes a gas limit of at least 300,000, as the real forwarder routes a report only with
+160,000 gas left after the transaction has paid for itself, its calldata and that check.
+
+\section{Implementation Evidence}
+
+Everything below is real output, unedited. The demonstration, \texttt{script/Demo.s.sol}, plays the
+workflow's part, reading what the workflow reads and building its report as the DON does, and fails
+unless every outcome is what it says. It ran first on a local chain with the tests' forwarder, then
+on a fork of Sepolia with Chainlink's own forwarders, on 2026-12-13, from a fresh clone of commit
+\texttt{217613b}. Nothing was broadcast.
+
+\lstinputlisting[caption={The demonstration's run, \texttt{docs/demo.txt}}, label=lst:demo,
+  numbers=none, basicstyle=\ttfamily\scriptsize]{../demo.txt}
+
+On the fork, Chainlink's \code{MockKeystoneForwarder} routed a report it had already delivered a
+second time, and recorded the second delivery as failed, as the escrow refused it: the payment was
+refunded once. Chainlink's \code{KeystoneForwarder} refused the same report, unsigned, with
+\code{InvalidSignatureCount}. Both show the escrow is safe with either forwarder.
+
+The workflow's own handler then ran end to end on anvil, through \texttt{scripts/e2e.sh}: the
+contracts were deployed, the carrier recorded three failures, and the handler ran on each event
+once its block was finalized. It refunded the one payment due, and skipped a payment the payer had already been
+refunded for and a shipment of no payment.
+
+\lstinputlisting[caption={The workflow end to end, \texttt{docs/workflow-e2e.txt}}, label=lst:e2e,
+  numbers=none, basicstyle=\ttfamily\scriptsize, literate={…}{{\ldots}}1]{../workflow-e2e.txt}
+
+CI ran every check, in the five jobs of Table~\ref{tab:ci}, on every push. Run 49077508637, on
+commit \texttt{217613b}, which holds this release's code, passed in every job, with each fuzz test
+run 5,000 times and the invariants 512 times with 150 calls each. Run 49078395283, on
+\texttt{c76d998}, which added the checks' outputs and the review's record, passed too. A sixth job,
+\texttt{report}, which builds this report and fails on any undefined reference, was added after
+those runs, with the report.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{CI's jobs, and their results in run 49077508637}
+  \label{tab:ci}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.36}}X L{\colwidth{0.12}}@{}}
+    \toprule
+    \textbf{Job} & \textbf{What it runs} & \textbf{Result}\\
+    \midrule
+    Build, test and the demo & Formatting, the build, the unit, fuzz and invariant tests, coverage, and the demonstration on a local chain & Success\\
+    The workflow (Go), and end to end on a local chain & Formatting, vet, the tests with the race detector and coverage, the WebAssembly build, and the end-to-end test & Success\\
+    Fuzzing the workflow (Go) & Go's fuzzing of both targets & Success\\
+    Properties of the bytecode & hevm, Echidna and Medusa & Success\\
+    Security & Slither, Wake, forge lint, golangci-lint, gosec, govulncheck, OSV-Scanner and gitleaks & Success\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{System Guide / Manual}
+
+\begin{enumerate}
+  \item The carrier deploys a \code{DeliveryTracker}, naming itself as the carrier.
+  \item The escrow is deployed with Chainlink's forwarder on the chain (on Sepolia, the
+        \code{KeystoneForwarder} at \texttt{0xF8344CFd5c43616a4366C34E3EEE75af79a74482}
+        \cite{cre-forwarders}), the tracker, the workflow's owner and its name. It has no owner;
+        a different setting needs a new escrow.
+  \item The workflow is configured with the chain's name, the tracker, the escrow and a gas limit,
+        as in \texttt{workflow/config.example.json}, and deployed to CRE by the workflow's owner.
+  \item The payer calls \texttt{pay(payee)} with the price, and gets the payment's number and
+        shipment reference. The seller gives the carrier the reference.
+  \item The carrier records the outcome. If the delivery fails, the workflow refunds the payer once
+        the event's block is finalized. If it's delivered, the payee calls \code{claimPayment}.
+  \item If the workflow hasn't acted, the payer can call \code{claimRefund} after a failure; the
+        payer can also call \code{confirmDelivery} to release the payment at any time it's open.
+  \item Anyone whose payout couldn't be pushed calls \code{withdraw}.
+\end{enumerate}
+
+\section{Installation Manual}
+
+The prerequisites are Foundry 1.8.6, git, and Go 1.27.5. The property tools and analysers of
+Table~\ref{tab:stack} run on Linux, or in WSL, and this report is built with Tectonic 0.17.0. The fork demonstration needs a Sepolia RPC endpoint,
+which it only reads. Deploying the workflow needs a CRE account and the CRE command-line tool, and
+should be done on a test network only.
+
+\begin{lstlisting}[language=bash, numbers=none, caption={Installation and build}]
+git clone -b p115-chainlink-auto-refund --single-branch --recurse-submodules \
+  https://github.com/shux187/projects.git p115-chainlink-auto-refund
+cd p115-chainlink-auto-refund
+forge build
+cd workflow
+GOOS=wasip1 GOARCH=wasm go build -trimpath -o autorefund.wasm .
+\end{lstlisting}
+
+\begin{lstlisting}[language=bash, numbers=none, caption={The checks}]
+forge test                      # unit, fuzz and invariant tests
+bash scripts/tests.sh           # both sides' tests, with their output kept
+bash scripts/coverage.sh        # coverage, failing below 95% of either contract's lines
+forge script script/Demo.s.sol  # the demonstration on a local chain
+bash scripts/fuzz.sh 60         # Go's fuzzing, for 60 seconds a target
+bash scripts/e2e.sh             # the workflow end to end on anvil
+bash scripts/properties.sh      # hevm, Echidna and Medusa
+bash scripts/properties.sh mutants  # the planted bugs
+bash scripts/security.sh        # the analysers, and the dependency and secret checks
+tectonic -X compile docs/report/report.tex  # this report
+\end{lstlisting}
+
+\section{Testing Plan and Test Output}
+
+\subsection*{Strategy}
+
+The tests work at five levels. \textbf{Unit and fuzz tests}, with Foundry, check each function of
+the contracts and each refusal, with random inputs where they matter. \textbf{Invariant tests} run a
+handler that pays, records outcomes, sends the workflow's reports and forged ones, confirms, claims
+and withdraws at random, with wallets that start and stop refusing payment or burning gas, and keeps
+its own books. \textbf{Properties of the bytecode}: hevm proves six properties over symbolic inputs, and
+Echidna and Medusa fuzz whole histories against a harness that checks every move. \textbf{The
+workflow's tests} run its handler in the CRE SDK's test runtime, with a mock of CRE's EVM capability,
+and Go's fuzzing tries any log and any answer from the escrow. \textbf{System level}: the workflow's
+handler runs end to end against the contracts on anvil, and the demonstration runs on a local chain
+and a fork of Sepolia. Shared test vectors, \texttt{testdata/vectors.json}, computed with Foundry's
+\texttt{cast} and Python, tie the two sides' encodings together. Ten bugs planted in turn show which
+checks catch which faults.
+
+\subsection*{Test environment}
+
+The outputs in \texttt{docs/security/} come from runs in Ubuntu under WSL, at the versions CI pins.
+On 2026-12-13, from a fresh clone of commit \texttt{217613b}: the security suite, both sides' tests,
+coverage, Go's fuzzing, the end-to-end test and both demonstrations. hevm, Echidna and Medusa ran on
+2026-12-12 on a copy of commit \texttt{58f6f91}, and the planted bugs on a fresh clone of
+\texttt{23a78f6}. Neither the contracts nor the properties, the fuzzing harness or their settings
+changed after \texttt{58f6f91}. Locally each fuzz test runs 1,000 times, and the invariants 256 times
+with 100 calls each; CI runs them 5,000 times, and 512 times with 150 calls.
+
+\subsection*{Summary}
+
+Table~\ref{tab:summary} summarises the results, and Table~\ref{tab:coverage} the coverage.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Tests run and passed}
+  \label{tab:summary}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.32}}X@{}}
+    \toprule
+    \textbf{Check} & \textbf{Result}\\
+    \midrule
+    Contracts' unit and fuzz tests & 42 of 42 passed: 34 of the escrow, 4 of the tracker, 4 of the vectors\\
+    Invariants & 4 of 4 held, over 256 runs of 100 calls, 25,600 calls, none reverting\\
+    Workflow's tests & 18 of 18 passed with the race detector, and both fuzz targets' seeds\\
+    Go's fuzzing & 670,883 and 526,286 inputs, 60 seconds each, no failure\\
+    End to end on anvil & Passed: one refund, two events skipped\\
+    hevm & 6 of 6 properties proved, in 9 seconds\\
+    Echidna & 100,000 calls, all 11 assertion tests passing\\
+    Medusa & 300,373 calls, all 10 assertion tests passing\\
+    Planted bugs & 10 of 10 caught by the tests, Echidna and Medusa; 7 by hevm\\
+    Demonstrations & Both ran, on a local chain and on a fork of Sepolia\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Coverage of the contracts, with every Foundry test, and of the workflow}
+  \label{tab:coverage}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.28}}XXXX@{}}
+    \toprule
+    \textbf{File} & \textbf{Lines} & \textbf{Statements} & \textbf{Branches} & \textbf{Functions}\\
+    \midrule
+    \texttt{AutoRefund.sol} & 100\% (89/89) & 97.50\% (117/120) & 86.36\% (19/22) & 100\% (14/14)\\
+    \texttt{DeliveryTracker.sol} & 100\% (16/16) & 100\% (16/16) & 100\% (4/4) & 100\% (4/4)\\
+    Both contracts & 100\% (105/105) & 97.79\% (133/136) & 88.46\% (23/26) & 100\% (18/18)\\
+    \texttt{workflow.go} & & 97.9\% & & \\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection*{The contracts' tests}
+
+Every test is traced to the requirements it checks. All passed, in the run of 2026-12-13 kept in
+\texttt{docs/security/forge-test.txt}, and in CI.
+
+\begin{testcases}{The escrow's unit and fuzz tests, \texttt{test/AutoRefund.t.sol}}{tab:unit}
+  UT1 & A payload of any length but 64 bytes is refused.\newline\code{testFuzz_aPayloadOfAnyOtherLengthIsRefused} & FR9 & Pass\\
+  UT2 & A payment is held as made, for any amount and payee.\newline\code{testFuzz_aPaymentIsHeldAsMade} & FR1 & Pass\\
+  UT3 & A payment that doesn't exist can't be settled.\newline\code{testFuzz_aPaymentThatDoesntExistCantBeSettled} & FR10 & Pass\\
+  UT4 & A report refunds only an open payment whose delivery failed.\newline\code{testFuzz_aReportRefundsOnlyAnOpenPaymentThatFailed} & FR9 & Pass\\
+  UT5 & Metadata of any length but 62 or 64 bytes is refused.\newline\code{testFuzz_metadataOfAnyOtherLengthIsRefused} & FR8 & Pass\\
+  UT6 & Only the forwarder can deliver a report, whoever sends it and whatever it says.\newline\code{testFuzz_onlyTheForwarderCanDeliverAReport} & FR8 & Pass\\
+  UT7 & Only the workflow's reports are taken, for any owner and name.\newline\code{testFuzz_onlyTheWorkflowsReportsAreTaken} & FR8 & Pass\\
+  UT8 & A confirmed payment can't be refunded.\newline\code{test_aConfirmedPaymentCantBeRefunded} & FR10 & Pass\\
+  UT9 & A failed delivery is refunded by the workflow's report, with nobody else involved.\newline\code{test_aFailedDeliveryIsRefunded} & FR9 & Pass\\
+  UT10 & Forged reports refund nothing, each refused with its own error.\newline\code{test_aForgedReportRefundsNothing} & FR8, FR9 & Pass\\
+  UT11 & A payee that burns its gas can't stop the release.\newline\code{test_aPayeeThatBurnsGasCantStopTheRelease} & FR12, NFR2 & Pass\\
+  UT12 & A payer reentering can't take a refund twice.\newline\code{test_aPayerCantTakeARefundTwiceByReentering} & FR10 & Pass\\
+  UT13 & A payment needs a payee and an amount that fits.\newline\code{test_aPaymentNeedsAPayeeAndAnAmount} & FR1 & Pass\\
+  UT14 & A refund happens only once.\newline\code{test_aRefundHappensOnlyOnce} & FR10 & Pass\\
+  UT15 & A refund the payer refuses is kept for them to withdraw.\newline\code{test_aRefundThePayerRefusesIsKeptForThemToWithdraw} & FR12, NFR2 & Pass\\
+  UT16 & A refund's report takes 97,646 gas, under 150,000.\newline\code{test_aRefundsReportTakesLittleGas} & NFR3 & Pass\\
+  UT17 & A report before, or without, a failure refunds nothing.\newline\code{test_aReportBeforeOrWithoutAFailureRefundsNothing} & FR9 & Pass\\
+  UT18 & A report for another escrow's payment refunds nothing.\newline\code{test_aReportForAnotherEscrowRefundsNothing} & FR2, FR9, NFR1 & Pass\\
+  UT19 & A report for the same payment at the same address on another chain refunds nothing.\newline\code{test_aReportForTheSamePaymentOnAnotherChainRefundsNothing} & FR2, FR9, NFR1 & Pass\\
+  UT20 & A report whose delivery failed can be sent again, and refunds only once due.\newline\code{test_aReportThatFailedCanBeDeliveredAgainOnlyWhileItsDue} & FR10 & Pass\\
+  UT21 & A report with too little gas is refused by the forwarder, which records nothing, and can be sent again.\newline\code{test_aReportWithTooLittleGasIsRefusedAndCanBeSentAgain} & FR10, NFR3 & Pass\\
+  UT22 & A shipment's reference names its chain, escrow and payment.\newline\code{test_aShipmentsReferenceNamesItsChainEscrowAndPayment} & FR2 & Pass\\
+  UT23 & A workflow's name is encoded as CRE does, with the documentation's example.\newline\code{test_aWorkflowsNameIsEncodedAsCREDoes} & FR8, FR15 & Pass\\
+  UT24 & Metadata of 62 bytes is taken, as well as 64.\newline\code{test_metadataOf62BytesIsTaken} & FR8 & Pass\\
+  UT25 & Only the payer can confirm a delivery.\newline\code{test_onlyThePayerCanConfirmDelivery} & FR11 & Pass\\
+  UT26 & Reentering to settle another payment is harmless.\newline\code{test_reenteringToSettleAnotherPaymentIsHarmless} & FR10, NFR2 & Pass\\
+  UT27 & \code{refundablePayment} names only a payment that's due.\newline\code{test_refundablePaymentNamesOnlyWhatsDue} & FR5 & Pass\\
+  UT28 & The escrow keeps its settings.\newline\code{test_theEscrowKeepsItsSettings} & FR14 & Pass\\
+  UT29 & The escrow refuses bad settings.\newline\code{test_theEscrowRefusesBadSettings} & FR14 & Pass\\
+  UT30 & The escrow says, through ERC-165, that it takes reports.\newline\code{test_theEscrowSaysItTakesReports} & FR14 & Pass\\
+  UT31 & The tests' forwarder delivers only to receivers, as the real one does.\newline\code{test_theForwarderDeliversOnlyToReceivers} & NFR6 & Pass\\
+  UT32 & The least gas the forwarder routes a report with, 167,000, covers the costliest refund.\newline\code{test_theLeastGasTheForwarderTakesCoversTheCostliestRefund} & NFR3 & Pass\\
+  UT33 & The payee can claim the payment once it's delivered.\newline\code{test_thePayeeCanClaimThePaymentOnceDelivered} & FR11 & Pass\\
+  UT34 & The payer can claim a refund once the delivery failed.\newline\code{test_thePayerCanClaimARefundOnceDeliveryFailed} & FR11 & Pass\\
+\end{testcases}
+
+\begin{testcases}{The tracker's and the vectors' tests, \texttt{test/DeliveryTracker.t.sol} and \texttt{test/Vectors.t.sol}}{tab:tracker}
+  TT1 & Only the carrier can record, for any caller and shipment.\newline\code{testFuzz_onlyTheCarrierCanRecord} & FR3 & Pass\\
+  TT2 & A shipment needs a reference, and the tracker a carrier.\newline\code{test_aShipmentNeedsAReferenceAndTheTrackerACarrier} & FR3 & Pass\\
+  TT3 & The carrier records each outcome once.\newline\code{test_theCarrierRecordsEachOutcomeOnce} & FR3 & Pass\\
+  TT4 & \code{DeliveryFailed}'s topic is the one the workflow filters on.\newline\code{test_theFailureEventsTopicIsTheWorkflows} & FR3, FR15 & Pass\\
+  VT1 & Each refund's payload is the vectors'.\newline\code{test_eachRefundsPayloadIsTheVectors} & FR15 & Pass\\
+  VT2 & The name, topic, selector and workflow ID are the vectors'.\newline\code{test_theNameTopicSelectorAndWorkflowIdAreTheVectors} & FR15 & Pass\\
+  VT3 & The report and its metadata are the vectors'.\newline\code{test_theReportAndItsMetadataAreTheVectors} & FR15 & Pass\\
+  VT4 & The vectors' report refunds its payment, at the vectors' address on Sepolia's chain ID.\newline\code{test_theVectorsReportRefundsItsPayment} & FR9, FR15 & Pass\\
+\end{testcases}
+
+\begin{testcases}{The invariants, \texttt{test/Invariants.t.sol}}{tab:invariants}
+  IT1 & Each payment is settled at most once, and as its outcome allows.\newline\code{invariant_eachPaymentIsSettledOnceAsItsOutcomeAllows} & FR10, NFR2 & Held\\
+  IT2 & No forged report is ever taken.\newline\code{invariant_noForgedReportIsTaken} & FR8, NFR1 & Held\\
+  IT3 & Payments and refunds balance.\newline\code{invariant_paymentsAndRefundsBalance} & NFR2 & Held\\
+  IT4 & The escrow holds exactly the open payments and the payouts it kept.\newline\code{invariant_theEscrowHoldsExactlyWhatItOwes} & FR12, NFR2 & Held\\
+\end{testcases}
+
+\subsection*{Properties of the bytecode}
+
+hevm proved the six properties of Table~\ref{tab:hevm}, in \texttt{test/symbolic/RefundSymbolic.sol},
+on the compiled bytecode, over symbolic inputs, in 9 seconds. Where a call can reach a payout, a property's payment number is one of 1, 2, 3 and 7,
+each on a branch of its own, while the sender, shipment, owner and name stay symbolic. A payout's
+address is read from storage by the payment's number, so with a symbolic number it was symbolic, and
+hevm doesn't follow a call to a symbolic address: three properties were only partly explored
+(finding H-1). The unit tests' fuzzing, the invariants, Echidna and Medusa try every number.
+
+\begin{testcases}{hevm's properties and the fuzzing harness}{tab:hevm}
+  SP1 & The payer is refunded only for the failure.\newline\code{check_thePayerIsRefundedOnlyForTheFailure} & FR9 & Proved\\
+  SP2 & A report refunds only the payment that failed, named with its own shipment, for every shipment.\newline\code{check_aReportRefundsOnlyThePaymentThatFailed} & FR9 & Proved\\
+  SP3 & A refunded payment is never settled again, by any of four ways.\newline\code{check_aRefundedPaymentIsNeverSettledAgain} & FR10 & Proved\\
+  SP4 & Only the workflow's reports are taken, for every owner and name.\newline\code{check_onlyTheWorkflowsReportsAreTaken} & FR8, NFR1 & Proved\\
+  SP5 & Only the forwarder can deliver a report, for every sender.\newline\code{check_onlyTheForwarderCanDeliverAReport} & FR8, NFR1 & Proved\\
+  SP6 & Only the payee takes a delivered payment, whoever claims it.\newline\code{check_onlyTheDeliveredPaymentIsClaimedByThePayee} & FR11 & Proved\\
+  PF1 & Echidna: sequences of payments, records, reports, forged reports, confirmations, claims and withdrawals; after each move, that it was taken or refused exactly when it should be, and that the books balance. 100,000 calls.\newline\code{test/fuzz/RefundProperties.sol} & FR8--FR12, NFR1, NFR2 & No assertion broken\\
+  PF2 & Medusa: the same harness, with its own strategies. 300,373 calls. & FR8--FR12, NFR1, NFR2 & No assertion broken\\
+\end{testcases}
+
+\subsection*{The workflow's tests}
+
+All passed with the race detector, covering 97.9\% of the workflow's statements, in the run kept in
+\texttt{docs/security/go-test.txt}. Go's fuzzing ran each target for 60 seconds, in
+\texttt{docs/security/fuzz.txt}.
+
+\begin{testcases}{The workflow's tests, \texttt{workflow/*\_test.go}}{tab:workflow}
+  WT1 & The topic and the selector are the vectors'.\newline\code{TestTheTopicAndSelectorAreTheVectors} & FR15 & Pass\\
+  WT2 & Refund reports are the vectors'.\newline\code{TestRefundReportsAreTheVectors} & FR15 & Pass\\
+  WT3 & Shipment references are the vectors'.\newline\code{TestShipmentReferencesAreTheVectors} & FR2, FR15 & Pass\\
+  WT4 & The workflow's name is encoded as the vectors say.\newline\code{TestTheWorkflowsNameIsEncodedAsTheVectorsSay} & FR15 & Pass\\
+  WT5 & The SDK's own parser reads the vectors' report as the escrow does.\newline\code{TestTheSDKReadsTheVectorsReportAsTheEscrowDoes} & FR15 & Pass\\
+  WT6 & A failed delivery's payment is refunded, with the configured gas.\newline\code{TestAFailedDeliveryIsRefunded} & FR6 & Pass\\
+  WT7 & A shipment with nothing due is skipped.\newline\code{TestAShipmentWithNothingDueIsSkipped} & FR6 & Pass\\
+  WT8 & A removed log is skipped.\newline\code{TestARemovedLogIsSkipped} & FR4 & Pass\\
+  WT9 & A log that isn't the tracker's \code{DeliveryFailed} is refused.\newline\code{TestALogThatIsntTheTrackersIsRefused} & FR4 & Pass\\
+  WT10 & A report for a payment settled meanwhile is skipped.\newline\code{TestAReportForAPaymentSettledMeanwhileIsSkipped} & FR7 & Pass\\
+  WT11 & A reply that doesn't say whether the escrow took the report claims no refund.\newline\code{TestAReplyThatDoesntSayWhetherTheEscrowTookTheReportClaimsNoRefund} & FR7 & Pass\\
+  WT12 & The handler \code{InitWorkflow} registers takes CRE's payload, and its outcome is wrapped as CRE's runner wraps it.\newline\code{TestTheRegisteredHandlerTakesCREsPayloadAndItsOutcomeIsWrapped} & FR4 & Pass\\
+  WT13 & A report refused while the payment is still due is an error.\newline\code{TestAReportRefusedWhileStillDueIsAnError} & FR7 & Pass\\
+  WT14 & A failed transaction is an error.\newline\code{TestAFailedTransactionIsAnError} & FR7 & Pass\\
+  WT15 & An escrow that can't be read is an error.\newline\code{TestAnEscrowThatCantBeReadIsAnError} & FR6 & Pass\\
+  WT16 & The trigger watches the tracker's failures, once finalized, on the configured chain.\newline\code{TestInitWorkflowWatchesTheTrackersFailures} & FR4 & Pass\\
+  WT17 & A bad config is refused.\newline\code{TestABadConfigIsRefused} & FR13 & Pass\\
+  WT18 & A refund's report encodes and decodes.\newline\code{TestARefundsReportEncodesAndDecodes} & FR15 & Pass\\
+  FZ1 & Every payment number and shipment encodes and decodes back: 670,883 inputs.\newline\code{FuzzRefundReport} & FR15 & No failure\\
+  FZ2 & On any log and any answer from the escrow, the handler doesn't panic, and reports only for the tracker's \code{DeliveryFailed}, not removed, for a payment the escrow says is due: 526,286 inputs.\newline\code{FuzzOnDeliveryFailed} & FR4, FR6 & No failure\\
+  E2E & The handler on anvil refunds the payment due, and skips a payment already refunded and a shipment of no payment.\newline\code{TestEndToEnd} & FR4, FR6 & Pass\\
+  DM1 & The demonstration on a local chain, Listing~\ref{lst:demo}. & FR6, FR8, FR10 & Ran\\
+  DM2 & The demonstration on a fork of Sepolia, with Chainlink's forwarders, Listing~\ref{lst:demo}. & FR8, NFR6 & Ran\\
+\end{testcases}
+
+\subsection*{The planted bugs}
+
+\texttt{scripts/mutants.sh} planted ten bugs, one at a time, in copies of the escrow, and ran the
+tests, hevm, Echidna and Medusa against each, in \texttt{docs/security/mutants.txt}. A check catches
+a bug when it fails. Table~\ref{tab:mutants} shows the results.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{The planted bugs, and the checks that caught them}
+  \label{tab:mutants}
+  \begin{tabularx}{\linewidth}{@{}X L{\colwidth{0.12}}L{\colwidth{0.12}}L{\colwidth{0.13}}L{\colwidth{0.13}}@{}}
+    \toprule
+    \textbf{Bug} & \textbf{Tests} & \textbf{hevm} & \textbf{Echidna} & \textbf{Medusa}\\
+    \midrule
+    Anyone, not only the forwarder, can deliver a report & Caught & Caught & Caught & Caught\\
+    A report from any workflow is taken & Caught & Caught & Caught & Caught\\
+    Only the workflow's name is checked, not its owner & Caught & Caught & Caught & Caught\\
+    A report's shipment isn't checked against its payment's & Caught & Caught & Caught & Caught\\
+    A refund doesn't need the carrier's record of the failure & Caught & Caught & Caught & Caught\\
+    A refund doesn't check that the payment is still open & Caught & Caught & Caught & Caught\\
+    The payee can take a payment without the record of its delivery & Caught & Caught & Caught & Caught\\
+    Anyone, not only the payer, can confirm a delivery & Caught & Missed & Caught & Caught\\
+    A payout that can't be pushed is lost, not kept & Caught & Missed & Caught & Caught\\
+    A withdrawal leaves what it paid owed & Caught & Missed & Caught & Caught\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+The three hevm misses break none of its six properties, which are about reports and refunds, not
+about confirmations, kept payouts or withdrawals.
+
+\subsection*{Static analysis, dependencies and secrets}
+
+Table~\ref{tab:static} gives each analyser's result, and Table~\ref{tab:findings} what was done
+about each finding. Every finding was fixed or explained, and the tests were run again afterwards.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{The analysers' results}
+  \label{tab:static}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.30}}X@{}}
+    \toprule
+    \textbf{Tool} & \textbf{Result}\\
+    \midrule
+    Slither 0.11.6, every detector & Two informational findings, S-1 and S-2\\
+    Wake 4.22.2, every detector & None\\
+    forge lint 1.8.6, every lint & Seven notes, of the kinds of S-1, S-2 and L-1, once L-2 was fixed; six lints turned off in the code, each with its reason (L-3)\\
+    golangci-lint 2.15.0, with gosec & None, once G-1 was fixed\\
+    gosec 2.30.0 & None\\
+    govulncheck 1.9.0 & None, once V-1 was fixed\\
+    OSV-Scanner 2.7.1 & None, once D-1 and D-2 were fixed\\
+    gitleaks 8.30.1 & None, in the files and in all 7 commits up to \texttt{217613b}\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{The tools' findings, and what was done}
+  \label{tab:findings}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.07}}L{\colwidth{0.17}}X L{\colwidth{0.19}}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Source} & \textbf{Finding} & \textbf{Done}\\
+    \midrule
+    T-1 & Foundry & The tests' first forwarder recorded a report's delivery after the escrow's call, and ran out of gas where the real one doesn't & Fixed\\
+    H-1 & hevm & Three properties were only partly explored, with a symbolic payment number that reaches a payout & Changed\\
+    S-1 & Slither, forge lint & \texttt{\_payOut} uses inline assembly & Intended\\
+    S-2 & Slither, forge lint & \code{withdraw} makes a low-level call & Intended\\
+    L-1 & forge lint & Five immutables aren't named in capitals; their names are their getters & Kept\\
+    L-2 & forge lint & Lengths written as literals more than once & Fixed\\
+    L-3 & forge lint & Six lints that don't apply where raised & Turned off, with reasons\\
+    G-1 & golangci-lint & Three integer conversions in the end-to-end test could overflow & Fixed\\
+    V-1 & govulncheck & GO-2026-7038 in Go 1.27.4's \texttt{encoding/json} & Fixed: Go 1.27.5\\
+    D-1 & OSV-Scanner & GHSA-w67g-5rqw-f597 in gorilla/websocket 1.4.2 & Fixed: 1.5.3\\
+    D-2 & OSV-Scanner & Four advisories in OpenTelemetry 1.40.0 and x/sys 0.40.0, none called & Fixed: 1.47.0, 0.44.0\\
+    E-1 & Echidna & The harness's assertion for a report taken without the forwarder was never reached & Expected\\
+    P-1 & Design review & Shipment references are predictable, so a carrier could record an outcome before a payment is made & Documented\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\subsection*{The independent review}
+
+An AI agent that took no part in writing the code reviewed it on commit \texttt{b5dff37}, reading
+every file and running both sides' tests. It found nothing of high or medium severity, and the
+fifteen points of Table~\ref{tab:review}, each fixed or noted in commit \texttt{217613b}. Before the
+release, an independent audit checks those fixes, the documents and this report, and the release is
+made only once it approves.
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{The independent review's findings}
+  \label{tab:review}
+  \begin{tabularx}{\linewidth}{@{}L{\colwidth{0.07}}X L{\colwidth{0.14}}@{}}
+    \toprule
+    \textbf{ID} & \textbf{Finding} & \textbf{Done}\\
+    \midrule
+    R-1 & The workflow's second read of the escrow named no block & Fixed\\
+    R-2 & No test ran the handler as \code{InitWorkflow} registers it & Fixed\\
+    R-3 & A reply that didn't say whether the escrow took the report counted as a refund & Fixed\\
+    R-4 & The least gas limit, 200,000, left little above the forwarder's floor & Fixed: 300,000\\
+    R-5 & The fuzzing was recorded with Go 1.27.4 & Fixed\\
+    R-6 & A test's comment and the example config disagreed on the gas limit & Fixed\\
+    R-7 & \texttt{SECURITY.md} named CodeQL, which this private repository doesn't run & Fixed\\
+    R-8 & Some numbers had no output behind them & Fixed\\
+    R-9 & The tests' forwarder hadn't been compared with Chainlink's MockKeystoneForwarder & Done: it differs, and the escrow is safe with both\\
+    R-10 & No test sent a report for the same payment number and address on another chain & Fixed\\
+    R-11 & The end-to-end test never reaches the workflow's second read & Noted\\
+    R-12 & hevm's properties and the fuzzing harness count any revert as a refusal & Noted\\
+    R-13 & The security report understated the workflow's use of go-ethereum & Fixed\\
+    R-14 & The README said the workflow builds on any platform & Fixed\\
+    R-15 & A payee at a precompile's address accepts a payout, which is lost & Noted\\
+    \bottomrule
+  \end{tabularx}
+\end{table}
+
+\section{Chapter Summary}
+
+The escrow refunds only what its own checks allow, the workflow reports only what the escrow says
+is due and counts a refund only when the escrow took it, and payouts can't be blocked. The evidence
+is real and named: the demonstrations and the end-to-end run, CI's runs 49077508637 and 49078395283,
+and the tools' outputs. Every test is traced to the requirements, and all passed; every tool's
+finding was fixed or explained. Chapter~\ref{ch:conclusion} draws the conclusions.
