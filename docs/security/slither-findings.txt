@@ -1,14 +1,14 @@
 Slither 0.11.6's detectors on src/, without src/vendor/, written by scripts/security.sh.
 
-calls-loop (Low, Medium confidence): GovernanceReceiver.runActions(Action[]) (src/GovernanceReceiver.sol#183-189) has external calls inside a loop: (ok,reason) = actions[i].target.call{value: actions[i].value}(actions[i].data) (src/GovernanceReceiver.sol#186)
-low-level-calls (Informational, High confidence): Low level call in GovernanceReceiver.runActions(Action[]) (src/GovernanceReceiver.sol#183-189):
-low-level-calls (Informational, High confidence): Low level call in GovernanceSender.sendDecision(uint256) (src/GovernanceSender.sol#186-205):
-missing-zero-check (Low, Medium confidence): GovernanceReceiver.constructor(address,uint64,address,uint64,address).guardian_ (src/GovernanceReceiver.sol#109) lacks a zero-check on :
-missing-zero-check (Low, Medium confidence): GovernanceReceiver.setGuardian(address).guardian_ (src/GovernanceReceiver.sol#200) lacks a zero-check on :
-reentrancy-no-eth (Medium, Medium confidence): Reentrancy in GovernanceReceiver._run(bytes32,Action[],GovernanceReceiver.Status) (src/GovernanceReceiver.sol#234-250):
-timestamp (Low, Medium confidence): GovernanceReceiver._run(bytes32,Action[],GovernanceReceiver.Status) (src/GovernanceReceiver.sol#234-250) uses timestamp for comparisons
-timestamp (Low, Medium confidence): GovernanceReceiver.ccipReceive(Client.Any2EVMMessage) (src/GovernanceReceiver.sol#125-156) uses timestamp for comparisons
-timestamp (Low, Medium confidence): GovernanceReceiver.statusOf(bytes32) (src/GovernanceReceiver.sol#207-214) uses timestamp for comparisons
-timestamp (Low, Medium confidence): GovernanceSender.approve(uint256) (src/GovernanceSender.sol#172-181) uses timestamp for comparisons
-timestamp (Low, Medium confidence): GovernanceSender.stateOf(uint256) (src/GovernanceSender.sol#215-222) uses timestamp for comparisons
-unindexed-event-address (Informational, High confidence): Event GovernanceReceiver.GuardianSet(address) (src/GovernanceReceiver.sol#73) has address parameters but no indexed parameters
+calls-loop (Low, Medium confidence): GovernanceReceiver.runActions(Action[]) (src/GovernanceReceiver.sol#186-192) has external calls inside a loop: (ok,reason) = actions[i].target.call{value: actions[i].value}(actions[i].data) (src/GovernanceReceiver.sol#189)
+low-level-calls (Informational, High confidence): Low level call in GovernanceReceiver.runActions(Action[]) (src/GovernanceReceiver.sol#186-192):
+low-level-calls (Informational, High confidence): Low level call in GovernanceSender.sendDecision(uint256) (src/GovernanceSender.sol#191-210):
+missing-zero-check (Low, Medium confidence): GovernanceReceiver.constructor(address,uint64,address,uint64,address).guardian_ (src/GovernanceReceiver.sol#110) lacks a zero-check on :
+missing-zero-check (Low, Medium confidence): GovernanceReceiver.setGuardian(address).guardian_ (src/GovernanceReceiver.sol#203) lacks a zero-check on :
+reentrancy-no-eth (Medium, Medium confidence): Reentrancy in GovernanceReceiver._run(bytes32,Action[],GovernanceReceiver.Status) (src/GovernanceReceiver.sol#237-253):
+timestamp (Low, Medium confidence): GovernanceReceiver._run(bytes32,Action[],GovernanceReceiver.Status) (src/GovernanceReceiver.sol#237-253) uses timestamp for comparisons
+timestamp (Low, Medium confidence): GovernanceReceiver.ccipReceive(Client.Any2EVMMessage) (src/GovernanceReceiver.sol#126-159) uses timestamp for comparisons
+timestamp (Low, Medium confidence): GovernanceReceiver.statusOf(bytes32) (src/GovernanceReceiver.sol#210-217) uses timestamp for comparisons
+timestamp (Low, Medium confidence): GovernanceSender.approve(uint256) (src/GovernanceSender.sol#177-186) uses timestamp for comparisons
+timestamp (Low, Medium confidence): GovernanceSender.stateOf(uint256) (src/GovernanceSender.sol#220-227) uses timestamp for comparisons
+unindexed-event-address (Informational, High confidence): Event GovernanceReceiver.GuardianSet(address) (src/GovernanceReceiver.sol#74) has address parameters but no indexed parameters

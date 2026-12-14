@@ -27,7 +27,7 @@ Whatever the receiver governs: it calls any contract with any data and ether a d
 | Medusa 1.5.1 | Fuzzes the same harness again, with its own strategies | 317,633 calls, and no assertion broken |
 | Slither 0.11.6 | Static analysis, with every detector, of `src/` without the vendored files | 12 findings, each reviewed below. None called for a change |
 | Wake 4.22.2 | Static analysis, with every detector, of the same | One finding, reviewed below |
-| forge lint 1.8.6 | Foundry's own linter, with every lint, on the same | 18 warnings and 13 notes, of the same kinds as Slither's and Wake's, and one lint turned off in the code, with its reason |
+| forge lint 1.8.6 | Foundry's own linter, with every lint, on the same | 17 warnings and 13 notes, of the same kinds as Slither's and Wake's, and one lint turned off in the code, with its reason |
 | OSV-Scanner 2.7.1 | Known vulnerabilities in forge-std and OpenZeppelin, at the commits they're pinned to | None (D-1) |
 | gitleaks 8.30.1 | Secrets in the files, and in every commit on the branch | None, with the submodules' files left out (G-1) |
 

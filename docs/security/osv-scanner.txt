@@ -3,7 +3,7 @@ Scanning dir .
 Starting filesystem walk for root: /
 Scanned .git file and found 3 packages
 Scanned src/vendor/ccip file and found 0 packages
-End status: 323 dirs visited, 752 inodes visited, 2 Extract calls, 1.453211284s elapsed, 1.453211684s wall time
+End status: 323 dirs visited, 755 inodes visited, 2 Extract calls, 13.638460118s elapsed, 13.638460418s wall time
 
 No issues found
 exit status: 0
