@@ -33,7 +33,7 @@ Whatever the receiver governs: it calls any contract with any data and ether a d
 
 Coverage, with every test, is 100% of the receiver's 92 lines and 98.6% of the sender's 73, all but one, in [coverage.txt](security/coverage.txt). CI fails below 95% of either's lines.
 
-CI_AND_OUTPUTS
+The tools' outputs are in [docs/security/](security/), all made in Ubuntu under WSL, with the versions CI pins. Slither's, Wake's, forge lint's, OSV-Scanner's and gitleaks' come from a fresh clone of commit 412e628, and hevm's, Echidna's, Medusa's and the planted bugs' from a copy of its files. Coverage, and the demo's runs in [demo.txt](demo.txt), come from the same contracts and tests, before the fix to the fuzzing harness (F-2). CI run [49306231628](https://github.com/shux187/projects/actions/runs/49306231628) passed every job on commit 412e628, running all of it but the planted bugs, which aren't in CI. The release's commit differs from 412e628 only in its documentation.
 
 ## Findings and what was done
 
@@ -83,7 +83,7 @@ The fuzzers' harness only delivers through the router and always executes with t
 
 ## The independent review
 
-An independent review, by a separate model working read-only from the code, the tests, the outputs and this report, at commit a9ba501, found no high-severity bug, and requested changes for two medium findings and six low ones:
+An independent review, by a separate model working read-only from the code, the tests, the outputs and this report, at commit a9ba501, found no high-severity bug. It requested changes for two medium findings and six low ones, and noted three nits:
 
 | ID | Severity | Finding | What was done |
 |---|---|---|---|
@@ -98,8 +98,10 @@ An independent review, by a separate model working read-only from the code, the 
 | R-9 | Nit | A queued or failed decision could still be cancelled after it expired | **Fixed.** `cancel` refuses it, and a unit test shows it |
 | R-10 | Nit | A voting period or validity near 2\*\*64 seconds would make every proposal overflow | **Fixed.** Each is at most a year, `MAX_PERIOD`, and a unit test takes a year and refuses a second more |
 | R-11 | Nit | No planted bug, and no test, was at the exact edges of a decision's window | **Fixed.** A test runs a decision in the last second of its window and refuses it a second before; three planted bugs move the window's edges by a second, and skip the late arrival check |
+| R-12 | Nit | A comment in the receiver was 123 characters long, over the formatter's limit of 120, which `forge fmt` doesn't apply to comments | **Kept.** `forge fmt --check` passes, and the release keeps the code exactly as the reviewer approved it |
+| R-13 | Nit | On the late-arrival bug, Echidna hadn't finished when it was stopped after 900 seconds | **Kept, as recorded.** The tests and Medusa caught it |
 
-REVIEW_RECHECK
+The reviewer re-checked every fix at commit 412e628, and every figure in this report and the README against the outputs, and approved it. It found nothing new but R-12 and R-13, both nits.
 
 ## What isn't covered
 

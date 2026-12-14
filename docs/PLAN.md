@@ -34,4 +34,4 @@ CCIP runs version 2.0.0 on the test networks, with its Router 1.2.0 on each chai
 - [x] Tests pass locally and in CI, with coverage reported.
 - [x] The language's security tools run, with each finding reviewed in `docs/security-report.md`.
 - [x] All 16 README sections are complete, with real output in Usage.
-- [ ] An independent audit has approved the exact commit.
+- [x] An independent audit has approved the exact commit: 412e628, which the release changes only in its documentation.
