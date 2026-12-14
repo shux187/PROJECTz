@@ -63,7 +63,7 @@ Every finding was fixed or explained, and the tests were run again afterwards. A
 
 ## The independent review
 
-An agent with no part in writing the escrow or the workflow reviewed them on b5dff37, read every file, and ran the Foundry tests and the workflow's tests with the race detector. It found nothing of high or medium severity, and approved the release once the low findings were acted on. It then checked the fixes, on the commit the release is made from.
+An agent with no part in writing the escrow or the workflow reviewed them on b5dff37, read every file, and ran the Foundry tests and the workflow's tests with the race detector. It found nothing of high or medium severity, and approved the release once the low findings were acted on. A second agent, also with no part in writing them, then audited the code, every document and the project report. It confirmed each fix below, checked the project report's numbers, tests and design against the outputs, the code and the README, and checked the CI job that builds the report. It found nothing of high or medium severity, and approved commit c002ced once its low findings, in the project report, the README, the changelog and that CI job, were fixed.
 
 | ID | What it found | What was done |
 |---|---|---|
