@@ -151,8 +151,10 @@ contract GovernanceProperties {
     function cancel(uint256 messageSeed) external {
         if (messages.length == 0) return;
         bytes32 messageId = messages[messageSeed % messages.length];
-        GovernanceReceiver.Status status = receiver.decisionOf(messageId).status;
-        bool expected = status == GovernanceReceiver.Status.Queued || status == GovernanceReceiver.Status.Failed;
+        // Only a queued or failed decision that hasn't expired can be cancelled.
+        GovernanceReceiver.Decision memory d = receiver.decisionOf(messageId);
+        bool expected = (d.status == GovernanceReceiver.Status.Queued || d.status == GovernanceReceiver.Status.Failed)
+            && block.timestamp < d.expiresAt;
         try receiver.cancel(messageId) {
             assert(expected);
             assert(receiver.statusOf(messageId) == GovernanceReceiver.Status.Cancelled);
@@ -203,8 +205,13 @@ contract GovernanceProperties {
             assert(ok == (tagOf[messageId] < ROGUE));
             assert(fresh);
             if (ok) {
-                GovernanceReceiver.Status status = receiver.statusOf(messageId);
-                assert(status == GovernanceReceiver.Status.Queued || status == GovernanceReceiver.Status.Expired);
+                // Queued, unless it's too late to wait out its delay before it expires.
+                GovernanceReceiver.Decision memory d = receiver.decisionOf(messageId);
+                bool late = block.timestamp + receiver.delay() >= d.expiresAt;
+                assert(
+                    receiver.statusOf(messageId)
+                        == (late ? GovernanceReceiver.Status.Expired : GovernanceReceiver.Status.Queued)
+                );
             }
         } catch {
             assert(!fresh);

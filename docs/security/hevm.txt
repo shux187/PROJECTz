@@ -12,7 +12,7 @@ Checking 7 function(s) in contract test/symbolic/GovernanceSymbolic.sol:Governan
 [RUNNING] check_onlyTheSenderOnItsChainIsTaken(uint64,address)
    [PASS] check_onlyTheSenderOnItsChainIsTaken
 
-[RUNNING] check_aProposalPassesOnlyWithAQuorum(bool,bool,bool,uint64)
+[RUNNING] check_aProposalPassesOnlyWithAQuorum(bool,bool,bool,uint64,uint64)
    [PASS] check_aProposalPassesOnlyWithAQuorum
 
 [RUNNING] check_aDecisionRunsOnlyInItsWindow(uint64)
@@ -21,5 +21,5 @@ Checking 7 function(s) in contract test/symbolic/GovernanceSymbolic.sol:Governan
 [RUNNING] check_onlyTheRouterDelivers(address)
    [PASS] check_onlyTheRouterDelivers
 
-took 18 s
+took 40 s
 exit status: 0

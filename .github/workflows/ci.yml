@@ -53,7 +53,9 @@ jobs:
       # scripts/coverage.sh fails below 95% of the lines of the sender or the receiver.
       - name: Coverage
         run: bash scripts/coverage.sh
+      # bash -eo pipefail, so a failing demo fails the step, not only tee.
       - name: Run the demo on a local chain
+        shell: bash
         run: forge script script/Demo.s.sol | tee demo.txt
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

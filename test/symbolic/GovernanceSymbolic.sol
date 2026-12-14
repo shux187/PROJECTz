@@ -143,8 +143,8 @@ contract GovernanceSymbolic {
     }
 
     /// A proposal passes, so its decision can be sent, only once two of three voters approve it,
-    /// and only until it expires; a voter approves only while voting's open.
-    function check_aProposalPassesOnlyWithAQuorum(bool a, bool b, bool c, uint64 later) external {
+    /// and only until it expires, when it's expired; a voter approves only while voting's open.
+    function check_aProposalPassesOnlyWithAQuorum(bool a, bool b, bool c, uint64 later, uint64 wait) external {
         VM.warp(uint256(START) + later);
         uint256 approvals;
         bool[3] memory votes = [a, b, c];
@@ -158,8 +158,12 @@ contract GovernanceSymbolic {
                 assert(later >= 1 days);
             }
         }
+        // Then, any time later, it's passed only with a quorum and until it expires.
+        uint256 at = uint256(later) + wait;
+        VM.warp(uint256(START) + at);
         GovernanceSender.State state = sender.stateOf(1);
-        assert((state == GovernanceSender.State.Passed) == (approvals >= 2 && later < 8 days));
+        assert((state == GovernanceSender.State.Passed) == (approvals >= 2 && at < 8 days));
+        if (approvals >= 2 && at >= 8 days) assert(state == GovernanceSender.State.Expired);
         assert(state != GovernanceSender.State.Sent && state != GovernanceSender.State.Unknown);
     }
 

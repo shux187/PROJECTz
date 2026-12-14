@@ -1,47 +1,49 @@
 $ echidna test/fuzz/GovernanceProperties.sol --contract GovernanceProperties --config echidna.yaml
-[2026-12-13 14:01:01.63] Compiling `test/fuzz/GovernanceProperties.sol`... Done! (1.905884998s)
+[2026-12-14 14:03:37.77] Compiling `test/fuzz/GovernanceProperties.sol`... Done! (3.694465212s)
 Analyzing contract: test/fuzz/GovernanceProperties.sol:GovernanceProperties
-[2026-12-13 14:01:03.65] Running slither on `test/fuzz/GovernanceProperties.sol`... Done! (1.207131599s)
-[2026-12-13 14:01:04.89] [Worker 1] Starting FuzzerAgent 1
-[2026-12-13 14:01:04.89] [Worker 0] Starting FuzzerAgent 0
-[2026-12-13 14:01:04.89] [Worker 2] Starting FuzzerAgent 2
-[2026-12-13 14:01:04.89] [Worker 3] Starting FuzzerAgent 3
-[2026-12-13 14:01:05.09] [Worker 1] New coverage: 18110 instr, 6 contracts, 1 seqs in corpus (send)
-[2026-12-13 14:01:05.10] [Worker 3] New coverage: 18342 instr, 6 contracts, 2 seqs in corpus (checkAll)
-[2026-12-13 14:01:05.14] [Worker 2] New coverage: 18342 instr, 6 contracts, 3 seqs in corpus (sendRogue)
-[2026-12-13 14:01:05.14] [Worker 0] New coverage: 18342 instr, 6 contracts, 4 seqs in corpus (execute)
-[2026-12-13 14:01:05.98] [Worker 2] New coverage: 18375 instr, 6 contracts, 5 seqs in corpus (checkAll)
-[2026-12-13 14:01:06.11] [Worker 0] New coverage: 18423 instr, 6 contracts, 6 seqs in corpus (approve)
-[2026-12-13 14:01:06.18] [Worker 2] New coverage: 18423 instr, 6 contracts, 7 seqs in corpus (retry)
-[2026-12-13 14:01:06.57] [Worker 1] New coverage: 18431 instr, 6 contracts, 8 seqs in corpus (retry)
-[2026-12-13 14:01:07.89] [status] tests: 0/11, fuzzing: 4800/100000, values: [], cov: 18431, corpus: 8, gas/s: 771262368
-[2026-12-13 14:01:08.31] [Worker 1] New coverage: 18434 instr, 6 contracts, 9 seqs in corpus (deliver)
-[2026-12-13 14:01:10.90] [status] tests: 0/11, fuzzing: 9350/100000, values: [], cov: 18434, corpus: 9, gas/s: 741729968
-[2026-12-13 14:01:13.90] [status] tests: 0/11, fuzzing: 14000/100000, values: [], cov: 18434, corpus: 9, gas/s: 738019372
-[2026-12-13 14:01:16.91] [status] tests: 0/11, fuzzing: 18200/100000, values: [], cov: 18434, corpus: 9, gas/s: 652339588
-[2026-12-13 14:01:19.92] [status] tests: 0/11, fuzzing: 22750/100000, values: [], cov: 18434, corpus: 9, gas/s: 731169846
-[2026-12-13 14:01:22.92] [status] tests: 0/11, fuzzing: 27450/100000, values: [], cov: 18434, corpus: 9, gas/s: 730837565
-[2026-12-13 14:01:25.92] [status] tests: 0/11, fuzzing: 32000/100000, values: [], cov: 18434, corpus: 9, gas/s: 713311481
-[2026-12-13 14:01:28.93] [status] tests: 0/11, fuzzing: 36500/100000, values: [], cov: 18434, corpus: 9, gas/s: 707272009
-[2026-12-13 14:01:31.94] [status] tests: 0/11, fuzzing: 41050/100000, values: [], cov: 18434, corpus: 9, gas/s: 733364557
-[2026-12-13 14:01:34.94] [status] tests: 0/11, fuzzing: 45600/100000, values: [], cov: 18434, corpus: 9, gas/s: 740163649
-[2026-12-13 14:01:37.95] [status] tests: 0/11, fuzzing: 50000/100000, values: [], cov: 18434, corpus: 9, gas/s: 718302503
-[2026-12-13 14:01:40.96] [status] tests: 0/11, fuzzing: 54500/100000, values: [], cov: 18434, corpus: 9, gas/s: 735074351
-[2026-12-13 14:01:43.97] [status] tests: 0/11, fuzzing: 59200/100000, values: [], cov: 18434, corpus: 9, gas/s: 738179294
-[2026-12-13 14:01:46.98] [status] tests: 0/11, fuzzing: 63650/100000, values: [], cov: 18434, corpus: 9, gas/s: 711934065
-[2026-12-13 14:01:49.98] [status] tests: 0/11, fuzzing: 68200/100000, values: [], cov: 18434, corpus: 9, gas/s: 732995603
-[2026-12-13 14:01:52.99] [status] tests: 0/11, fuzzing: 72800/100000, values: [], cov: 18434, corpus: 9, gas/s: 778930826
-[2026-12-13 14:01:56.00] [status] tests: 0/11, fuzzing: 76300/100000, values: [], cov: 18434, corpus: 9, gas/s: 583320231
-[2026-12-13 14:01:59.00] [status] tests: 0/11, fuzzing: 80100/100000, values: [], cov: 18434, corpus: 9, gas/s: 596359549
-[2026-12-13 14:02:02.01] [status] tests: 0/11, fuzzing: 84500/100000, values: [], cov: 18434, corpus: 9, gas/s: 734796251
-[2026-12-13 14:02:05.02] [status] tests: 0/11, fuzzing: 89200/100000, values: [], cov: 18434, corpus: 9, gas/s: 740473460
-[2026-12-13 14:02:08.02] [status] tests: 0/11, fuzzing: 93900/100000, values: [], cov: 18434, corpus: 9, gas/s: 736600658
-[2026-12-13 14:02:11.03] [status] tests: 0/11, fuzzing: 98650/100000, values: [], cov: 18434, corpus: 9, gas/s: 755880377
-[2026-12-13 14:02:11.74] [Worker 0] Test limit reached. Stopping.
-[2026-12-13 14:02:11.79] [Worker 3] Test limit reached. Stopping.
-[2026-12-13 14:02:11.86] [Worker 2] Test limit reached. Stopping.
-[2026-12-13 14:02:11.94] [Worker 1] Test limit reached. Stopping.
-[2026-12-13 14:02:11.94] [status] tests: 0/11, fuzzing: 100000/100000, values: [], cov: 18434, corpus: 9, gas/s: 637692976
+[2026-12-14 14:03:41.68] Running slither on `test/fuzz/GovernanceProperties.sol`... Done! (2.899083327s)
+[2026-12-14 14:03:44.64] [Worker 0] Starting FuzzerAgent 0
+[2026-12-14 14:03:44.64] [Worker 1] Starting FuzzerAgent 1
+[2026-12-14 14:03:44.64] [Worker 2] Starting FuzzerAgent 2
+[2026-12-14 14:03:44.65] [Worker 3] Starting FuzzerAgent 3
+[2026-12-14 14:03:45.16] [Worker 3] New coverage: 16930 instr, 6 contracts, 1 seqs in corpus (propose)
+[2026-12-14 14:03:45.16] [Worker 0] New coverage: 16930 instr, 6 contracts, 2 seqs in corpus (deliver)
+[2026-12-14 14:03:45.16] [Worker 2] New coverage: 16930 instr, 6 contracts, 3 seqs in corpus (send)
+[2026-12-14 14:03:45.17] [Worker 1] New coverage: 16930 instr, 6 contracts, 4 seqs in corpus (retry)
+[2026-12-14 14:03:45.75] [Worker 0] New coverage: 18693 instr, 6 contracts, 5 seqs in corpus (retry)
+[2026-12-14 14:03:45.78] [Worker 3] New coverage: 18693 instr, 6 contracts, 6 seqs in corpus (cancel)
+[2026-12-14 14:03:46.39] [Worker 0] New coverage: 18696 instr, 6 contracts, 7 seqs in corpus (send)
+[2026-12-14 14:03:47.65] [status] tests: 0/11, fuzzing: 3300/100000, values: [], cov: 18696, corpus: 7, gas/s: 582014886
+[2026-12-14 14:03:50.66] [status] tests: 0/11, fuzzing: 7100/100000, values: [], cov: 18696, corpus: 7, gas/s: 683189362
+[2026-12-14 14:03:53.66] [status] tests: 0/11, fuzzing: 10100/100000, values: [], cov: 18696, corpus: 7, gas/s: 544608913
+[2026-12-14 14:03:53.96] [Worker 1] New coverage: 18729 instr, 6 contracts, 8 seqs in corpus (deliver)
+[2026-12-14 14:03:56.67] [status] tests: 0/11, fuzzing: 13650/100000, values: [], cov: 18729, corpus: 8, gas/s: 587773734
+[2026-12-14 14:03:59.68] [status] tests: 0/11, fuzzing: 17950/100000, values: [], cov: 18729, corpus: 8, gas/s: 673709970
+[2026-12-14 14:04:02.69] [status] tests: 0/11, fuzzing: 22000/100000, values: [], cov: 18729, corpus: 8, gas/s: 682825857
+[2026-12-14 14:04:05.69] [status] tests: 0/11, fuzzing: 26050/100000, values: [], cov: 18729, corpus: 8, gas/s: 707988699
+[2026-12-14 14:04:08.70] [status] tests: 0/11, fuzzing: 30050/100000, values: [], cov: 18729, corpus: 8, gas/s: 672214588
+[2026-12-14 14:04:11.70] [status] tests: 0/11, fuzzing: 34000/100000, values: [], cov: 18729, corpus: 8, gas/s: 671391030
+[2026-12-14 14:04:14.71] [status] tests: 0/11, fuzzing: 38100/100000, values: [], cov: 18729, corpus: 8, gas/s: 707040817
+[2026-12-14 14:04:17.71] [status] tests: 0/11, fuzzing: 41950/100000, values: [], cov: 18729, corpus: 8, gas/s: 639633729
+[2026-12-14 14:04:20.72] [status] tests: 0/11, fuzzing: 45550/100000, values: [], cov: 18729, corpus: 8, gas/s: 621436820
+[2026-12-14 14:04:23.73] [status] tests: 0/11, fuzzing: 49050/100000, values: [], cov: 18729, corpus: 8, gas/s: 597004570
+[2026-12-14 14:04:26.73] [status] tests: 0/11, fuzzing: 53050/100000, values: [], cov: 18729, corpus: 8, gas/s: 672607862
+[2026-12-14 14:04:29.74] [status] tests: 0/11, fuzzing: 57100/100000, values: [], cov: 18729, corpus: 8, gas/s: 691199687
+[2026-12-14 14:04:32.74] [status] tests: 0/11, fuzzing: 61200/100000, values: [], cov: 18729, corpus: 8, gas/s: 691416327
+[2026-12-14 14:04:35.75] [status] tests: 0/11, fuzzing: 65200/100000, values: [], cov: 18729, corpus: 8, gas/s: 688245794
+[2026-12-14 14:04:38.76] [status] tests: 0/11, fuzzing: 69300/100000, values: [], cov: 18729, corpus: 8, gas/s: 684467767
+[2026-12-14 14:04:41.76] [status] tests: 0/11, fuzzing: 73500/100000, values: [], cov: 18729, corpus: 8, gas/s: 719767990
+[2026-12-14 14:04:44.77] [status] tests: 0/11, fuzzing: 77700/100000, values: [], cov: 18729, corpus: 8, gas/s: 676370346
+[2026-12-14 14:04:47.77] [status] tests: 0/11, fuzzing: 81650/100000, values: [], cov: 18729, corpus: 8, gas/s: 668096210
+[2026-12-14 14:04:50.78] [status] tests: 0/11, fuzzing: 85700/100000, values: [], cov: 18729, corpus: 8, gas/s: 709866433
+[2026-12-14 14:04:53.79] [status] tests: 0/11, fuzzing: 89650/100000, values: [], cov: 18729, corpus: 8, gas/s: 657270407
+[2026-12-14 14:04:56.79] [status] tests: 0/11, fuzzing: 93750/100000, values: [], cov: 18729, corpus: 8, gas/s: 698979850
+[2026-12-14 14:04:59.13] [Worker 3] Test limit reached. Stopping.
+[2026-12-14 14:04:59.80] [status] tests: 0/11, fuzzing: 97850/100000, values: [], cov: 18729, corpus: 8, gas/s: 681352609
+[2026-12-14 14:05:01.04] [Worker 1] Test limit reached. Stopping.
+[2026-12-14 14:05:01.19] [Worker 2] Test limit reached. Stopping.
+[2026-12-14 14:05:02.65] [Worker 0] Test limit reached. Stopping.
+[2026-12-14 14:05:02.65] [status] tests: 0/11, fuzzing: 100000/100000, values: [], cov: 18729, corpus: 8, gas/s: 366061632
 setFailing(bool): passing
 deliver(uint256): passing
 approve(uint256,uint8): passing
@@ -54,11 +56,11 @@ sendRogue(): passing
 execute(uint256): passing
 AssertionFailed(..): passing
 
-Unique instructions: 18434
+Unique instructions: 18729
 Unique codehashes: 6
-Corpus size: 9
-Seed: 1241786366417076931
+Corpus size: 8
+Seed: 628405194596104189
 Total calls: 100000
 
-took 71 s
+took 85 s
 exit status: 0

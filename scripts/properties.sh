@@ -54,6 +54,13 @@ for tool in "${tools[@]}"; do
       # which fails the run with the output so far. symbolic.sh execs hevm, so this stops hevm even
       # where timeout signals only its own child, as Ubuntu 26.04's does, and its solvers end with it.
       BAD='\[FAIL\]|WARNING' record hevm timeout --kill-after=30 1200 bash scripts/symbolic.sh || failed=1
+      # And every property must have been proved, not only none refuted.
+      expected=$(cat test/symbolic/*.sol | grep -c 'function check_')
+      proved=$(grep -c '\[PASS\]' docs/security/hevm.txt)
+      if [ "$proved" -ne "$expected" ]; then
+        echo "hevm: $proved of $expected properties proved"
+        failed=1
+      fi
       ;;
     echidna)
       BAD='failed!|falsified' record echidna echidna test/fuzz/GovernanceProperties.sol \
@@ -62,6 +69,11 @@ for tool in "${tools[@]}"; do
     medusa)
       rm -rf medusa-corpus
       BAD='\[FAILED\]' record medusa medusa fuzz --config medusa.json || failed=1
+      # Medusa stops at its time limit without failing, so a run must reach its limit of calls.
+      if ! grep -q 'Transaction test limit reached' docs/security/medusa.txt; then
+        echo "medusa: stopped before its limit of calls"
+        failed=1
+      fi
       ;;
     mutants)
       bash scripts/mutants.sh || failed=1

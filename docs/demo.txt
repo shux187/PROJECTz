@@ -1,7 +1,9 @@
 $ forge script script/Demo.s.sol
-No files changed, compilation skipped
+Compiling 30 files with Solc 0.8.34
+Solc 0.8.34 finished in 2.98s
+Compiler run successful!
 Script ran successfully.
-Gas used: 15137141
+Gas used: 15165850
 
 == Logs ==
   Votes are held on Sepolia by alice, bob and carol, two of whom must approve. Decisions are carried out on Base Sepolia by the receiver, which owns a Settings contract, after a delay of two days in which the guardian can cancel them.
@@ -16,10 +18,10 @@ Gas used: 15137141
 $ forge script script/Demo.s.sol --sig "forks()"
 No files changed, compilation skipped
 Script ran successfully.
-Gas used: 5043662
+Gas used: 5057234
 
 == Logs ==
-  A fork of Sepolia at block 12329512. CCIP's router there is Router 1.2.0, and its ramp for Base Sepolia is OnRamp 2.0.0.
-  The governance votes on Sepolia: proposal 1, to set the rate to 250 on Base Sepolia, passes. CCIP's router quotes 0.000344 ether to carry it, and takes it as 0x17661fe3d8813483538e47f6df0f7fda8b0e7910a7289b02cd8d48d4ce1f45bd.
-  A fork of Base Sepolia at block 71244823. CCIP's router there is Router 1.2.0, and its ramp from Sepolia is OffRamp 2.0.0. From that ramp, the router delivers the decision to the receiver, which queues it; two days later it runs, and the rate is 250.
+  A fork of Sepolia at block 12329614. CCIP's router there is Router 1.2.0, and its ramp for Base Sepolia is OnRamp 2.0.0.
+  The governance votes on Sepolia: proposal 1, to set the rate to 250 on Base Sepolia, passes. CCIP's router quotes 0.000344 ether to carry it, and takes it as 0xa240c8b1661c6f4f5a1dc46157554b25bd6185247340a2b17b4c07420961bea8.
+  A fork of Base Sepolia at block 71251277. CCIP's router there is Router 1.2.0, and its ramp from Sepolia is OffRamp 2.0.0. From that ramp, the router delivers the decision to the receiver, which queues it; two days later it runs, and the rate is 250.
   mallory's copy of the decision is refused by CCIP's router with OnlyOffRamp, as only its ramps deliver messages, and handed to the receiver straight, by the receiver, with InvalidRouter.

@@ -30,6 +30,12 @@ contract GovernanceSenderTest is Base {
         new GovernanceSender(homeRouter, voters, 2, 0, VALIDITY, owner);
         vm.expectRevert(GovernanceSender.BadConfig.selector);
         new GovernanceSender(homeRouter, voters, 2, VOTING, 0, owner);
+        // Periods over a year, which could overflow a proposal's times; a year each is taken.
+        vm.expectRevert(GovernanceSender.BadConfig.selector);
+        new GovernanceSender(homeRouter, voters, 2, 365 days + 1, VALIDITY, owner);
+        vm.expectRevert(GovernanceSender.BadConfig.selector);
+        new GovernanceSender(homeRouter, voters, 2, VOTING, 365 days + 1, owner);
+        new GovernanceSender(homeRouter, voters, 2, 365 days, 365 days, owner);
         vm.expectRevert(GovernanceSender.ZeroAddress.selector);
         new GovernanceSender(homeRouter, _voters(alice, address(0), carol), 2, VOTING, VALIDITY, owner);
         vm.expectRevert(GovernanceSender.BadConfig.selector);
@@ -72,6 +78,7 @@ contract GovernanceSenderTest is Base {
             1,
             REMOTE,
             alice,
+            address(receiver),
             uint64(block.timestamp) + VOTING,
             uint64(block.timestamp) + VOTING + VALIDITY,
             abi.encode(actions)

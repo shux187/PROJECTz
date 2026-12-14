@@ -89,13 +89,13 @@ Deploy the sender on the voting chain first, with `GovernanceSender(router, vote
 | `router` | CCIP's router on the chain, which must be a contract: on Sepolia `0x0BF3dE8c5D3e8A2B34D2BEeB17ABfCeBaf363A59`, and on Base Sepolia `0xD3b06cEbF099CE7DA4AcCf578aaebFDBd6e88a93`, from CCIP's directory |
 | `voters` | The voters, each once, none the zero address. They're fixed |
 | `quorum` | How many must approve a proposal: more than half the voters, and no more than all of them |
-| `votingPeriod` | How long voting on a proposal lasts, in seconds |
-| `validity` | How long after voting ends a decision may still be sent and carried out, in seconds |
+| `votingPeriod` | How long voting on a proposal lasts, in seconds, up to `MAX_PERIOD`, a year |
+| `validity` | How long after voting ends a decision may still be sent and carried out, in seconds, up to a year |
 | `owner` | Who names the receiver on each chain, in two-step ownership |
 
-Then deploy the receiver on the far chain, with `GovernanceReceiver(router, sourceChain, sender, delay, guardian)`: CCIP's router there, the voting chain's CCIP selector (Sepolia's is `16015286601757825753`, and Base Sepolia's `10344971235874465080`), the sender's address, a delay between `MIN_DELAY`, an hour, and `MAX_DELAY`, 30 days, and a guardian, or the zero address for none. Finally the sender's owner calls `setReceiver(chain, receiver)`. Make `validity` longer than the delay, with room for CCIP's own time to deliver, or decisions will expire before they can run. Make the receiver the owner of whatever it governs, and fund it with ether if decisions are to send any.
+Then deploy the receiver on the far chain, with `GovernanceReceiver(router, sourceChain, sender, delay, guardian)`: CCIP's router there, the voting chain's CCIP selector (Sepolia's is `16015286601757825753`, and Base Sepolia's `10344971235874465080`), the sender's address, a delay between `MIN_DELAY`, an hour, and `MAX_DELAY`, 30 days, and a guardian, or the zero address for none. Finally the sender's owner calls `setReceiver(chain, receiver)`. Make `validity` longer than the delay, with room for CCIP's own time to deliver: a decision that arrives with its delay or less left before it expires could never run, so it's recorded as expired. Make the receiver the owner of whatever it governs, and fund it with ether if decisions are to send any.
 
-Each message asks CCIP for `RECEIVE_GAS`, 300,000 gas, for the receiver. A proposal holds at most `MAX_ACTIONS`, 8, actions, and `MAX_PAYLOAD`, 4,096 bytes of them encoded, so the largest decision fits in that gas.
+Each message asks CCIP for `RECEIVE_GAS`, 300,000 gas, for the receiver. A proposal holds at most `MAX_ACTIONS`, 8, actions, and `MAX_PAYLOAD`, 4,096 bytes of them encoded, so the largest decision fits in that gas: taking it costs 186,501 gas, 62% of it, and a test fails above 70%.
 
 ## Usage
 
@@ -103,9 +103,11 @@ A real run of [script/Demo.s.sol](script/Demo.s.sol), first on a local chain wit
 
 ```console
 $ forge script script/Demo.s.sol
-No files changed, compilation skipped
+Compiling 30 files with Solc 0.8.34
+Solc 0.8.34 finished in 2.98s
+Compiler run successful!
 Script ran successfully.
-Gas used: 15137141
+Gas used: 15165850
 
 == Logs ==
   Votes are held on Sepolia by alice, bob and carol, two of whom must approve. Decisions are carried out on Base Sepolia by the receiver, which owns a Settings contract, after a delay of two days in which the guardian can cancel them.
@@ -120,12 +122,12 @@ Gas used: 15137141
 $ forge script script/Demo.s.sol --sig "forks()"
 No files changed, compilation skipped
 Script ran successfully.
-Gas used: 5043662
+Gas used: 5057234
 
 == Logs ==
-  A fork of Sepolia at block 12329512. CCIP's router there is Router 1.2.0, and its ramp for Base Sepolia is OnRamp 2.0.0.
-  The governance votes on Sepolia: proposal 1, to set the rate to 250 on Base Sepolia, passes. CCIP's router quotes 0.000344 ether to carry it, and takes it as 0x17661fe3d8813483538e47f6df0f7fda8b0e7910a7289b02cd8d48d4ce1f45bd.
-  A fork of Base Sepolia at block 71244823. CCIP's router there is Router 1.2.0, and its ramp from Sepolia is OffRamp 2.0.0. From that ramp, the router delivers the decision to the receiver, which queues it; two days later it runs, and the rate is 250.
+  A fork of Sepolia at block 12329614. CCIP's router there is Router 1.2.0, and its ramp for Base Sepolia is OnRamp 2.0.0.
+  The governance votes on Sepolia: proposal 1, to set the rate to 250 on Base Sepolia, passes. CCIP's router quotes 0.000344 ether to carry it, and takes it as 0xa240c8b1661c6f4f5a1dc46157554b25bd6185247340a2b17b4c07420961bea8.
+  A fork of Base Sepolia at block 71251277. CCIP's router there is Router 1.2.0, and its ramp from Sepolia is OffRamp 2.0.0. From that ramp, the router delivers the decision to the receiver, which queues it; two days later it runs, and the rate is 250.
   mallory's copy of the decision is refused by CCIP's router with OnlyOffRamp, as only its ramps deliver messages, and handed to the receiver straight, by the receiver, with InvalidRouter.
 ```
 
@@ -144,7 +146,7 @@ The same output is in [docs/demo.txt](docs/demo.txt).
 | `stateOf(uint256 proposalId) returns (State)` | `Unknown`, `Voting`, `Passed`, `Sent`, `Defeated` or `Expired` |
 | `proposalOf(uint256 proposalId)`, `hasApproved(uint256, address)`, `isVoter(address)`, `receiverOf(uint64)`, `proposalCount()` | What's stored |
 | `setReceiver(uint64 chain, address receiver)` | The owner names a chain's receiver, or removes it with the zero address. Proposals already made keep theirs |
-| `router()`, `quorum()`, `voterCount()`, `votingPeriod()`, `validity()`, `RECEIVE_GAS` | The settings |
+| `router()`, `quorum()`, `voterCount()`, `votingPeriod()`, `validity()`, `RECEIVE_GAS`, `MAX_PERIOD` | The settings |
 
 `GovernanceReceiver`:
 
@@ -153,7 +155,7 @@ The same output is in [docs/demo.txt](docs/demo.txt).
 | `ccipReceive(Client.Any2EVMMessage message)` | A decision from CCIP's router only, from the sender on the source chain only, once: queued, or recorded as expired |
 | `execute(bytes32 messageId, Action[] actions) returns (bool ok)` | Anyone carries out a queued decision after its delay, before it expires, with the actions voted on. False, with the decision kept as failed, if an action fails |
 | `retry(bytes32 messageId, Action[] actions) returns (bool ok)` | Anyone tries a failed decision again, before it expires |
-| `cancel(bytes32 messageId)` | The guardian, or the receiver through a decision, cancels a queued or failed decision |
+| `cancel(bytes32 messageId)` | The guardian, or the receiver through a decision, cancels a queued or failed decision that hasn't expired |
 | `setDelay(uint64)`, `setGuardian(address)` | Only through a decision |
 | `statusOf(bytes32 messageId) returns (Status)` | `Unknown`, `Queued`, `Executed`, `Failed`, `Cancelled` or `Expired`, counting a queued or failed decision past its expiry as expired |
 | `decisionOf(bytes32)`, `messageOfProposal(uint256)`, `hashActions(Action[])` | What's stored, and the hash actions must have |
@@ -175,12 +177,12 @@ bash scripts/properties.sh mutants  # the planted bugs
 bash scripts/security.sh        # Slither, Wake, forge lint, OSV-Scanner and gitleaks
 ```
 
-- **The sender** ([test/GovernanceSender.t.sol](test/GovernanceSender.t.sol), 14 tests): the settings are checked when it's deployed; only the owner names a chain's receiver; a proposal is encoded once, as the event and the stored proposal show, and a proposal from a stranger, for a chain with no receiver, with no actions, too many, an action with no target or too long, is refused; each voter approves once, while voting is open; a proposal is voting, passed, sent, defeated or expired as the votes and the clock say, and a fuzz test checks it for every number of approvals and any time; a decision is sent only once passed, and only once, carrying the bytes voted on, from the sender; overpayment is refunded, underpayment refused, and a sender that can't take a refund can still pay exactly; and a proposal keeps its receiver when the owner changes it.
-- **The receiver** ([test/GovernanceReceiver.t.sol](test/GovernanceReceiver.t.sol), 25 tests): the plan's seven: a passed vote runs on the other chain; nothing runs before its delay; a decision from a stranger, sent straight, from another chain, from another contract, or from a rogue governance through CCIP, is refused; a cancelled decision never runs; a failed decision is kept and retried without a new vote; an executed decision can't run again, from outside or from inside its own actions; and an expired decision never runs, whether it arrives expired, is left queued or is left failed. And: only the actions voted on run; a message and a proposal arrive once; a message with tokens, no actions or too many is refused; actions run all or none; only the guardian, or a decision, cancels, and a failed decision can be cancelled too; the delay and the guardian change only through a decision, and a decision can cancel another; actions can send ether; and the largest decision a proposal may hold fits in `RECEIVE_GAS`. Two are fuzz tests: a decision runs exactly between its delay and its expiry, at any time, and no caller but the router, and no sender but the governance's, gets one in.
+- **The sender** ([test/GovernanceSender.t.sol](test/GovernanceSender.t.sol), 14 tests): the settings are checked when it's deployed, with periods of up to a year; only the owner names a chain's receiver; a proposal is encoded once, as the event and the stored proposal show, and a proposal from a stranger, for a chain with no receiver, with no actions, too many, an action with no target or too long, is refused; each voter approves once, while voting is open; a proposal is voting, passed, sent, defeated or expired as the votes and the clock say, and a fuzz test checks it for every number of approvals and any time; a decision is sent only once passed, and only once, carrying the bytes voted on, from the sender; overpayment is refunded, underpayment refused, and a sender that can't take a refund can still pay exactly; and a proposal keeps its receiver when the owner changes it.
+- **The receiver** ([test/GovernanceReceiver.t.sol](test/GovernanceReceiver.t.sol), 27 tests): the plan's seven: a passed vote runs on the other chain; nothing runs before its delay; a decision from a stranger, sent straight, from another chain, from another contract, or from a rogue governance through CCIP, is refused; a cancelled decision never runs; a failed decision is kept and retried without a new vote; an executed decision can't run again, from outside or from inside its own actions; and an expired decision never runs, whether it arrives expired or too late to wait out its delay, is left queued or is left failed, nor can it be cancelled. A decision queued with one second to run in runs in that second and not a second before. And: only the actions voted on run; a message and a proposal arrive once; a message with tokens, no actions or too many is refused; actions run all or none; only the guardian, or a decision, cancels, and a failed decision can be cancelled too; the delay and the guardian change only through a decision, and a decision can cancel another; actions can send ether; and the largest decision a proposal may hold costs under 70% of `RECEIVE_GAS`. Two are fuzz tests: a decision runs exactly between its delay and its expiry, at any time, and no caller but the router, and no sender but the governance's, gets one in.
 - **Invariants** ([test/Invariants.t.sol](test/Invariants.t.sol)): a handler proposes, approves, sends, delivers in any order, executes, retries, cancels, makes the target fail at times, sends a rogue governance's messages and lets time pass. Each decision runs at most once; a stranger's never runs or is even taken in; what ran had passed, was sent, waited its delay and hadn't expired, and a decision is marked executed exactly when it ran; and a proposal is sent only once it passed, and arrives in one message at most: 256 runs of 100 calls locally, and 512 of 150 in CI.
-- **The compiled bytecode** ([test/symbolic/](test/symbolic)): hevm proves that only the router delivers; that only the sender on its chain gets a decision in; that a decision runs exactly when its delay has passed and it hasn't expired, and only once; that a cancelled decision never runs, by execution or by retry, at any time; that only the guardian, or the receiver itself, cancels; that only the actions voted on run; and that a proposal passes only with a quorum, and a voter approves only while voting is open.
+- **The compiled bytecode** ([test/symbolic/](test/symbolic)): hevm proves that only the router delivers; that only the sender on its chain gets a decision in; that a decision runs exactly when its delay has passed and it hasn't expired, and only once; that a cancelled decision never runs, by execution or by retry, at any time; that only the guardian, or the receiver itself, cancels; that only the actions voted on run; and that a proposal passes only with a quorum, until it expires, and a voter approves only while voting is open.
 - **Fuzzing** ([test/fuzz/](test/fuzz)): Echidna and Medusa run sequences of proposals, approvals, sends, deliveries in any order, executions, retries, cancellations and a rogue governance's messages, hours apart. After each move they check that it was taken or refused exactly when it should be, and what must always hold.
-- **Planted bugs** ([scripts/mutants.sh](scripts/mutants.sh)): ten bugs, planted one at a time, each caught by the tests and by at least one of hevm, Echidna and Medusa, in [docs/security/mutants.txt](docs/security/mutants.txt).
+- **Planted bugs** ([scripts/mutants.sh](scripts/mutants.sh)): thirteen bugs, planted one at a time, each caught by the tests and by at least one of hevm, Echidna and Medusa, in [docs/security/mutants.txt](docs/security/mutants.txt).
 - **The demo** runs in CI on a local chain, failing unless every outcome is what it says.
 
 The security analysis, with every tool's output, is in [docs/security-report.md](docs/security-report.md).
@@ -191,9 +193,9 @@ The security analysis, with every tool's output, is in [docs/security-report.md]
 - **CCIP is trusted.** A decision is taken only from CCIP's router on the receiver's chain, and CCIP's verifiers and executor decide what that router delivers. Deploy with the routers from CCIP's directory.
 - **The voters are trusted, as a group.** A quorum of them can make the receiver call anything. The delay and the guardian are the check on that: watch `DecisionQueued`, and cancel what shouldn't run.
 - **The guardian can only stop things.** It cancels decisions, and can't make one. A guardian that cancels everything blocks governance until a decision replaces it, which it can cancel too; set no guardian if that's a concern, and rely on the delay alone.
-- **The sender's owner names receivers.** A malicious owner could name a receiver of their own for new proposals, but not change one already made, and voters approve the proposal with its chain. Use a multisig, and watch `ReceiverSet`.
+- **The sender's owner names receivers.** A malicious owner could name a receiver of their own for new proposals, but not change one already made, and `ProposalCreated` names each proposal's receiver, so voters see it before they approve. Use a multisig, and watch `ReceiverSet`.
 - **Messages refused stay with CCIP.** A message from anyone but the sender, or from another chain, is refused, and CCIP records it as failed. It can never be taken later, as the receiver's sender and chain are fixed.
-- **Anyone can carry out or retry a decision**, once its delay has passed. Someone could carry one out with too little gas, so that an action fails and the decision is kept as failed: anyone then retries it, with no harm but the gas.
+- **Anyone can carry out or retry a decision**, once its delay has passed. Someone could carry one out with gas enough for the receiver but too little for an action, so that the action fails and the decision is kept as failed: anyone then retries it, with no harm but the gas. Actions run all or none, but a target that itself carries on when a call of its own runs out of gas could be steered this way: give such actions a target that doesn't.
 - **Actions run as the receiver.** They can call the receiver itself, to change its delay or guardian, or to cancel another decision, but can't carry out another decision while one runs.
 
 Automated scans in CI are not a security audit. To report a vulnerability, see [SECURITY.md](SECURITY.md).
@@ -204,6 +206,7 @@ Automated scans in CI are not a security audit. To report a vulnerability, see [
 - **Approval voting by a fixed set of voters,** with one vote each: no token-weighted votes, no votes against, and no way to change the voters.
 - **One voting chain for each receiver,** fixed when it's deployed.
 - **Fees in the native token only,** not LINK.
+- **A decision sent late can be lost.** Anyone can send a passed proposal up to the moment it expires, and `Sent` is final. If CCIP delivers it with less than the delay left, the receiver records it as expired, and the proposal can't be sent again: propose it again. The demo's proposal 4 shows it.
 - **The executor supplies the actions,** from the `DecisionQueued` or `ProposalCreated` event: the receiver keeps only their hash.
 
 ## Contributing

@@ -9,68 +9,89 @@ router: Anyone, not only CCIP's router, can deliver a decision.
   hevm:       caught, by check_onlyTheRouterDelivers
   Echidna:    missed
   Medusa:     missed
-  took 227 s
+  took 272 s
 
 sender: A decision from any contract on the source chain is taken.
   forge test: caught, by invariant_aStrangersDecisionNeverRuns, invariant_sentProposalsPassed, testFuzz_strangersAreRefused, test_aStrangersDecisionIsRefused, test_aStrangersSenderOnTheSameChainIsRefused
   hevm:       caught, by check_onlyTheSenderOnItsChainIsTaken
   Echidna:    caught, by deliver
   Medusa:     caught, by deliver
-  took 195 s
+  took 238 s
 
 delay: A decision runs before its delay has passed.
-  forge test: caught, by invariant_onlyPassedTimelyDecisionsRun, testFuzz_runsOnlyBetweenItsDelayAndItsExpiry, test_nothingRunsBeforeItsDelay
+  forge test: caught, by invariant_onlyPassedTimelyDecisionsRun, testFuzz_runsOnlyBetweenItsDelayAndItsExpiry, test_aDecisionRunsInTheLastSecondOfItsWindow, test_nothingRunsBeforeItsDelay
   hevm:       caught, by check_aDecisionRunsOnlyInItsWindow
   Echidna:    caught, by execute
   Medusa:     caught, by execute
-  took 229 s
+  took 296 s
 
 expiry: A queued or failed decision still runs after it expires.
   forge test: caught, by invariant_onlyPassedTimelyDecisionsRun, testFuzz_runsOnlyBetweenItsDelayAndItsExpiry, test_aFailedDecisionExpires, test_aQueuedDecisionExpires
   hevm:       caught, by check_aDecisionRunsOnlyInItsWindow
-  Echidna:    caught, by checkAll
-  Medusa:     missed
-  took 402 s
+  Echidna:    caught, by cancel, checkAll
+  Medusa:     caught, by cancel
+  took 679 s
 
 once: A decision isn't marked executed, so it can run again.
   forge test: caught, by invariant_eachDecisionRunsAtMostOnce, invariant_onlyPassedTimelyDecisionsRun, test_aFailedDecisionCanBeRetried, test_aPassedVoteRunsOnTheOtherChain, test_anExecutedDecisionCantRunAgain
   hevm:       caught, by check_aDecisionRunsOnlyInItsWindow
   Echidna:    caught, by execute, retry
-  Medusa:     caught, by execute
-  took 445 s
+  Medusa:     caught, by execute, retry
+  took 363 s
 
 cancel: Cancelling doesn't stick, so a cancelled decision can still run.
   forge test: caught, by test_aCancelledDecisionNeverRuns, test_aDecisionCanCancelAnother, test_aFailedDecisionCanBeCancelled
   hevm:       caught, by check_aCancelledDecisionNeverRuns
   Echidna:    caught, by cancel
   Medusa:     caught, by cancel
-  took 293 s
+  took 300 s
 
 actions: Any actions run, not only the ones voted on.
   forge test: caught, by test_onlyTheActionsVotedOnRun
   hevm:       caught, by check_onlyTheActionsVotedOnRun
   Echidna:    missed
   Medusa:     missed
-  took 272 s
+  took 278 s
 
 failed: A failed decision isn't kept as failed, so it can't be retried.
   forge test: caught, by invariant_onlyPassedTimelyDecisionsRun, test_aFailedDecisionCanBeCancelled, test_aFailedDecisionCanBeRetried, test_aFailedDecisionExpires
   hevm:       missed (all 7 properties hold)
   Echidna:    caught, by execute
   Medusa:     caught, by execute
-  took 322 s
+  took 336 s
+
+etaEdge: A decision runs a second before its delay has passed.
+  forge test: caught, by test_aDecisionRunsInTheLastSecondOfItsWindow, test_nothingRunsBeforeItsDelay
+  hevm:       caught, by check_aDecisionRunsOnlyInItsWindow
+  Echidna:    missed
+  Medusa:     missed
+  took 277 s
+
+expiryEdge: A decision still runs in the second it expires.
+  forge test: caught, by testFuzz_runsOnlyBetweenItsDelayAndItsExpiry, test_aFailedDecisionExpires, test_aQueuedDecisionExpires
+  hevm:       caught, by check_aDecisionRunsOnlyInItsWindow
+  Echidna:    missed
+  Medusa:     missed
+  took 272 s
+
+late: A decision too late to wait out its delay is queued, never to run.
+  forge test: caught, by test_aDecisionTooLateToWaitOutItsDelayIsExpired
+  hevm:       missed (all 7 properties hold)
+  Echidna:    no result (stopped after 900 s)
+  Medusa:     caught, by deliver
+  took 3583 s
 
 quorum: A proposal passes with one approval fewer than the quorum.
   forge test: caught, by invariant_onlyPassedTimelyDecisionsRun, invariant_sentProposalsPassed, testFuzz_passesOnlyWithAQuorum, test_approve_onceByEachVoter_whileVotingIsOpen, test_sendDecision_onlyOnceItsPassed
   hevm:       caught, by check_aProposalPassesOnlyWithAQuorum
   Echidna:    caught, by send
   Medusa:     caught, by send
-  took 257 s
+  took 181 s
 
 sentOnce: A proposal isn't marked sent, so its decision can be sent again.
   forge test: caught, by invariant_onlyPassedTimelyDecisionsRun, invariant_sentProposalsPassed, test_sendDecision_onlyOnceItsPassed
   hevm:       missed (all 7 properties hold)
   Echidna:    caught, by checkAll, deliver, send
   Medusa:     caught, by deliver, send
-  took 330 s
+  took 299 s
 

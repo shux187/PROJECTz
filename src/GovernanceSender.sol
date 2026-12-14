@@ -38,6 +38,8 @@ contract GovernanceSender is Ownable2Step, ReentrancyGuardTransient {
 
     /// @notice The gas the receiver gets to take a decision, which covers the largest one.
     uint256 public constant RECEIVE_GAS = 300_000;
+    /// @notice The longest the voting period, or the validity, may be.
+    uint64 public constant MAX_PERIOD = 365 days;
 
     /// @notice CCIP's router on this chain.
     IRouterClient public immutable router;
@@ -62,11 +64,13 @@ contract GovernanceSender is Ownable2Step, ReentrancyGuardTransient {
 
     /// @notice Emitted when a chain's receiver is named, or removed with the zero address.
     event ReceiverSet(uint64 indexed chain, address receiver);
-    /// @notice Emitted when a proposal is made, with its actions as they'll be sent.
+    /// @notice Emitted when a proposal is made, with the receiver it's for and its actions as
+    /// they'll be sent.
     event ProposalCreated(
         uint256 indexed proposalId,
         uint64 indexed chain,
         address indexed proposer,
+        address receiver,
         uint64 deadline,
         uint64 expiresAt,
         bytes payload
@@ -104,8 +108,8 @@ contract GovernanceSender is Ownable2Step, ReentrancyGuardTransient {
     /// @param router_ CCIP's router on this chain.
     /// @param voters The voters, each once.
     /// @param quorum_ How many must approve a proposal, more than half of them.
-    /// @param votingPeriod_ How long voting lasts.
-    /// @param validity_ How long after voting ends a decision stays good.
+    /// @param votingPeriod_ How long voting lasts, up to a year.
+    /// @param validity_ How long after voting ends a decision stays good, up to a year.
     /// @param owner_ Who names the receivers.
     constructor(
         IRouterClient router_,
@@ -117,9 +121,10 @@ contract GovernanceSender is Ownable2Step, ReentrancyGuardTransient {
     ) Ownable(owner_) {
         if (address(router_) == address(0)) revert ZeroAddress();
         if (address(router_).code.length == 0) revert NotAContract(address(router_));
-        if (quorum_ * 2 <= voters.length || quorum_ > voters.length || votingPeriod_ == 0 || validity_ == 0) {
-            revert BadConfig();
-        }
+        if (
+            quorum_ * 2 <= voters.length || quorum_ > voters.length || votingPeriod_ == 0 || validity_ == 0
+                || votingPeriod_ > MAX_PERIOD || validity_ > MAX_PERIOD
+        ) revert BadConfig();
         for (uint256 i; i < voters.length; ++i) {
             if (voters[i] == address(0)) revert ZeroAddress();
             if (isVoter[voters[i]]) revert BadConfig();
@@ -165,7 +170,7 @@ contract GovernanceSender is Ownable2Step, ReentrancyGuardTransient {
             receiver: receiver,
             payload: payload
         });
-        emit ProposalCreated(proposalId, chain, msg.sender, deadline, expiresAt, payload);
+        emit ProposalCreated(proposalId, chain, msg.sender, receiver, deadline, expiresAt, payload);
     }
 
     /// @notice Approves a proposal, while voting on it is open.

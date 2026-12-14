@@ -322,6 +322,43 @@ contract GovernanceReceiverTest is Base {
         );
         receiver.execute(messageId, actions);
         assertEq(target.hits(1), 0);
+        // Nor can it be cancelled once it's expired.
+        vm.prank(guardian);
+        vm.expectRevert(
+            abi.encodeWithSelector(
+                GovernanceReceiver.WrongStatus.selector, messageId, GovernanceReceiver.Status.Expired
+            )
+        );
+        receiver.cancel(messageId);
+    }
+
+    function test_aDecisionTooLateToWaitOutItsDelayIsExpired() public {
+        Action[] memory actions = _hit(1);
+        uint256 id = _pass(actions);
+        bytes32 messageId = _send(id);
+        // Arriving its delay or less before it expires, it could never run.
+        vm.warp(sender.proposalOf(id).expiresAt - DELAY);
+        vm.expectEmit(address(receiver));
+        emit GovernanceReceiver.DecisionExpired(messageId, id);
+        assertTrue(remoteRouter.execute(messageId));
+        assertEq(uint8(receiver.statusOf(messageId)), uint8(GovernanceReceiver.Status.Expired));
+    }
+
+    function test_aDecisionRunsInTheLastSecondOfItsWindow() public {
+        Action[] memory actions = _hit(1);
+        uint256 id = _pass(actions);
+        bytes32 messageId = _send(id);
+        uint64 expiresAt = sender.proposalOf(id).expiresAt;
+        // A second earlier, it's queued, with one second to run in.
+        vm.warp(expiresAt - DELAY - 1);
+        assertTrue(remoteRouter.execute(messageId));
+        assertEq(receiver.decisionOf(messageId).eta, expiresAt - 1);
+        vm.warp(expiresAt - 2);
+        vm.expectRevert(abi.encodeWithSelector(GovernanceReceiver.TooEarly.selector, messageId, expiresAt - 1));
+        receiver.execute(messageId, actions);
+        vm.warp(expiresAt - 1);
+        assertTrue(receiver.execute(messageId, actions));
+        assertEq(target.hits(1), 1);
     }
 
     function test_aFailedDecisionExpires() public {
@@ -399,6 +436,16 @@ contract GovernanceReceiverTest is Base {
         assertLe(abi.encode(actions).length, MAX_PAYLOAD);
         assertGt(abi.encode(actions).length, MAX_PAYLOAD - 300);
         bytes32 messageId = _send(_pass(actions));
+        // Taking it costs under 70% of the gas the message carries, leaving a margin for changes.
+        Client.Any2EVMMessage memory message = remoteRouter.messageOf(messageId);
+        uint256 snapshot = vm.snapshotState();
+        vm.prank(address(remoteRouter));
+        uint256 before = gasleft();
+        receiver.ccipReceive(message);
+        uint256 used = before - gasleft();
+        emit log_named_uint("gas to take the largest decision", used);
+        assertLt(used, sender.RECEIVE_GAS() * 7 / 10);
+        vm.revertToState(snapshot);
         // The mock router gives the receiver exactly the gas the message names, as CCIP does.
         assertEq(remoteRouter.gasLimitOf(_extraArgs()), sender.RECEIVE_GAS());
         assertTrue(remoteRouter.execute(messageId), "it fits");

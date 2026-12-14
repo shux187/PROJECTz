@@ -59,7 +59,8 @@ contract GovernanceReceiver is IAny2EVMMessageReceiver, IERC165, ReentrancyGuard
     event DecisionQueued(
         bytes32 indexed messageId, uint256 indexed proposalId, uint64 eta, uint64 expiresAt, bytes payload
     );
-    /// @notice Emitted when a decision arrives after it expired. It's kept, and never runs.
+    /// @notice Emitted when a decision arrives expired, or too late to wait out its delay before it
+    /// expires. It's kept, and never runs.
     event DecisionExpired(bytes32 indexed messageId, uint256 indexed proposalId);
     /// @notice Emitted when a decision's actions all succeed.
     event DecisionExecuted(bytes32 indexed messageId, uint256 indexed proposalId);
@@ -121,7 +122,7 @@ contract GovernanceReceiver is IAny2EVMMessageReceiver, IERC165, ReentrancyGuard
     receive() external payable {}
 
     /// @notice Takes a decision from CCIP's router, and queues it, or records it as expired if it
-    /// arrived too late. Everything else is refused.
+    /// arrived too late to run. Everything else is refused.
     function ccipReceive(Client.Any2EVMMessage calldata message) external {
         if (msg.sender != router) revert InvalidRouter(msg.sender);
         if (
@@ -144,12 +145,14 @@ contract GovernanceReceiver is IAny2EVMMessageReceiver, IERC165, ReentrancyGuard
         decision.proposalId = proposalId;
         decision.actionsHash = keccak256(payload);
         decision.expiresAt = expiresAt;
-        if (block.timestamp >= expiresAt) {
+        uint64 eta = uint64(block.timestamp) + delay;
+        // A decision that arrives expired, or too late to wait out its delay before it expires,
+        // could never run: it's recorded as expired.
+        if (eta >= expiresAt) {
             decision.status = Status.Expired;
             emit DecisionExpired(messageId, proposalId);
             return;
         }
-        uint64 eta = uint64(block.timestamp) + delay;
         decision.eta = eta;
         decision.status = Status.Queued;
         emit DecisionQueued(messageId, proposalId, eta, expiresAt, payload);
@@ -168,12 +171,12 @@ contract GovernanceReceiver is IAny2EVMMessageReceiver, IERC165, ReentrancyGuard
         return _run(messageId, actions, Status.Failed);
     }
 
-    /// @notice Cancels a decision that's queued or failed, so it never runs. Only the guardian, or the
+    /// @notice Cancels a decision that's queued or failed, and hasn't expired, so it never runs. Only the guardian, or the
     /// receiver through another decision, may cancel.
     function cancel(bytes32 messageId) external {
         if (msg.sender != guardian && msg.sender != address(this)) revert NotGuardian(msg.sender);
         Decision storage decision = _decisions[messageId];
-        Status status = decision.status;
+        Status status = statusOf(messageId);
         if (status != Status.Queued && status != Status.Failed) revert WrongStatus(messageId, status);
         decision.status = Status.Cancelled;
         emit DecisionCancelled(messageId, decision.proposalId, msg.sender);

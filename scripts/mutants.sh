@@ -143,6 +143,9 @@ MUTANTS=(
   'cancel|GovernanceReceiver.sol|Cancelling doesn'"'"'t stick, so a cancelled decision can still run.|s/decision.status = Status.Cancelled;//'
   'actions|GovernanceReceiver.sol|Any actions run, not only the ones voted on.|s/if (hashActions(actions) != decision.actionsHash) revert WrongActions(messageId);//'
   'failed|GovernanceReceiver.sol|A failed decision isn'"'"'t kept as failed, so it can'"'"'t be retried.|s/            decision.status = Status.Failed;//'
+  'etaEdge|GovernanceReceiver.sol|A decision runs a second before its delay has passed.|s/if (block.timestamp < decision.eta)/if (block.timestamp + 1 < decision.eta)/'
+  'expiryEdge|GovernanceReceiver.sol|A decision still runs in the second it expires.|s/\&\& block.timestamp >= decision.expiresAt/\&\& block.timestamp > decision.expiresAt/'
+  'late|GovernanceReceiver.sol|A decision too late to wait out its delay is queued, never to run.|s/if (eta >= expiresAt) {/if (block.timestamp >= expiresAt) {/'
   'quorum|GovernanceSender.sol|A proposal passes with one approval fewer than the quorum.|s/bool passed = proposal.approvals >= quorum;/bool passed = proposal.approvals + 1 >= quorum;/'
   'sentOnce|GovernanceSender.sol|A proposal isn'"'"'t marked sent, so its decision can be sent again.|s/proposal.sent = true;//'
 )
