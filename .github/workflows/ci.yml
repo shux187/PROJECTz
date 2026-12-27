@@ -64,7 +64,7 @@ jobs:
         run: |
           docker run -d --name xrpld -p 127.0.0.1:5005:5005 \
             -v "$PWD/testdata/xrpld-standalone.cfg:/etc/xrpld/standalone.cfg:ro" \
-            rippleci/xrpld@sha256:e77ed5a956a32842929d0a2f2c581cab88e2e72e1d9af7df7330938231364d03 \
+            xrplf/xrpld@sha256:457f095d1948a354119187df962b60504a4791521f8225a28ba2345c34a6b0ce \
             --standalone --start --conf /etc/xrpld/standalone.cfg
           for i in $(seq 1 60); do
             if curl -sf -X POST http://127.0.0.1:5005 -d '{"method":"server_info","params":[{}]}' | grep -q '"status":"success"'; then

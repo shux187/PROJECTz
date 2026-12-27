@@ -1,6 +1,6 @@
 module github.com/shux187/ammlens
 
-go 1.27.4
+go 1.27.5
 
 require github.com/Peersyst/xrpl-go v0.3.1
 

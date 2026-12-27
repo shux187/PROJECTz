@@ -6,7 +6,7 @@
 
 [![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p105-xrpl-amm-analyzer)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap105-xrpl-amm-analyzer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-[![Go 1.27.4](https://img.shields.io/badge/go-1.27.4-00ADD8)](go.mod)
+[![Go 1.27.5](https://img.shields.io/badge/go-1.27.5-00ADD8)](go.mod)
 [![xrpld 3.4.1](https://img.shields.io/badge/xrpld-3.4.1-23292F)](testdata/xrpld-standalone.cfg)
 
 ## Features
@@ -52,15 +52,15 @@ Every formula follows xrpld 3.4.1's source: `include/xrpl/ledger/helpers/AMMHelp
 
 | Purpose | Tool | Version |
 |---|---|---|
-| Language | Go | 1.27.4 |
+| Language | Go | 1.27.5 |
 | Signing votes | [`xrpl-go`](https://github.com/Peersyst/xrpl-go), Peersyst's | 0.3.1 |
-| Test ledger | `xrpld` in standalone mode, XRPLF's `rippleci/xrpld` image, pinned by digest, with Mainnet's 98 amendments | 3.4.1 |
+| Test ledger | `xrpld` in standalone mode, XRPLF's `xrplf/xrpld` image, pinned by digest, with Mainnet's 98 amendments | 3.4.1 |
 | Lint | golangci-lint, with staticcheck and gosec | 2.15.0 |
 | Security | gosec, govulncheck, OSV-Scanner, gitleaks | 2.30.0, 1.9.0, 2.7.1, 8.30.1 |
 
 ## Prerequisites
 
-- Go 1.27.4 or later.
+- Go 1.27.5 or later.
 - For the integration tests and a local ledger: Docker.
 - For a real network: a server with the pool, and for voting, an account holding the pool's LP tokens. Use the XRP Ledger's Testnet or Devnet for trying it out.
 
@@ -77,7 +77,7 @@ A local standalone ledger, with Mainnet's amendments, for trying it out without 
 ```bash
 docker run -d --rm --name xrpld -p 127.0.0.1:5005:5005 \
   -v "$PWD/testdata/xrpld-standalone.cfg:/etc/xrpld/standalone.cfg:ro" \
-  rippleci/xrpld@sha256:e77ed5a956a32842929d0a2f2c581cab88e2e72e1d9af7df7330938231364d03 \
+  xrplf/xrpld@sha256:457f095d1948a354119187df962b60504a4791521f8225a28ba2345c34a6b0ce \
   --standalone --start --conf /etc/xrpld/standalone.cfg
 ```
 

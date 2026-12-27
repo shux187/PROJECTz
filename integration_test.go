@@ -19,7 +19,7 @@ import (
 // mode with Mainnet's amendments, and check that every quote is what the ledger did, to the drop:
 //
 //	docker run -d --rm -p 127.0.0.1:5005:5005 -v "$PWD/testdata/xrpld-standalone.cfg:/etc/xrpld/standalone.cfg:ro" \
-//	  rippleci/xrpld:3.4.1 --standalone --start --conf /etc/xrpld/standalone.cfg
+//	  xrplf/xrpld:3.4.1 --standalone --start --conf /etc/xrpld/standalone.cfg
 //	XRPLD_URL=http://127.0.0.1:5005 go test -p 1 -tags integration ./...
 //
 // The server makes the test accounts and signs their setup for them, with its admin-only
