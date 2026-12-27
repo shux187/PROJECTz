@@ -2,7 +2,7 @@
 
 The security analysis of the `StreamingPayroll` contract for its first release, `p93-v1.0.0`, made from 2026-11-29 to 2026-12-12 with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
-Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contract has no dependencies: it's Vyper 0.4.3 alone, and the tests use titanoboa.
+Every tool comes from the portfolio's plan, which allows only maintained tools, and each one's version is pinned in CI. The contract has no dependencies: it's Vyper 0.4.3 alone, and the tests use titanoboa.
 
 ## What's at risk
 

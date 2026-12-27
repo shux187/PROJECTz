@@ -1,10 +1,10 @@
 # Base Streaming Micro-Payroll
 
-> P93 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p93-base-streaming-payroll`
+> P93 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p93-base-streaming-payroll`
 
 `StreamingPayroll` is a Vyper contract that pays a token by the second, from employers to their workers. An employer opens a stream for a worker, with a rate, a start and an optional cliff, and funds it. The worker withdraws what they've earned whenever they like, exact to the second and to the token's smallest unit. The employer tops streams up, one at a time or a whole payroll in one transaction, and can cancel a stream at any time: the worker keeps what they've earned, and the employer gets the rest back at once. Paying by the second only makes sense where a transaction costs little, as on Base, an Ethereum L2. The [gas figures](#usage) below are measured, not estimated. It's tested with titanoboa, Hypothesis and hostile tokens. hevm proves properties of the compiled bytecode, and Echidna and Medusa run a stateful model of the payroll against it. The example streams Circle's test USDC on a fork of Base Sepolia.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p93-base-streaming-payroll)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap93-base-streaming-payroll)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p93-base-streaming-payroll)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap93-base-streaming-payroll)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Vyper 0.4.3](https://img.shields.io/badge/vyper-0.4.3-9F4CF2)](pyproject.toml)
 [![Python 3.12 | 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB)](pyproject.toml)
@@ -68,7 +68,7 @@ Each stream is a struct in a hash map, under a number counted from 1. Every stre
 ## Installation
 
 ```bash
-git clone -b p93-base-streaming-payroll --single-branch https://github.com/shux187/projects.git p93-base-streaming-payroll
+git clone -b p93-base-streaming-payroll --single-branch https://github.com/shux187/PROJECTz.git p93-base-streaming-payroll
 cd p93-base-streaming-payroll
 uv sync --locked
 uv run vyper -f bytecode contracts/StreamingPayroll.vy
