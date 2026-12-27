@@ -2,7 +2,7 @@
 
 The security analysis of the `AutoRefund` escrow, the `DeliveryTracker` it relies on, and the Chainlink CRE workflow that refunds its payments, for their first release, `p115-v1.0.0`, made on 2026-12-12 with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
-Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contracts have no dependencies. The tests and the demo use forge-std v1.17.0, a git submodule. The workflow is built with Chainlink's CRE Go SDK 1.23.0, its EVM capability 0.10.0, and go-ethereum 1.17.2, whose address and hash types and Keccak hashing the workflow uses, and whose RPC client and ABI encoding the end-to-end test uses. Each is pinned in [workflow/go.mod](../workflow/go.mod) and checked by `go.sum`.
+Every tool comes from the portfolio's plan, which allows only maintained tools, and each one's version is pinned in CI. The contracts have no dependencies. The tests and the demo use forge-std v1.17.0, a git submodule. The workflow is built with Chainlink's CRE Go SDK 1.23.0, its EVM capability 0.10.0, and go-ethereum 1.17.2, whose address and hash types and Keccak hashing the workflow uses, and whose RPC client and ABI encoding the end-to-end test uses. Each is pinned in [workflow/go.mod](../workflow/go.mod) and checked by `go.sum`.
 
 ## What's at risk
 
@@ -39,7 +39,7 @@ The payments the escrow holds. A payer pays trusting that a failed delivery will
 
 Coverage of the contracts, with every Foundry test, is 100% of their lines: all 89 of `AutoRefund.sol`'s and 16 of `DeliveryTracker.sol`'s, with 133 of 136 statements, 23 of 26 branches and all 18 functions, in [coverage.txt](security/coverage.txt). CI fails below 95% of either contract's lines.
 
-The tools' outputs are in [docs/security/](security/). They come from runs in Ubuntu under WSL, with the versions CI pins. On 2026-12-13, from a fresh clone of commit 217613b, which has this release's code: `scripts/security.sh`, `scripts/tests.sh`, `scripts/coverage.sh`, Go's fuzzing, the end-to-end test and both demos. hevm, Echidna and Medusa ran on 2026-12-12 on a copy of commit 58f6f91, and the planted bugs, in [mutants.txt](security/mutants.txt), on a fresh clone of commit 23a78f6. Neither the contracts nor the properties, the fuzzing harness or their settings have changed since 58f6f91. CI ran every check on 217613b, in [run 49077508637](https://github.com/shux187/projects/actions/runs/49077508637), and each passed, with each fuzz test run 5,000 times.
+The tools' outputs are in [docs/security/](security/). They come from runs in Ubuntu under WSL, with the versions CI pins. On 2026-12-13, from a fresh clone of commit 217613b, which has this release's code: `scripts/security.sh`, `scripts/tests.sh`, `scripts/coverage.sh`, Go's fuzzing, the end-to-end test and both demos. hevm, Echidna and Medusa ran on 2026-12-12 on a copy of commit 58f6f91, and the planted bugs, in [mutants.txt](security/mutants.txt), on a fresh clone of commit 23a78f6. Neither the contracts nor the properties, the fuzzing harness or their settings have changed since 58f6f91. CI ran every check on 217613b, in run 49077508637, and each passed, with each fuzz test run 5,000 times.
 
 ## Findings and what was done
 

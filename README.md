@@ -1,10 +1,10 @@
 # Chainlink Log-Triggered Auto-Refund
 
-> P115 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p115-chainlink-auto-refund`
+> P115 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p115-chainlink-auto-refund`
 
 `AutoRefund` is a Solidity escrow for payments in the network's native token, and a Chainlink CRE workflow, written in Go, refunds a payment by itself when its delivery fails. Each payment gets a shipment reference, which the seller gives the carrier. The carrier records each delivery's outcome in its own contract, a `DeliveryTracker`, which knows nothing of the escrow. The workflow watches that contract's `DeliveryFailed` events with CRE's EVM log trigger, asks the escrow whether one of its payments is due a refund for the shipment, and if one is, has the DON sign a report that refunds it, written to the escrow through Chainlink's forwarder. The escrow takes nothing in a report on trust. It checks that the report came through the forwarder from the expected workflow and owner, that it names one of the escrow's own payments with that payment's shipment, and that the carrier recorded the failure. So the workflow can only bring forward a refund the payer could claim themselves. hevm proves the escrow's key properties on its compiled bytecode, Echidna and Medusa fuzz whole histories of payments, the workflow's own handler refunds a payment end to end on a local chain, and the demo has Chainlink's own forwarders on a fork of Sepolia take one report and refuse another.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p115-chainlink-auto-refund)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap115-chainlink-auto-refund)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p115-chainlink-auto-refund)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap115-chainlink-auto-refund)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Solidity 0.8.34](https://img.shields.io/badge/solidity-0.8.34-363636)](foundry.toml)
 [![Foundry 1.8.6](https://img.shields.io/badge/foundry-1.8.6-orange)](foundry.toml)
@@ -81,7 +81,7 @@ The CRE Go SDK and its EVM capability are MIT-licensed. CRE's TypeScript SDK isn
 ## Installation
 
 ```bash
-git clone -b p115-chainlink-auto-refund --single-branch --recurse-submodules https://github.com/shux187/projects.git p115-chainlink-auto-refund
+git clone -b p115-chainlink-auto-refund --single-branch --recurse-submodules https://github.com/shux187/PROJECTz.git p115-chainlink-auto-refund
 cd p115-chainlink-auto-refund
 forge build
 cd workflow
