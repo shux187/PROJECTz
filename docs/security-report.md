@@ -2,7 +2,7 @@
 
 The security analysis of the `FairRaffle` contract for its first release, `p114-v1.0.0`, made from 2026-11-29 to 2026-12-11 with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
-Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contract has no dependencies. The tests and the demo use forge-std v1.17.0, a git submodule.
+Every tool comes from the portfolio's plan, which allows only maintained tools, and each one's version is pinned in CI. The contract has no dependencies. The tests and the demo use forge-std v1.17.0, a git submodule.
 
 ## What's at risk
 
@@ -34,7 +34,7 @@ The pot, and the fairness of the draw. Players pay into a round trusting that ea
 
 Coverage of the raffle, with every test, is 100%: all 122 of its lines, 150 statements, 38 branches and 13 functions, in [coverage.txt](security/coverage.txt). CI fails below 95% of its lines.
 
-The tools' outputs are in [docs/security/](security/). They come from CI run [48759912361](https://github.com/shux187/projects/actions/runs/48759912361) on commit 1797992, which passed every job, except [mutants.txt](security/mutants.txt). The planted bugs aren't in CI: they were run from a fresh clone of the same commit, in Ubuntu under WSL, with the versions CI pins. The demo's run on the fork, in [demo.txt](demo.txt), was made in Ubuntu from the same contract and script.
+The tools' outputs are in [docs/security/](security/). They come from CI run 48759912361 on commit 1797992, which passed every job, except [mutants.txt](security/mutants.txt). The planted bugs aren't in CI: they were run from a fresh clone of the same commit, in Ubuntu under WSL, with the versions CI pins. The demo's run on the fork, in [demo.txt](demo.txt), was made in Ubuntu from the same contract and script.
 
 ## Findings and what was done
 

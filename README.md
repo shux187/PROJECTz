@@ -1,10 +1,10 @@
 # Chainlink Provably Fair Raffle
 
-> P114 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p114-chainlink-fair-raffle`
+> P114 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p114-chainlink-fair-raffle`
 
 `FairRaffle` is a Solidity raffle whose winner comes from Chainlink VRF v2.5. Players buy tickets with the network's native token while a round is open. Once it ends, anyone can start the draw, which asks VRF for one random word, and nobody can enter until it's answered. The word picks a ticket with no modulo bias, and the whole pot is credited to the ticket's holder, who withdraws it. If a round isn't drawn within a timeout, because VRF doesn't answer or its coordinator refuses the request, anyone can cancel it, and its players take back what they paid. The raffle has no owner, and its settings are checked against bounds when it's deployed. Statistical tests show ten thousand draws are uniform, hevm proves its key properties on the compiled bytecode, Echidna and Medusa fuzz whole lifetimes of rounds, and the demo has Chainlink's own coordinator on a fork of Sepolia take one raffle's request and refuse another's.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p114-chainlink-fair-raffle)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap114-chainlink-fair-raffle)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p114-chainlink-fair-raffle)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap114-chainlink-fair-raffle)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Solidity 0.8.34](https://img.shields.io/badge/solidity-0.8.34-363636)](foundry.toml)
 [![Foundry 1.8.6](https://img.shields.io/badge/foundry-1.8.6-orange)](foundry.toml)
@@ -65,7 +65,7 @@ A round is **open** until `roundEnds`. Then `draw()` asks VRF for a word and the
 ## Installation
 
 ```bash
-git clone -b p114-chainlink-fair-raffle --single-branch --recurse-submodules https://github.com/shux187/projects.git p114-chainlink-fair-raffle
+git clone -b p114-chainlink-fair-raffle --single-branch --recurse-submodules https://github.com/shux187/PROJECTz.git p114-chainlink-fair-raffle
 cd p114-chainlink-fair-raffle
 forge build
 ```
