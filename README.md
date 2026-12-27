@@ -1,10 +1,10 @@
 # XRPL AMM Pool Analyzer
 
-> P105 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p105-xrpl-amm-analyzer`
+> P105 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p105-xrpl-amm-analyzer`
 
 `ammlens` works out what trading with, and providing liquidity to, an XRP Ledger AMM pool costs and earns, exactly as the ledger works it out. Its quotes match `xrpld` to the drop, because it does the ledger's own arithmetic. It ports `Number`, xrpld's 16-digit decimal type, with every step rounded the way xrpld rounds it, and the AMM's formulas as xrpld 3.4.1 writes them. It also predicts the trading fee a vote leads to, and casts the vote, signed on this machine. It's a Go library and a command, tested against a real `xrpld` with Mainnet's amendments: every swap, deposit, withdrawal and vote it quotes is made on the ledger, and the results compared.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p105-xrpl-amm-analyzer)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap105-xrpl-amm-analyzer)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p105-xrpl-amm-analyzer)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap105-xrpl-amm-analyzer)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Go 1.27.4](https://img.shields.io/badge/go-1.27.4-00ADD8)](go.mod)
 [![xrpld 3.4.1](https://img.shields.io/badge/xrpld-3.4.1-23292F)](testdata/xrpld-standalone.cfg)
@@ -67,7 +67,7 @@ Every formula follows xrpld 3.4.1's source: `include/xrpl/ledger/helpers/AMMHelp
 ## Installation
 
 ```bash
-git clone -b p105-xrpl-amm-analyzer --single-branch https://github.com/shux187/projects.git p105-xrpl-amm-analyzer
+git clone -b p105-xrpl-amm-analyzer --single-branch https://github.com/shux187/PROJECTz.git p105-xrpl-amm-analyzer
 cd p105-xrpl-amm-analyzer
 go build -trimpath -o ammlens ./cmd/ammlens
 ```

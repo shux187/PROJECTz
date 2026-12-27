@@ -2,7 +2,7 @@
 
 The security analysis of the `ammlens` library and command at release `p105-v1.0.0`, made on 2026-11-28 with the tools below. It records what they reported and what was done about each finding. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
-Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The module's one direct dependency is `xrpl-go` 0.3.1, which signs votes.
+Every tool comes from the portfolio's plan, which allows only maintained tools, and each one's version is pinned in CI. The module's one direct dependency is `xrpl-go` 0.3.1, which signs votes.
 
 ## What's at risk
 
