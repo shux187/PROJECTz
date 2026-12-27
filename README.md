@@ -1,10 +1,10 @@
 # Chainlink Stale Price Guard
 
-> P113 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p113-chainlink-stale-price-guard`
+> P113 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p113-chainlink-stale-price-guard`
 
 `StalePriceGuard` is a Vyper contract that reads a Chainlink price feed and answers only with a price it can stand behind. The price must come from a finished round, be positive, not be from the future, be no older than a maximum age, and fall within bounds set at deployment. It's scaled exactly to eighteen decimals. On an L2 it also refuses any price while the sequencer is down, and for a grace period after it comes back, as Chainlink advises. A feed that reverts or answers malformed data is refused with a reason, rather than breaking the contract that asked. It's tested with titanoboa against hostile mock feeds. hevm proves, on the compiled bytecode, that every answer it gives matches a reference model, for any well-formed answer from its feeds and any time, and the tests cover the malformed ones.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p113-chainlink-stale-price-guard)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap113-chainlink-stale-price-guard)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p113-chainlink-stale-price-guard)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap113-chainlink-stale-price-guard)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Vyper 0.4.3](https://img.shields.io/badge/vyper-0.4.3-9F4CF2)](pyproject.toml)
 [![Python 3.12 | 3.13](https://img.shields.io/badge/python-3.12%20%7C%203.13-3776AB)](pyproject.toml)
@@ -63,7 +63,7 @@ The checks follow Chainlink's guidance for consuming data feeds and L2 sequencer
 ## Installation
 
 ```bash
-git clone -b p113-chainlink-stale-price-guard --single-branch https://github.com/shux187/projects.git p113-chainlink-stale-price-guard
+git clone -b p113-chainlink-stale-price-guard --single-branch https://github.com/shux187/PROJECTz.git p113-chainlink-stale-price-guard
 cd p113-chainlink-stale-price-guard
 uv sync --locked
 uv run vyper -f bytecode contracts/StalePriceGuard.vy

@@ -1,6 +1,6 @@
 # Contributing to Chainlink Stale Price Guard
 
-Thanks for your interest. This project lives on the `p113-chainlink-stale-price-guard` branch of [shux187/projects](https://github.com/shux187/projects). Each branch of that repository is a separate project.
+Thanks for your interest. This project lives on the `p113-chainlink-stale-price-guard` branch of [shux187/PROJECTz](https://github.com/shux187/PROJECTz). Each branch of that repository is a separate project.
 
 ## Reporting bugs and requesting features
 
