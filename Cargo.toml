@@ -5,7 +5,7 @@ edition = "2024"
 rust-version = "1.100"
 description = "Bitcoin, Certificate Transparency and OpenZeppelin Merkle trees, with their proofs, side by side"
 license = "MIT"
-repository = "https://github.com/shux187/projects"
+repository = "https://github.com/shux187/PROJECTz"
 publish = false
 
 [[bin]]

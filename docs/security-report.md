@@ -2,7 +2,7 @@
 
 The security analysis of the `merkle_lab` library and its `merkle-lab` command at release `p56-v1.0.0`, made on 2026-11-23 with the tools below. It records what they reported and what was done about each finding. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
-Every tool here was checked on GitHub as maintained, with development in 2026, as the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing) requires. The one exception is OpenZeppelin's `@openzeppelin/merkle-tree`, last changed in February 2025. It isn't archived, it's still the library OpenZeppelin documents for these trees, and it's used here only to generate test data, not at run time.
+Every tool here was checked on GitHub as maintained, with development in 2026, as the portfolio's plan requires. The one exception is OpenZeppelin's `@openzeppelin/merkle-tree`, last changed in February 2025. It isn't archived, it's still the library OpenZeppelin documents for these trees, and it's used here only to generate test data, not at run time.
 
 ## What's at risk
 

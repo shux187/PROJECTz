@@ -1,10 +1,10 @@
 # Blockchain Merkle Tree Demonstrator
 
-> P56 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p56-merkle-tree-demonstrator`
+> P56 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p56-merkle-tree-demonstrator`
 
 `merkle-lab` is a Rust library and command-line tool that builds the three Merkle trees most worth knowing, side by side, and makes and checks their proofs. They are Bitcoin's block tree, Certificate Transparency's tree from RFC 6962, and OpenZeppelin's `StandardMerkleTree`, which Ethereum airdrops and allowlists use. Each is tested byte for byte against another implementation: the headers of real Bitcoin blocks, Go's `transparency-dev/merkle`, and OpenZeppelin's own JavaScript library. The tests also show where each design is weak and how the next one fixes it. It's for anyone who wants to see how these trees differ, and why. It reads public data only, and holds no keys or funds.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p56-merkle-tree-demonstrator)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap56-merkle-tree-demonstrator)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p56-merkle-tree-demonstrator)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap56-merkle-tree-demonstrator)
 [![Rust 2024](https://img.shields.io/badge/Rust-2024_edition-000000?logo=rust)](Cargo.toml)
 [![Coverage 98%](https://img.shields.io/badge/coverage-98%25_of_lines-brightgreen)](#testing)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -79,7 +79,7 @@ How the three differ:
 ## Installation
 
 ```bash
-git clone -b p56-merkle-tree-demonstrator --single-branch https://github.com/shux187/projects.git p56-merkle-tree-demonstrator
+git clone -b p56-merkle-tree-demonstrator --single-branch https://github.com/shux187/PROJECTz.git p56-merkle-tree-demonstrator
 cd p56-merkle-tree-demonstrator
 cargo build --release --locked
 # The binary is target/release/merkle-lab. To put it on your PATH:
@@ -288,7 +288,7 @@ The [security report](docs/security-report.md) lists what the security tools fou
 - **Unsorted OpenZeppelin trees aren't supported.** Only the library's default, `sortLeaves: true`.
 - **Whole trees in memory.** Every command reads the full list of leaves and builds the tree from it, so a log of billions of entries is out of reach.
 - **No signed tree heads.** Certificate Transparency logs sign each root and size. Checking those signatures is out of scope.
-- **The trees are demonstrated, not deployed.** Nothing here runs on a chain. OpenZeppelin proofs are checked by contracts like the one in [P47](https://github.com/shux187/projects/tree/p47-solidity-voting-contract).
+- **The trees are demonstrated, not deployed.** Nothing here runs on a chain. OpenZeppelin proofs are checked by contracts like the one in P47.
 
 ## Contributing
 
