@@ -1,10 +1,10 @@
 # XRPL Weighted Multi-Sign Treasury
 
-> P110 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p110-xrpl-multisig-treasury`
+> P110 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p110-xrpl-multisig-treasury`
 
 `treasury` runs an XRP Ledger account whose payments need enough weight of signers. Each signer signs on their own machine, with no network. The signatures are combined in the order the ledger requires once their weight meets the quorum, and anyone can then send the payment. Every payment uses a ticket, so one still waiting for signatures never holds up another, and they can be sent in any order. A signer list the ledger would refuse, or one whose quorum can't be reached, is refused before it's sent. So is a proposal changed after anyone signed it, and a set of signatures one weight short. It's a Rust library and a command, tested against a real `xrpld` 3.4.1 with Mainnet's amendments, which agrees with each of those refusals.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p110-xrpl-multisig-treasury)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap110-xrpl-multisig-treasury)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p110-xrpl-multisig-treasury)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap110-xrpl-multisig-treasury)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Rust 1.100](https://img.shields.io/badge/rust-1.100-DEA584)](Cargo.toml)
 [![xrpld 3.4.1](https://img.shields.io/badge/xrpld-3.4.1-23292F)](testdata/xrpld-standalone.cfg)
@@ -72,7 +72,7 @@ Nothing is signed or checked with `xrpl-rust`. Its signing strips every leading 
 ## Installation
 
 ```bash
-git clone -b p110-xrpl-multisig-treasury --single-branch https://github.com/shux187/projects.git p110-xrpl-multisig-treasury
+git clone -b p110-xrpl-multisig-treasury --single-branch https://github.com/shux187/PROJECTz.git p110-xrpl-multisig-treasury
 cd p110-xrpl-multisig-treasury
 cargo build --release --locked   # target/release/treasury
 ```
