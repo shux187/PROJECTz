@@ -1,10 +1,10 @@
 # Chainlink Cross-Chain Governance Messenger
 
-> P117 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p117-chainlink-governance-messenger`
+> P117 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p117-chainlink-governance-messenger`
 
 A vote held on one chain is carried out on another, over Chainlink CCIP. On the voting chain, `GovernanceSender` holds a fixed set of voters: one proposes actions for another chain, encoded there once, and once a quorum approves, anyone pays CCIP's fee to send the decision, once, before it expires. On the far chain, `GovernanceReceiver` takes a decision only from CCIP's router, only from that sender on that chain, and only once. It queues each decision for a delay, in which a guardian can cancel it; after it, anyone can carry it out, with exactly the actions voted on, all or none. A decision whose call fails is kept, and anyone can retry it without a new vote, until it expires, and an expired decision never runs. hevm proves who may deliver, when a decision may run and that a cancelled one never does on the compiled bytecode; Echidna and Medusa fuzz whole histories of votes, deliveries, executions, retries and cancellations; and the demo has CCIP's own routers on forks of Sepolia and Base Sepolia send a decision and deliver it.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p117-chainlink-governance-messenger)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap117-chainlink-governance-messenger)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p117-chainlink-governance-messenger)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap117-chainlink-governance-messenger)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 [![Solidity 0.8.34](https://img.shields.io/badge/solidity-0.8.34-363636)](foundry.toml)
 [![Foundry 1.8.6](https://img.shields.io/badge/foundry-1.8.6-orange)](foundry.toml)
@@ -75,7 +75,7 @@ CCIP's Router and ramps are under the Business Source License, so none of their 
 ## Installation
 
 ```bash
-git clone -b p117-chainlink-governance-messenger --single-branch --recurse-submodules https://github.com/shux187/projects.git p117-chainlink-governance-messenger
+git clone -b p117-chainlink-governance-messenger --single-branch --recurse-submodules https://github.com/shux187/PROJECTz.git p117-chainlink-governance-messenger
 cd p117-chainlink-governance-messenger
 forge build
 ```

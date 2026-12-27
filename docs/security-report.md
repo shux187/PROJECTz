@@ -2,7 +2,7 @@
 
 The security analysis of `GovernanceSender` and `GovernanceReceiver` for their first release, `p117-v1.0.0`, made on 2026-12-13 with the tools below. It records what they reported and what was done about each finding, and what an independent review found. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
-Every tool comes from the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing), which allows only maintained tools, and each one's version is pinned in CI. The contracts use OpenZeppelin Contracts v5.7.0, for two-step ownership and a reentrancy guard, and CCIP's client library and interfaces v2.0.0, vendored unmodified. The tests and the demo use forge-std v1.17.0. Both libraries are git submodules.
+Every tool comes from the portfolio's plan, which allows only maintained tools, and each one's version is pinned in CI. The contracts use OpenZeppelin Contracts v5.7.0, for two-step ownership and a reentrancy guard, and CCIP's client library and interfaces v2.0.0, vendored unmodified. The tests and the demo use forge-std v1.17.0. Both libraries are git submodules.
 
 ## What's at risk
 
@@ -33,7 +33,7 @@ Whatever the receiver governs: it calls any contract with any data and ether a d
 
 Coverage, with every test, is 100% of the receiver's 92 lines and 98.6% of the sender's 73, all but one, in [coverage.txt](security/coverage.txt). CI fails below 95% of either's lines.
 
-The tools' outputs are in [docs/security/](security/), all made in Ubuntu under WSL, with the versions CI pins. Slither's, Wake's, forge lint's, OSV-Scanner's and gitleaks' come from a fresh clone of commit 412e628, and hevm's, Echidna's, Medusa's and the planted bugs' from a copy of its files. Coverage, and the demo's runs in [demo.txt](demo.txt), come from the same contracts and tests, before the fix to the fuzzing harness (F-2). CI run [49306231628](https://github.com/shux187/projects/actions/runs/49306231628) passed every job on commit 412e628, running all of it but the planted bugs, which aren't in CI. The release's commit differs from 412e628 only in its documentation.
+The tools' outputs are in [docs/security/](security/), all made in Ubuntu under WSL, with the versions CI pins. Slither's, Wake's, forge lint's, OSV-Scanner's and gitleaks' come from a fresh clone of commit 412e628, and hevm's, Echidna's, Medusa's and the planted bugs' from a copy of its files. Coverage, and the demo's runs in [demo.txt](demo.txt), come from the same contracts and tests, before the fix to the fuzzing harness (F-2). CI run 49306231628 passed every job on commit 412e628, running all of it but the planted bugs, which aren't in CI. The release's commit differs from 412e628 only in its documentation.
 
 ## Findings and what was done
 
