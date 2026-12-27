@@ -1,10 +1,10 @@
 # Node.js Event Processing API
 
-> P16 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p16-nodejs-event-processing-api`
+> P16 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p16-nodejs-event-processing-api`
 
 `eventflow` is a small service that takes in events from your applications, stores them durably and in order, and tells you when a pattern shows up, such as three failed payments for one customer within an hour. It uses the [CloudEvents](https://cloudevents.io/) format, and runs on Node's standard library alone, with no runtime dependencies, so it's also a tour of what Node itself can do: HTTP, streams, backpressure, worker threads and its built-in SQLite. It's for learning from and for small internal uses, not a replacement for Kafka.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p16-nodejs-event-processing-api)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap16-nodejs-event-processing-api)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p16-nodejs-event-processing-api)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap16-nodejs-event-processing-api)
 [![JavaScript](https://img.shields.io/badge/JavaScript-ES2023-F7DF1E?logo=javascript&logoColor=black)](src)
 [![Node 22 | 24 | 26](https://img.shields.io/badge/node-22%20%7C%2024%20%7C%2026-5FA04E?logo=nodedotjs&logoColor=white)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -81,7 +81,7 @@ These are all development tools. A check in the tests confirms that the service 
 ## Installation
 
 ```bash
-git clone -b p16-nodejs-event-processing-api --single-branch https://github.com/shux187/projects.git eventflow
+git clone -b p16-nodejs-event-processing-api --single-branch https://github.com/shux187/PROJECTz.git eventflow
 cd eventflow
 ```
 
