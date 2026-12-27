@@ -2,7 +2,7 @@
 
 The security analysis of the `btctx` library and its command-line tool at release `p55-v1.0.0`, made on 2026-11-15 with the tools below. It records what they reported and what was done about each finding. It isn't a professional security audit, and finding nothing doesn't prove there's nothing to find.
 
-Every tool here was checked on GitHub as maintained, with releases or development in 2026, as the [portfolio's plan](https://github.com/shux187/projects/blob/main/docs/04-web3-plan.md#security-testing) requires.
+Every tool here was checked on GitHub as maintained, with releases or development in 2026, as the portfolio's plan requires.
 
 ## What's at risk
 

@@ -1,10 +1,10 @@
 # Bitcoin Transaction Structure Parser
 
-> P55 · part of the [shux187/projects](https://github.com/shux187/projects) engineering portfolio · branch `p55-bitcoin-tx-parser`
+> P55 · part of the [shux187/PROJECTz](https://github.com/shux187/PROJECTz) engineering portfolio · branch `p55-bitcoin-tx-parser`
 
 `btctx` is a Go library and command-line tool that takes a raw Bitcoin transaction, legacy or SegWit, and explains its structure: its ids, size and weight, each input and output, script types and addresses, and its lock times. It parses exactly as Bitcoin Core does, byte for byte, and applies Core's checks that need no chain. It's tested against btcd, an independent Go implementation of Bitcoin, on thousands of random transactions, and against real mainnet transactions, including the genesis block's coinbase and the first spend of a Taproot output. It reads transactions and never signs or sends anything.
 
-[![CI](https://github.com/shux187/projects/actions/workflows/ci.yml/badge.svg?branch=p55-bitcoin-tx-parser)](https://github.com/shux187/projects/actions/workflows/ci.yml?query=branch%3Ap55-bitcoin-tx-parser)
+[![CI](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml/badge.svg?branch=p55-bitcoin-tx-parser)](https://github.com/shux187/PROJECTz/actions/workflows/ci.yml?query=branch%3Ap55-bitcoin-tx-parser)
 [![Go 1.27](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)](go.mod)
 [![Coverage 95%](https://img.shields.io/badge/coverage-95.6%25-brightgreen)](#testing)
 [![gosec](https://img.shields.io/badge/gosec-0_issues-success)](docs/security-report.md)
@@ -73,7 +73,7 @@ The library has no dependencies outside Go's standard library. btcd is used only
 ## Installation
 
 ```bash
-git clone -b p55-bitcoin-tx-parser --single-branch https://github.com/shux187/projects.git btctx
+git clone -b p55-bitcoin-tx-parser --single-branch https://github.com/shux187/PROJECTz.git btctx
 cd btctx
 go build -o btctx ./cmd/btctx
 ```
